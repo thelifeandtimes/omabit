@@ -40,6 +40,8 @@ Commands:
                              Local root: authenticate native packages; optional download-only fetch.
   repair-engine-guard --acknowledge-host-changes [--fetch-missing] [--format json|text]
                               Local root: refresh recognized guards/units; optional download-only fetch.
+  configure-engine-network --port-driver builtin|slirp4netns --acknowledge-host-changes
+                             Local root: select next-start forwarding; see --help for project limits.
   repair-boot-identity        Offline owner-only, verified keyed first-boot name correction; see --help.
   setup-plan                 Show the rootless installation review plan as JSON.
   prepare-rootless --output /absolute/new/directory
@@ -92,9 +94,9 @@ Commands:
                              Serve development management; optional resolved startup resume.
   demo --socket /private/directory/runner.sock [--operation-delay 2s]
                              Run the checkpoint 1 in-memory simulator.
-  runtime-profiles           List immutable reviewed runtime metadata (offline).
-  runtime-profile-install --profile ID --archive FILE
-                             Verify and retain a reviewed image; never opens a pier.
+  runtime-profiles           List bundled and owner-installed runtime metadata.
+  runtime-profile-install {--profile ID|--manifest FILE} --archive FILE
+                             Verify and retain an immutable image; never opens a pier.
 
 install-host performs explicitly authorized host setup for an existing Unix user.
 Qualification commands create new disposable ships and runtime resources.
@@ -152,6 +154,30 @@ Prints pinned candidate and checkpoint scope without inspecting the host or cont
 Usage: urbit-runner comet-prefix-plan [--format json|text]
 
 Prints pinned candidate and checkpoint scope without inspecting the host or contacting Docker.
+```
+
+## configure-engine-network
+
+```text
+Usage: urbit-runner configure-engine-network --port-driver builtin|slirp4netns --acknowledge-host-changes [--acknowledge-project-port-limit] [--fetch-missing]
+
+Local root only, for a registered owner-user installation. Changes only a
+recognized generated unit and reloads the user manager. Never stops ships or
+restarts Docker; next_start_port_driver is staged configuration, not live proof.
+Ordinary repairs/upgrades preserve this selection. Custom units/drop-ins refuse.
+
+slirp4netns is an opt-in Ames networking candidate for standalone ships. It
+preserves IPv4 UDP source ports/addresses with distinct 1:1 published Ames ports.
+It does not support incremental project HTTP forwards or IPv6 publication.
+Use builtin on runners with projects. Selecting slirp4netns requires the explicit
+--acknowledge-project-port-limit flag. Router/host hairpin routing may still be
+needed; this command does not change firewall, routing or conntrack state.
+
+To activate, separately stop ships cleanly and restart the engine during a
+maintenance window, then verify the active driver and connectivity. Select
+builtin with this same command to stage reversal. Do not downgrade binaries or
+reset state. Default verification is offline; --fetch-missing permits native
+package download-only verification. Time limit: 2 minutes offline, 10 with fetch.
 ```
 
 ## demo
@@ -587,6 +613,8 @@ Prints pinned candidate and checkpoint scope without inspecting the host or cont
 Usage of runtime-profile-install:
   -archive string
         exact checksummed archive; never a pier or executable path
+  -manifest string
+        owner-approved local runtime profile.json; generated from a channel or local Vere build
   -profile string
         reviewed immutable runtime ID
 ```

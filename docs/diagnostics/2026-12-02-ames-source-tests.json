@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-02",
+  "candidate": "0.6.1-rc.1",
+  "checks": {
+    "focused_network_upgrade_and_project_race_tests": true,
+    "go_vet_changed_packages": true,
+    "native_plugin_fixtures": 9,
+    "release_policy_fixtures": 15,
+    "networkless_help_entries": 183,
+    "panel_model": true,
+    "runtime_settings_model": true
+  },
+  "logs": {
+    "focused-race.log": {
+      "sha256": "2e553064ad92dc0f37720024f5a97b3d3ee73f8ce696f24186287da022373d48",
+      "bytes": 253,
+      "passed": true,
+      "limitation": null
+    },
+    "source-race.log": {
+      "sha256": "0cfdb121c4ea336ffc439c5d466059f1315e13923461340aaa7359f1f65a7b0c",
+      "bytes": 34776,
+      "passed": false,
+      "limitation": "Sandbox denied temporary Unix socket operations; rerun outside sandbox."
+    },
+    "source-race-host.log": {
+      "sha256": "ba57f0cb31563a8bafe1003c352e3daa55384b927f1dc223ac8542d43dd4357e",
+      "bytes": 338,
+      "passed": true,
+      "packages": [
+        "internal/hostinstall",
+        "internal/rootless",
+        "internal/runtimequalify",
+        "backend/cmd/urbit-runner"
+      ]
+    }
+  },
+  "full_changed_package_race_suite": "passed",
+  "sealed_artifact_upgrade": "not_run",
+  "real_ship_ames": "not_run"
+}

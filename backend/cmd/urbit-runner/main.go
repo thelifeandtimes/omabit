@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/demo"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/hostinstall"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/localrpc"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/managed"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/ownerhost"
@@ -52,6 +53,8 @@ Commands:
                              Local root: authenticate native packages; optional download-only fetch.
   repair-engine-guard --acknowledge-host-changes [--fetch-missing] [--format json|text]
                               Local root: refresh recognized guards/units; optional download-only fetch.
+  configure-engine-network --port-driver builtin|slirp4netns --acknowledge-host-changes
+                             Local root: select next-start forwarding; see --help for project limits.
   repair-boot-identity        Offline owner-only, verified keyed first-boot name correction; see --help.
   setup-plan                 Show the rootless installation review plan as JSON.
   prepare-rootless --output /absolute/new/directory
@@ -197,6 +200,9 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 	}
 	if len(args) > 0 && args[0] == "repair-engine-guard" {
 		return runRepairEngineGuard(ctx, args[1:], stdout, stderr)
+	}
+	if len(args) > 0 && args[0] == "configure-engine-network" {
+		return runConfigureEngineNetworkWith(ctx, args[1:], stdout, stderr, os.Geteuid, hostinstall.ConfigureEngineNetwork)
 	}
 	if len(args) > 0 && (args[0] == "preflight" || args[0] == "doctor" || args[0] == "setup-plan" || args[0] == "prepare-rootless" || args[0] == "install-rootless") {
 		return runSetup(ctx, args, stdout, stderr)

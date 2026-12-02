@@ -1,5 +1,21 @@
 # Stable-release upgrade requirement
 
+## Proposed 0.6.1-rc.1: explicit standalone-ship Ames network selection
+
+The [candidate proposal](releases/0.6.1-rc.1/proposal.md) targets published
+0.6.0/schema67 owner-user installations. Persistent formats remain unchanged.
+The new local command stages a recognized engine-unit port-driver choice; normal
+repairs/upgrades preserve it and never restart the engine to activate it. Exact
+unit selection, reversal and interrupted publication have source fixture coverage.
+The independent offline packet probe verifies the UDP mechanism and demonstrates
+that slirp4netns cannot deliver incremental project HTTP forwards. Project runners
+must retain builtin; the opt-in requires acknowledging this limitation.
+
+This is a proposed RC window, not installed-upgrade qualification. Final matching
+artifacts, preserved-state 0.6.0 upgrade, native plugin, CI and real Ames acceptance
+remain gates. No older binary/database rollback, reset, re-enrollment, automatic
+hairpin rule or live service operation is part of this change.
+
 ## 0.6.0: qualified local 0.4.0/0.5.0 → 0.6.0 support window
 
 The exact frozen stable artifacts qualify direct published0.4.0/schema59 and
