@@ -15380,3 +15380,19 @@ reclaimed6.80GiB after dependency/open-file checks; both portable human-review
 sessions/bases, native DEV, original migration fixtures, release inputs and compact
 results remain. The last measured charge is38.71GiB under the renewed40GiB cap.
 No production or manual DEV operation was performed.
+
+## M810 — Register the Ames configuration command's local-only boundary (2026-12-02)
+
+Status: source correction to M809; release qualification remains pending.
+[PR26 core CI](https://github.com/thelifeandtimes/omabit/actions/runs/46926783140/job/143623766955)
+failed `TestCatalogAccountsForEveryDocumentedCLI` because the new
+`urbit-runner configure-engine-network` help entry had no CLI/MCP inventory binding.
+The exact failure reproduced locally. Register the existing local-owner-contract
+exclusion used by host setup and engine repair; do not expose this privileged
+configuration command as a fleet MCP operation. The catalog coverage gate remains
+unchanged. Service, MCP, guidance and CLI adapter race tests and vet pass.
+
+QML CI passed for43a29a6. The separate stable release-policy check correctly rejects
+the prerelease proposal targeting master; it must remain enforced. Full source CI
+and the release/real-ship gates in M809 remain pending. This correction changes no
+installed engine, plugin, service or ship.

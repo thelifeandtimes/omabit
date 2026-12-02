@@ -976,6 +976,13 @@
       "exclusion_reason": "Offline local-owner planning remains on urbit-runner until a typed named-plan handler is qualified."
     },
     {
+      "cli": "urbit-runner configure-engine-network",
+      "effects": [
+        "local-owner-contract"
+      ],
+      "exclusion_reason": "Local-owner host setup, repair, service or bridge authority is excluded from ordinary fleet MCP tools."
+    },
+    {
       "cli": "urbit-runner demo",
       "effects": [
         "disposable-test-execution"
