@@ -1,0 +1,107 @@
+{
+  "date": "2026-12-02",
+  "authorization": "User requested keeping 40 GiB cap and disposing obsolete retained evidence.",
+  "disk_inventory": "disk-inventory.json",
+  "complete": true,
+  "removed": [
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-private-docker-labs/manual-review-20261026-01/review.raw",
+      "reason": "Obsolete agent-prepared populated review VM, superseded by portable human-review sessions (preserved) and native DEV; no backing dependencies.",
+      "bytes": 17179869184,
+      "allocated_bytes": 5579395072,
+      "device": 31,
+      "inode": 57577975,
+      "sha256": "b3063df9374912b859ef71cd306ab2084d62bb7701436db64678ca6266930c81",
+      "retained_sha256": {
+        "BUILD.json": "7b8a8bc1cdb12b21d4ffc532b673920f0e6c96a9566dcd57ff935d35fc223fdf",
+        "restart-check.json": "7991f7366cb4959c259bd1aec3764d65dbefa71d77174cba410aac79508a0b04",
+        "shutdown-check.json": "9941ffa1af374bfaab8fda2c37e2b1f32daea3cf3bfb30362357f305bfff30f1"
+      }
+    },
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-app-vm-05/root.qcow2.gz",
+      "reason": "Obsolete disposable development experiment disk/payload; source, original fixtures and compact result/host/serial records preserved.",
+      "bytes": 493355191,
+      "allocated_bytes": 493359104,
+      "device": 31,
+      "inode": 73715684,
+      "sha256": "ef81a52a4bc9d7809b1d8bbf9739200869b032ad9ad41796c1dc47b46a10b335",
+      "retained_sha256": {
+        "result.json": "e9d3992940a12992b69645b37e6c2437bd300193188f14375653884a39e6cf25",
+        "host.json": "dae5063b70fd60cccd72f1c44e5623f0bf223515bac526e7999299e60cfae6d0",
+        "serial.log": "6d5a2a50078b17e1fb3bb190e7fc231d3e76af564f407b925ceb2f3a281fd9c0"
+      }
+    },
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-recording-vm-07/root.qcow2.gz",
+      "reason": "Obsolete disposable development experiment disk/payload; source, original fixtures and compact result/host/serial records preserved.",
+      "bytes": 442665919,
+      "allocated_bytes": 442667008,
+      "device": 31,
+      "inode": 73059971,
+      "sha256": "c0d3e80589a17f51f881a50277b05dbfae4f514edd8cf911151fa99744e2b1ed",
+      "retained_sha256": {
+        "result.json": "29b659f6aad864f9cc6e0c4aba915f5b25420004d079c78f90f509b8d803f28f",
+        "host.json": "d70ee02b19059fa3a32af41c0514023503221b5e01693f912852fdcab3301a46",
+        "serial.log": "7391f9d25fa0a48657b75c3f26d54d8dd3796e98a208842e861183c97b0d2f0a"
+      }
+    },
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-recording-vm-07/payload.ext4.gz",
+      "reason": "Obsolete disposable development experiment disk/payload; source, original fixtures and compact result/host/serial records preserved.",
+      "bytes": 127606837,
+      "allocated_bytes": 127610880,
+      "device": 31,
+      "inode": 73059968,
+      "sha256": "7ac4b7a85a1402ec054f82eb7864e2c00de4030c777e4cbb1a68cb7c9be18ffb",
+      "retained_sha256": {
+        "result.json": "29b659f6aad864f9cc6e0c4aba915f5b25420004d079c78f90f509b8d803f28f",
+        "host.json": "d70ee02b19059fa3a32af41c0514023503221b5e01693f912852fdcab3301a46",
+        "serial.log": "7391f9d25fa0a48657b75c3f26d54d8dd3796e98a208842e861183c97b0d2f0a"
+      }
+    },
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-recording-vm-02/root.qcow2.gz",
+      "reason": "Obsolete disposable development experiment disk/payload; source, original fixtures and compact result/host/serial records preserved.",
+      "bytes": 425733960,
+      "allocated_bytes": 425734144,
+      "device": 31,
+      "inode": 73059807,
+      "sha256": "d7c496f170c04540c87d8e58652390d06973eb523515d9990c63c56aeb2e14a2",
+      "retained_sha256": {
+        "result.json": "e36be9cb59f5f2e00deb6a0fe39f689bdef9e7d0b2d353bd912df9f7255e9cd0",
+        "host.json": "0cfd7c66fd963c4c96a41820969d8702890a85699c9ba5212f4557a294f063be",
+        "serial.log": "5650b7fa03b124a54d12c62f06df2ba8c896c7feccf0d13b0bbdc11b7f92cbd3"
+      }
+    },
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-recording-vm-02/payload.ext4.gz",
+      "reason": "Obsolete disposable development experiment disk/payload; source, original fixtures and compact result/host/serial records preserved.",
+      "bytes": 119112116,
+      "allocated_bytes": 119115776,
+      "device": 31,
+      "inode": 73059804,
+      "sha256": "dcb45eecfea55857b9dd72419860ad8d1e3bb827093a12053d0696d4ed073cdb",
+      "retained_sha256": {
+        "result.json": "e36be9cb59f5f2e00deb6a0fe39f689bdef9e7d0b2d353bd912df9f7255e9cd0",
+        "host.json": "0cfd7c66fd963c4c96a41820969d8702890a85699c9ba5212f4557a294f063be",
+        "serial.log": "5650b7fa03b124a54d12c62f06df2ba8c896c7feccf0d13b0bbdc11b7f92cbd3"
+      }
+    },
+    {
+      "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-vm-01/root.qcow2.gz",
+      "reason": "Obsolete disposable development experiment disk/payload; source, original fixtures and compact result/host/serial records preserved.",
+      "bytes": 118897680,
+      "allocated_bytes": 118898688,
+      "device": 31,
+      "inode": 73060981,
+      "sha256": "6080e5a07758821eda4cff81c0824c8832b9328888ec21e71b058640328b6b4e",
+      "retained_sha256": {
+        "result.json": "1e6ffe15a80c92cbacfe285925c5b9c4e7c40774aaa48daf2bc33e1629adfa7f",
+        "host.json": "c3b06509939972a3b4264f3f16daff6258a68c832f56738a4ea096093030b57d",
+        "serial.log": "c01e0e48a0fa366ee105df710f88f0b8aa95a306c08bcfeb7ea4510e972aaee2"
+      }
+    }
+  ],
+  "reclaimed_allocated_bytes": 7306780672
+}

@@ -421,12 +421,14 @@ Results are indented JSON; watch commands emit compact newline-delimited JSON (N
 
   -ames-port uint
         required Ames port, 1..65535
+  -confirm-runtime-change
+        explicit stopped-ship runtime transition; preserve a pier backup before starting an untested build
   -cpus uint
         container CPU quota in whole cores (1..16); stopped ship only; omitted=preserve, default=2
   -http-port uint
         required HTTP port, 1..65535
   -loom uint
-        required loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default)
+        required loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default). Installed local runtimes may declare a larger maximum, up to40
   -memory-gib uint
         container RAM ceiling in GiB (1..16); stopped ship only; omitted=preserve, default=4
   -native-control
@@ -439,6 +441,8 @@ Results are indented JSON; watch commands emit compact newline-delimited JSON (N
         conn.sock grants full ship-control authority, not health-only access.
   -revision uint
         required positive expected configuration revision
+  -runtime-profile string
+        immutable runtime ID; omitted=preserve
 ```
 
 ## create-comet
@@ -464,7 +468,7 @@ Results are indented JSON; watch commands emit compact newline-delimited JSON (N
   -label string
         optional display label
   -loom uint
-        loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default) (default 31)
+        loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default). Installed local runtimes may declare a larger maximum, up to40 (default 31)
   -memory-gib uint
         container RAM ceiling in GiB (1..16); omitted=4
   -native-control
@@ -510,7 +514,7 @@ Results are indented JSON; watch commands emit compact newline-delimited JSON (N
   -label string
         optional display label
   -loom uint
-        loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default) (default 31)
+        loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default). Installed local runtimes may declare a larger maximum, up to40 (default 31)
   -memory-gib uint
         container RAM ceiling in GiB (1..16); omitted=4
   -native-control
@@ -561,7 +565,7 @@ Instance name and tier path are derived; omitted ports are allocated atomically.
   -label string
         instance label
   -loom uint
-        loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default) (default 31)
+        loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default). Installed local runtimes may declare a larger maximum, up to40 (default 31)
   -memory-gib uint
         container RAM ceiling in GiB (1..16); omitted=4
   -native-control

@@ -1,0 +1,356 @@
+{
+  "date": "2026-12-02",
+  "kind": "isolated-network-probe",
+  "passed": true,
+  "not_release_qualification": true,
+  "source_inputs": {
+    "daemon.json": "cd36c2122120633531bf484949a3d91c65edfc53c3e451ca6453479ce615e4c3",
+    "dockerd-rootless.sh": "904c9b9e35f6927c0a5e65afb4d35b6bc9eb1278c878044501281fc728c9be46",
+    "probe": "0051de1e6e77a32b1616c254b2aab5cdb43a1ee3e3838e19543738d37441094f",
+    "guest.py": "7201226ac6d296dee0b850528d260e6f3810708b40696275452c49ee76acb751"
+  },
+  "guest_base_sha256": "e778801a4d1366004bbb0700b3920c2bc9cf4d1b0c07137357adfbabb1b7ec32",
+  "versions": {
+    "docker": "Docker version 29.9.1, build dfc520dcc2",
+    "rootlesskit": "rootlesskit version 3.2.0",
+    "slirp4netns": "slirp4netns version 1.3.6\ncommit: unknown\nlibslirp: 4.9.5\nSLIRP_CONFIG_VERSION_MAX: 6\nlibseccomp: 2.6.0"
+  },
+  "scope": "offline probes; no real ships, WAN, router or production state",
+  "drivers": {
+    "builtin": {
+      "info": {
+        "apiVersion": "1.1.3",
+        "version": "3.2.0",
+        "stateDir": "/run/user/1000/ames-rootlesskit",
+        "childPID": 313,
+        "networkDriver": {
+          "driver": "slirp4netns",
+          "dns": [
+            "10.0.2.3"
+          ],
+          "childIP": "10.0.2.100"
+        },
+        "portDriver": {
+          "driver": "builtin",
+          "protos": [
+            "tcp",
+            "tcp4",
+            "tcp6",
+            "udp",
+            "udp4",
+            "udp6"
+          ],
+          "extra": {
+            "sourceIPTransparentBackend": "none"
+          }
+        }
+      },
+      "observations": [
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            57460
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            52683
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            57460
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            52683
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            57460
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            52683
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            57460
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            52683
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            57460
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            52683
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            57460
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            52683
+          ]
+        }
+      ],
+      "logs": {
+        "a": "{\"data\":\"observed:57460\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"172.18.0.1:37147\"}\n{\"data\":\"observed:57460\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"172.18.0.1:37147\"}\n{\"data\":\"observed:57460\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"172.18.0.1:37147\"}\n{\"data\":\"observed:57460\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"172.18.0.1:37147\"}\n{\"data\":\"observed:57460\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"172.18.0.1:37147\"}\n{\"data\":\"observed:57460\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"172.18.0.1:37147\"}\n{\"data\":\"ping:unsolicited\",\"port\":34601,\"source\":\"172.18.0.1:37943\"}\n",
+        "b": "{\"data\":\"observed:52683\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"172.19.0.1:47972\"}\n{\"data\":\"observed:52683\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"172.19.0.1:47972\"}\n{\"data\":\"observed:52683\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"172.19.0.1:47972\"}\n{\"data\":\"observed:52683\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"172.19.0.1:47972\"}\n{\"data\":\"observed:52683\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"172.19.0.1:47972\"}\n{\"data\":\"observed:52683\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:unsolicited\",\"port\":34602,\"source\":\"172.19.0.1:48257\"}\n"
+      },
+      "unsolicited_client": [
+        "192.0.2.1",
+        58776
+      ],
+      "unsolicited_replies": [
+        {
+          "data": "pong:ping:unsolicited",
+          "reply_source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "pong:ping:unsolicited",
+          "reply_source": [
+            "192.0.2.1",
+            34602
+          ]
+        }
+      ],
+      "docker_http": {
+        "ok": true,
+        "status": 200
+      },
+      "incremental_project": {
+        "spec": {
+          "proto": "tcp4",
+          "parentIP": "127.0.0.1",
+          "parentPort": 18101,
+          "childIP": "172.18.0.3",
+          "childPort": 8080
+        },
+        "receipt": {
+          "id": 6,
+          "spec": {
+            "proto": "tcp4",
+            "parentIP": "127.0.0.1",
+            "parentPort": 18101,
+            "childPort": 8080,
+            "childIP": "172.18.0.3"
+          }
+        },
+        "fetch": {
+          "ok": true,
+          "status": 200
+        }
+      },
+      "publication_removed": true
+    },
+    "slirp4netns": {
+      "info": {
+        "apiVersion": "1.1.3",
+        "version": "3.2.0",
+        "stateDir": "/run/user/1000/ames-rootlesskit",
+        "childPID": 1312,
+        "networkDriver": {
+          "driver": "slirp4netns",
+          "dns": [
+            "10.0.2.3"
+          ],
+          "childIP": "10.0.2.100"
+        },
+        "portDriver": {
+          "driver": "slirp4netns",
+          "protos": [
+            "tcp",
+            "tcp4",
+            "udp",
+            "udp4"
+          ],
+          "disallowLoopbackChildIP": true
+        }
+      },
+      "observations": [
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            34602
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            34602
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            34602
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            34602
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            34602
+          ]
+        },
+        {
+          "data": "ping:34601",
+          "source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "ping:34602",
+          "source": [
+            "192.0.2.1",
+            34602
+          ]
+        }
+      ],
+      "logs": {
+        "a": "{\"data\":\"observed:34601\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"observed:34601\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"observed:34601\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"observed:34601\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"observed:34601\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"observed:34601\",\"port\":34601,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34601\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:34602\",\"port\":34601,\"source\":\"192.0.2.1:34602\"}\n{\"data\":\"ping:unsolicited\",\"port\":34601,\"source\":\"192.0.2.1:49610\"}\n",
+        "b": "{\"data\":\"observed:34602\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"observed:34602\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"observed:34602\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"observed:34602\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"observed:34602\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:34601\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"observed:34602\",\"port\":34602,\"source\":\"192.0.2.1:34700\"}\n{\"data\":\"pong:ping:34602\",\"port\":34602,\"source\":\"192.0.2.1:34601\"}\n{\"data\":\"ping:unsolicited\",\"port\":34602,\"source\":\"192.0.2.1:49610\"}\n"
+      },
+      "unsolicited_client": [
+        "192.0.2.1",
+        49610
+      ],
+      "unsolicited_replies": [
+        {
+          "data": "pong:ping:unsolicited",
+          "reply_source": [
+            "192.0.2.1",
+            34601
+          ]
+        },
+        {
+          "data": "pong:ping:unsolicited",
+          "reply_source": [
+            "192.0.2.1",
+            34602
+          ]
+        }
+      ],
+      "docker_http": {
+        "ok": true,
+        "status": 200
+      },
+      "incremental_project": {
+        "spec": {
+          "proto": "tcp4",
+          "parentIP": "127.0.0.1",
+          "parentPort": 18101,
+          "childIP": "172.18.0.3",
+          "childPort": 8080
+        },
+        "receipt": {
+          "id": 4,
+          "spec": {
+            "proto": "tcp4",
+            "parentIP": "127.0.0.1",
+            "parentPort": 18101,
+            "childPort": 8080,
+            "childIP": "172.18.0.3"
+          }
+        },
+        "fetch": {
+          "ok": false,
+          "error": "timed out"
+        }
+      },
+      "publication_removed": true
+    }
+  },
+  "limitations": [
+    "No livenet Vere, STUN galaxy, moon/star or public-router test",
+    "Direct incremental project forwarding fails with slirp4netns; keep builtin gate",
+    "This probes the transport mechanism, not a final sealed RC service-upgrade rehearsal"
+  ]
+}

@@ -15349,3 +15349,34 @@ read-only extraction of each stopped guest's saved report matches its original
 complete-report checksum. Their original failure logs remain. No incomplete report
 is counted as a pass. Full artifacts, inputs, reader sources and detailed retirement
 manifests are retained under build/release060-stable across reboots.
+
+## M809 — Propose opt-in Ames forwarding for0.6.1 (2026-12-02)
+
+Status: source and isolated transport checked; RC proposal, not a qualified stable
+release or deployment. Michael (~dinnyt-divsud) supplied the Ames NAT report through
+the owner. [The review](releases/0.6.1-rc.1/proposal.md) distinguishes reporter evidence,
+upstream source, reproduced behavior and remaining real-ship/upgrade gates.
+
+A fresh no-NIC VM with Docker29.9.1, RootlessKit3.2.0 and libslirp4.9.5 reproduces
+builtin ephemeral UDP sources and proves published source ports and incoming
+source preservation with slirp4netns. Ordinary HTTP succeeds. Crucially, the exact
+incremental project bridge-IP publication returns success but cannot deliver HTTP
+with slirp4netns; builtin works. [Packet evidence](diagnostics/2026-12-02-ames-network-probe.json).
+M466's builtin requirement remains correct and is not superseded. Global driver
+replacement is rejected for this candidate; router hairpin and real Vere remain
+separate acceptance requirements. Dynamic NAT hairpin is possible in general.
+
+The proposed0.6.1-rc.1 adds local owner-authorized configure-engine-network, with
+explicit project-limit acknowledgement for standalone-runner slirp opt-in. It stages
+only exact generated units, preserves admin edits, and never restarts services,
+changes a pier or installs a firewall rule. Repairs/upgrades retain the choice;
+builtin reversal and interrupted publication are covered. Defaults and schema67
+remain unchanged. [Source/race/help checks](diagnostics/2026-12-02-ames-source-tests.json)
+pass; final sealed artifacts, installed0.6.0 upgrade and real Ames tests remain gates.
+
+The owner declined extending48GiB and authorized disposing obsolete evidence.
+[Seven classified disk/payload removals](diagnostics/2026-12-02-ames-evidence-retirement.json)
+reclaimed6.80GiB after dependency/open-file checks; both portable human-review
+sessions/bases, native DEV, original migration fixtures, release inputs and compact
+results remain. The last measured charge is38.71GiB under the renewed40GiB cap.
+No production or manual DEV operation was performed.
