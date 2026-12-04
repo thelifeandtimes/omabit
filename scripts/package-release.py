@@ -202,6 +202,17 @@ def package_documentation(source, package):
                 raise ValueError("unsupported documentation resource")
         shutil.copytree(folder, package / relative)
 
+    # Offline recovery help names these resources; include the actual procedure
+    # in both the binary bundle and flattened plugin, preserving historical exports.
+    for relative in ("docs/maintenance-recovery.md", "docs/maintenance-recovery-design.md"):
+        path = source / relative
+        if not path.exists() and not path.is_symlink():
+            continue
+        if path.is_symlink() or not path.is_file() or path.stat().st_mode & 0o111 or path.stat().st_size > 262144:
+            raise ValueError("unsafe recovery documentation resource")
+        (package / relative).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, package / relative)
+
     if (source / "SKILLSET.json").exists() or (source / "SKILLSET.json").is_symlink():
         skill_names(source)
         shutil.copyfile(source / "SKILLSET.json", package / "SKILLSET.json")

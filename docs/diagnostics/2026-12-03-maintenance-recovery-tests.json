@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "candidate": "0.6.1-rc.2",
+  "source_commit": "4e6b2f0d13169c0f5e60bb4a15af38d6698814e1",
+  "date": "2026-12-04T07:00:48.179527+00:00",
+  "state_schema": 68,
+  "checks": [
+    {
+      "file": "build/maintenance-061-review/all-go-tests.log",
+      "sha256": "dd52c4e9d0bab2af33f73065108b91f3e5a99aba63b1fa1c69a577efee18ae72",
+      "bytes": 6256
+    },
+    {
+      "file": "build/maintenance-061-review/recovery-race.log",
+      "sha256": "9ba24c55f7b5a6998e3307302a81dbe9e82af07ab30d622b20e76ee7875069d9",
+      "bytes": 416
+    },
+    {
+      "file": "build/maintenance-061-review/recovery-pressure.log",
+      "sha256": "388a277677bb15de4444ab917fa9c915c2200eb892f6849d7edfb6180d126bd2",
+      "bytes": 165
+    },
+    {
+      "file": "build/maintenance-061-review/journal-final.log",
+      "sha256": "1a99f502e45973dc509726b69b40edcd51a6ad344614ecdf7bc087a62084863a",
+      "bytes": 79
+    },
+    {
+      "file": "build/maintenance-061-review/model-tests.log",
+      "sha256": "52e0cc985d65cce11f14b06762c77dc45d1031e5d31b5bcdff03ae03bc101a86",
+      "bytes": 341
+    },
+    {
+      "file": "build/maintenance-061-review/panel-model.log",
+      "sha256": "4f50a7978b3cd4a206147d59393203d5eed6cac4f5d7f38e4c162398b680e7de",
+      "bytes": 4225
+    },
+    {
+      "file": "build/maintenance-061-review/resource-ui.log",
+      "sha256": "343d997bcbe5f145707702baafdf3190b5427b6c2b3fd5318da3ada56d6136c6",
+      "bytes": 139
+    },
+    {
+      "file": "build/maintenance-061-review/vet.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "build/maintenance-061-review/native-static.log",
+      "sha256": "12f20a2c92f773d673f1a1a05fc92cbe40896449f123025728d3b8b7f9194c00",
+      "bytes": 1384
+    },
+    {
+      "file": "build/maintenance-061-review/agent-help.log",
+      "sha256": "6da7a4665521b2ce5080bcedf21a9dec7b30faccc295439d9af410d07155622e",
+      "bytes": 150
+    },
+    {
+      "file": "build/maintenance-061-review/release-policy-tests.log",
+      "sha256": "05b309c258d0ab51b423be3bcd122e1775fb8b44f54159d0068f651a4e1d5309",
+      "bytes": 2198
+    }
+  ],
+  "pressure_repetitions": 20,
+  "checkpoint_bytes": 12805505024,
+  "method": "synthetic sparse checkpoint and injected Docker OOM137; real Linux kernel file locks; SQLite journal/commit fault injection; private offscreen Qt",
+  "limitations": [
+    "No real large-pier Vere benchmark",
+    "No installed native0.6.0 upgrade qualification",
+    "No production or retained DEV operations",
+    "Not stable release qualification"
+  ],
+  "storage_cap_gib": 40,
+  "compiler_cache_retired": true
+}

@@ -57,6 +57,8 @@ class SkillPackageTests(unittest.TestCase):
             for relative in ('skills','docs/cli'):
                 for original in (ROOT/relative).rglob('*.md'):
                     self.assertEqual((target/original.relative_to(ROOT)).read_bytes(),original.read_bytes())
+            for relative in ("docs/maintenance-recovery.md", "docs/maintenance-recovery-design.md"):
+                self.assertEqual((target/relative).read_bytes(),(ROOT/relative).read_bytes())
             packager.checksums(target)
             checks=(target/'SHA256SUMS').read_text()
             self.assertIn('skills/omabit-operator/SKILL.md',checks)
