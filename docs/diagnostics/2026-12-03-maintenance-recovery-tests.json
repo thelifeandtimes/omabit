@@ -71,5 +71,13 @@
     "Not stable release qualification"
   ],
   "storage_cap_gib": 40,
-  "compiler_cache_retired": true
+  "compiler_cache_retired": true,
+  "packaging_checks": {
+    "source_commit": "170504c56de3abdcdd609fc1f56c4c18875598fc",
+    "test": "build/maintenance-061-review/package-guidance.log",
+    "sha256": "e31f3e41311d72413b992a5800b780157f60b95540dcb55efa41c0f24fd2c625",
+    "artifact_verification": "../releases/0.6.1-rc.2/artifacts.json"
+  },
+  "validation_note": "The full suite passed before the final journal digest validation; that final binding was verified by the subsequent targeted race suite. The later packaging-only change passed its own tests and artifact verification.",
+  "final_charged_gib_including_candidate": 36.269
 }

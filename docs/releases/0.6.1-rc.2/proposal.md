@@ -53,3 +53,13 @@ regressions. Real Qt controls run offscreen in private HOME/XDG roots.
 These checks do not constitute native stable release qualification, real large-pier
 benchmarking, power-cut durability or production data-integrity verification. The
 normal reviewed-release, frozen artifact and installed upgrade gates still apply.
+
+
+## Built local artifact
+
+[The artifact receipt](artifacts.json) pins the clean170504c source, every asset
+hash and schema68. [Validation evidence](../../diagnostics/2026-12-03-maintenance-recovery-tests.json)
+records full source tests, targeted/repeated race tests, real Qt controls, packaging
+checks and limits. The local bundle is under
+`build/maintenance-061-review/assets/0.6.1-rc.2/`; its archive includes matching
+binaries, UI and both recovery guides. No publication or installation occurred.
