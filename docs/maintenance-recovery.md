@@ -109,3 +109,38 @@ is a change detector, not a cryptographic audit of a 49 GB pier or a Vere replay
 
 For implementation choices and the cross-operation audit, see
 [the design and audit](maintenance-recovery-design.md).
+
+## Long pack and meld operations (0.6.1-rc.3)
+
+The former ten-minute Docker wait could expire while Vere was still working.
+Manual and scheduled standalone pack/meld now use the same bounded activity-aware
+wait. There is no new operator setting:
+
+- Allow an initial **30 minutes** regardless of activity metrics. A thirteen-minute
+  meld can complete normally within this window.
+- Sample the exact utility's CPU and disk-I/O counters between **30-second** wait
+  intervals. After the initial window, continue unless fresh complete observations
+  establish **15 minutes** without measurable activity.
+- Missing/incomplete/stale metrics mean **unknown**, not idle. Counter resets,
+  changed devices and observation gaps break the inactivity evidence window.
+- Stop waiting at **two hours** even if counters keep increasing. CPU activity can
+  be a busy loop, so this is not a completion percentage or a guarantee of progress.
+
+The panel's Maintenance page shows the last saved observation, elapsed time, last
+activity when known, and the wait limits. Old samples are marked stale; polling the
+panel does not refresh the underlying observation. The utility's clean exit still
+requires normal final pier checks before the operation succeeds.
+
+Expiration cancels only the Docker wait client. It does **not** kill the utility,
+rerun maintenance, clear quarantine, or resume a scheduled ship. A manager restart,
+identity/generation change, daemon failure or durable-report failure also requires
+review; the runner never resumes a lost wait automatically. Use normal observation
+and explicit Stop followed by the recovery procedure above after reviewing the
+outcome. Do not launch a second maintenance utility over a retained writer.
+
+Scheduled maintenance retains its admission/dispatch-window rules and consent to
+resume. Its enclosing workflow now allows two hours plus45 minutes for preparation,
+Stop and optional resume, so it cannot silently truncate the utility at30 minutes.
+Other utility types, runtime startup, and disposable qualification retain their
+existing deadlines. These defaults are experimental; real large-pier timing and
+peak-resource qualification remain pending.

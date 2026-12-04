@@ -1038,6 +1038,7 @@ func (s *store) snapshot() (protocol.Snapshot, error) {
 		return result, err
 	}
 	for _, v := range all {
+		updateMaintenanceReport(&v)
 		if err := attachRuntimeStatus(tx, &v); err != nil {
 			return result, err
 		}
@@ -1382,9 +1383,7 @@ func applyObservation(v *storedInstance, observation runtimequalify.ManagedObser
 			}
 		}
 	}
-	if m := v.Runtime.Maintenance; m != nil {
-		v.Public.Maintenance = &protocol.MaintenanceReport{RuntimeProfile: m.RuntimeProfile, Kind: m.Kind, BeforePierBytes: m.BeforePierBytes, AfterPierBytes: m.AfterPierBytes, StartedAt: m.StartedAt, FinishedAt: m.FinishedAt, MemAvailableBytes: m.MemAvailableBytes, DiskAvailableBytes: m.DiskAvailableBytes, EpochsBefore: m.EpochsBefore, EpochsAfter: m.EpochsAfter, CreatedEpoch: m.CreatedEpoch}
-	}
+	updateMaintenanceReport(v)
 	if p := v.Runtime.Runtime.Prune; p != nil {
 		report := &protocol.PruningReport{Cutoff: p.Cutoff, StartedAt: p.StartedAt, FinishedAt: p.FinishedAt, RemovedFiles: len(p.RemovedFiles), ExpectedFiles: len(p.Files), EpochRemoved: p.EpochRemoved, Uncertain: p.Uncertain}
 		report.SelectedEpochs = []string{p.Cutoff}
@@ -1642,3 +1641,9 @@ func (s *store) observe(v storedInstance, state runtimequalify.ManagedState, obs
 }
 
 func (s *store) close() error { return s.db.Close() }
+
+func updateMaintenanceReport(v *storedInstance) {
+	if m := v.Runtime.Maintenance; m != nil {
+		v.Public.Maintenance = &protocol.MaintenanceReport{Wait: m.Wait, RuntimeProfile: m.RuntimeProfile, Kind: m.Kind, BeforePierBytes: m.BeforePierBytes, AfterPierBytes: m.AfterPierBytes, StartedAt: m.StartedAt, FinishedAt: m.FinishedAt, MemAvailableBytes: m.MemAvailableBytes, DiskAvailableBytes: m.DiskAvailableBytes, EpochsBefore: m.EpochsBefore, EpochsAfter: m.EpochsAfter, CreatedEpoch: m.CreatedEpoch}
+	}
+}

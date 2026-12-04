@@ -1197,3 +1197,13 @@ the checkpoint against the container ceiling, physical host RAM, and both work/p
 filesystems. A typed refusal before effects retains its failed operation but does
 not manufacture a maintenance quarantine. Loom/RAM mismatch is advisory, since
 virtual address space is not physical memory demand.
+
+Experimental0.6.1-rc.3 adds optional observation-only `maintenance.wait` version1:
+`started_at`, `observed_at`, optional `last_activity_at`, elapsed/initial/idle/hard
+seconds, `status` and `detail`. It appears in in-flight snapshots as well as retained
+maintenance results. Missing counters are unknown, never idle. Consumers must age
+`observed_at`; snapshot time is not sample time. This field grants no recovery or
+continuation authority and leaves schema68 and historical operation bodies intact.
+Manual and scheduled standalone pack/meld share a30-minute initial wait,15-minute
+continuous inactivity threshold and2-hour maximum. Wait expiry never stops or
+replays the utility. See [the wait and recovery guide](maintenance-recovery.md).

@@ -15429,3 +15429,28 @@ metadata and injected OOM137 are not real large-pier peak-RSS measurements. The
 retain native installed-upgrade, real-pier and stable-release gates. M809's Ames
 opt-in/project restriction remains; defaults and installed services are untouched.
 The renewed40GiB experiment cap applies; preserve production and human-review DEV.
+
+## M812 — Bounded activity-aware standalone maintenance waiting (2026-12-03)
+
+Status: implemented experimental0.6.1-rc.3; qualification receipt follows with the
+matching clean artifact build. Supersedes the prior10-minute pack/meld wait and
+30-minute scheduled workflow cap; retains M811's admission/recovery guarantees.
+
+The owner reports a meld taking nearly13 minutes. The old wait canceled its CLI,
+not the container. Select initial30 minutes, continuous inactivity15 minutes and
+absolute maximum2 hours, observing exact-container CPU/disk counters between
+30-second wait intervals. Missing/incomplete/stale metrics mean unknown; counter
+resets and gaps break inactivity evidence. CPU activity is not proof of progress,
+so a hard maximum remains. Scheduled workflow budget is2 hours45 minutes including
+Stop/preparation/optional resume; the original dispatch-window gate remains.
+
+No slice expiry dispatches a second utility or fails the operation. Actual timeout,
+identity/generation change, cancellation or lost observation retains quarantine and
+the original writer for review. No automatic termination, resume or utility retry.
+Optional durable wait telemetry is observation only, projected live into snapshots
+and aged by the UI; schema68 and immutable prior receipts retain their contracts.
+
+Tests use virtual long timelines and fake Docker context-expiry/fault injection,
+plus actual private Qt bindings. This is control-flow evidence, not a real large-pier
+benchmark. See docs/maintenance-recovery-design.md and the rc.3 proposal. Preserve
+production/DEV installations and the40GiB cap; no deployment is authorized here.

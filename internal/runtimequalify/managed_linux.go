@@ -558,6 +558,10 @@ func applyManagedAction(ctx context.Context, action string, state ManagedState, 
 			q.r.Stage = previousStage
 			return finish(unknown, err)
 		}
+		q.maintenanceWaitReport = func(report protocol.MaintenanceWaitReport) error {
+			state.Maintenance.Wait = &report
+			return q.save()
+		}
 		if err := q.offlineUtility(ctx, utility); err != nil {
 			return finish(unknown, err)
 		}

@@ -20,7 +20,9 @@ func applyRoutine(ctx context.Context, action string, state ManagedState, persis
 	if time.Now().After(p.Deadline) {
 		return state, unknown, errors.New("routine dispatch window expired; no work dispatched")
 	}
-	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	// The dispatch window gates starting work, not its completion. Reserve time
+	// for bounded Stop/preflight/resume in addition to the utility's full budget.
+	ctx, cancel := context.WithTimeout(ctx, maintenanceMaximumWait+45*time.Minute)
 	defer cancel()
 	state, observed, err := observeManaged(ctx, state, d)
 	if errors.Is(err, ErrHostCompatibility) {

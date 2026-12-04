@@ -150,9 +150,14 @@ Window {
           test.storageRunner={name:"B",runner_id:"B",snapshot:{piers:{roots:test.roots}}}
           check(location.rootID==="default" && selector.currentIndex===0,"runner switch retained hidden root")
           console.log("PASS: actual offscreen storage selector preserves named/default/custom bindings")
-          svc.connections=[runner("A"),runner("B")]
+          saved=runner("A");saved.snapshot.instances[0].maintenance={kind:"meld",wait:{version:1,status:"extended-unknown",observed_at:new Date(svc.now).toISOString(),elapsed_seconds:2400,initial_seconds:1800,idle_seconds:900,hard_seconds:7200}};svc.connections=[saved,runner("B")]
           break
         case 1:
+          var waitStatus=control(maintenance,"maintenance-wait-status")
+          check(waitStatus.visible && waitStatus.text.indexOf("activity unknown")>=0 && waitStatus.text.indexOf("40.0 min")>=0,"durable wait status missing from maintenance pane")
+          svc.now+=91000
+          check(waitStatus.text.indexOf("stale")>=0,"old utility observation presented as fresh")
+          svc.now-=91000
           check(!test.instance.epochs,"first inspection fixture already has inventory")
           inspect("first","b")
           break

@@ -159,7 +159,7 @@ func fixture(t *testing.T) *fakeEngine {
 		}
 		owned := false
 		for _, c := range f.containers {
-			if c.id == id && f.d.managed && isNetworkedKind(c.kind) && mapAt(c.doc, "State")["Running"] == true {
+			if c.id == id && f.d.managed && (isNetworkedKind(c.kind) || c.kind == "pack" || c.kind == "meld" || c.kind == "comet-pack" || c.kind == "comet-meld") && mapAt(c.doc, "State")["Running"] == true {
 				owned = true
 			}
 		}
@@ -324,6 +324,7 @@ func (f *fakeEngine) execute(ctx context.Context, full, env []string) (string, e
 	case "start":
 		f.events = append(f.events, "start-"+c.kind)
 		state["Running"] = true
+		state["StartedAt"] = time.Now().UTC().Format(time.RFC3339Nano)
 		if c.kind == "boot" || c.kind == "http-boot" {
 			cmd := mapAt(c.doc, "Config")["Cmd"].([]string)
 			pier := strings.TrimPrefix(cmd[len(cmd)-1], "/urbit/")

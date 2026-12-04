@@ -73,6 +73,7 @@ Column {
     ActionButton { text: "Manual maintenance"; primary: root.section === "manual"; onClicked: root.section = "manual" }
     ActionButton { text: "Routine maintenance"; primary: root.section === "routine"; onClicked: { root.clearReview(); root.section = "routine"; Qt.callLater(function(){root.revealRequested(routinePolicy)}) } }
   }
+  Label { objectName: "maintenance-wait-status"; width: parent.width; visible: !!(root.instance && root.instance.maintenance && root.instance.maintenance.wait); text: Model.maintenanceWaitText(root.instance && root.instance.maintenance ? root.instance.maintenance.wait : null,root.service ? root.service.now : Date.now()); secondary: true }
   RoutinePane { id: routinePolicy; width: parent.width; visible: root.section === "routine"; service: root.service; connection: root.connection; instance: root.instance }
   Column {
     width: parent.width; spacing: Style.space(14); visible: root.section === "manual"

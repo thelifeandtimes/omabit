@@ -132,3 +132,47 @@ check safety and continuation more directly than repeatedly allocating12 GiB to
 rediscover the reporter's cgroup OOM. No full-size Vere peak-RSS benchmark or claim
 of real-pier integrity is made. Future runtime qualification should separately
 measure stock/patched Vere peak RSS and disk growth on disposable large piers.
+
+## Bounded activity-aware waits (0.6.1-rc.3)
+
+The owner subsequently reported a meld taking nearly13 minutes. The old fixed
+10-minute wait canceled the Docker CLI, not Vere, then recorded failed maintenance
+while the writer could remain alive. Scheduled workflows also had a separate
+30-minute ceiling. A larger fixed limit helps that example but still cannot
+separate slow work from silence. Historical-duration prediction is not selected:
+there is no qualified comparable history across runtime versions, checkpoint sizes
+and host contention, and a prior timeout is a censored duration, not a completion.
+
+Selected: initial30 minutes, CPU/I/O activity observations at30-second intervals,
+continuous inactivity window15 minutes after the initial allowance, absolute
+maximum2 hours. The timer begins once, after acknowledged utility start, and
+cannot renew on a counter reset or observation failure. The original exact
+container, ownership/containment and StartedAt generation are rechecked. No guest
+commands, log-content interpretation or automatic utility restart are involved.
+The enclosing scheduled operation has45 additional minutes for bounded lifecycle
+work; its admission deadline still determines when dispatch is permitted.
+
+CPU increments accumulate against a100ms CPU threshold; positive read/write byte
+increments also count as activity. Both CPU and I/O availability are required to
+infer inactivity. Invalid, stale, repeated or incomplete stats and gaps larger
+than two sampling intervals reset the continuous-evidence window. Unsupported
+cgroup counters therefore permit waiting to the hard limit rather than fabricating
+an idle diagnosis. OOM/nonzero exit, lost transport, generation changes and
+persistence failures retain the original quarantine. Slice expiry alone is not an
+operation failure and never creates or starts another container. Completion still
+uses verified zero exit, no OOM, removal and existing final pier checks.
+
+The optional version1 `maintenance.wait` observation is retained with the existing
+runtime report and projected into snapshots during an active operation. It has no
+continuation authority and does not alter recovery eligibility, journal format or
+schema68. Older schema68 readers may omit/lose this optional telemetry; they still
+preserve the existing maintenance fence. Earlier stable readers continue refusing
+schema68. Updated matching artifacts are necessary for this wait behavior and UI.
+No migration rewrites old operation bodies or replays an interrupted utility.
+
+Tests advance the tracker through13-minute,45-minute and2-hour timelines without
+waiting hours. Fake-engine tests expire several actual context deadlines against
+one utility, and inject stalls, cancellation, transport loss, restart, OOM and
+persistence failures. These establish control flow and retained state, not actual
+Vere performance; no benchmark claim is made. Full affected-package and race
+regressions plus offscreen Qt exercise live snapshot projection and stale display.

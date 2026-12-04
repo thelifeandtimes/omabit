@@ -1129,11 +1129,30 @@ function resourceText(instance, now) {
     + "\nContainer: " + r.container_id
 }
 
-function maintenanceText(report) {
+function maintenanceWaitText(wait, now) {
+  if (!wait) return ""
+  var states = {"initial-window":"initial wait", "extended-active":"extended wait: recent CPU or disk activity",
+    "extended-observing":"extended wait: collecting activity observations", "extended-unknown":"extended wait: activity unknown",
+    "completed":"utility exited cleanly", "inactive":"wait ended: inactivity", "deadline":"wait ended: maximum reached",
+    "canceled":"wait interrupted", "observation-failed":"wait ended: observation failed", "failed":"utility failed"}
+  if (wait.version !== 1 || !states[wait.status] || !isFinite(Date.parse(wait.observed_at))
+      || [wait.elapsed_seconds,wait.initial_seconds,wait.idle_seconds,wait.hard_seconds].some(function(v){return typeof v!=="number" || !isFinite(v) || v<0}))
+    return "Maintenance wait: observation unavailable"
+  var stale = !fresh(wait.observed_at,now || Date.now(),90000)
+  return "Last utility observation: " + states[wait.status] + (stale ? " · stale" : "")
+    + "\nElapsed at observation: " + (wait.elapsed_seconds/60).toFixed(1) + " min · maximum wait: " + Math.round(wait.hard_seconds/60) + " min"
+    + "\nInitial window: " + Math.round(wait.initial_seconds/60) + " min · inactivity window: " + Math.round(wait.idle_seconds/60) + " min"
+    + "\nObserved: " + wait.observed_at
+    + (wait.last_activity_at && isFinite(Date.parse(wait.last_activity_at)) ? " · last CPU/disk activity: " + wait.last_activity_at : "")
+    + "\nActivity is not a completion estimate. Ending the wait does not stop or rerun the utility."
+}
+
+function maintenanceText(report, now) {
   if (!report) return ""
   return "Last " + report.kind + ": " + (report.finished_at || "unfinished")
     + "\nPier logical size: " + bytesText(report.before_pier_bytes) + " → " + (report.finished_at ? bytesText(report.after_pier_bytes) : "pending")
     + (report.created_epoch ? " · created " + report.created_epoch : "")
+    + (report.wait ? "\n" + maintenanceWaitText(report.wait,now) : "")
 }
 
 function pruningText(report) {
