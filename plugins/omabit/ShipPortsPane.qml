@@ -20,12 +20,14 @@ Column {
     enabled: root.service && root.service.canConfigure(Model.edit(root.connection,root.instance))
     onClicked: {root.target=Model.edit(root.connection,root.instance);httpPort.text=String(root.target.port);runtimeSettings.selectedLoom=root.target.loom;resources.memoryGiB=root.target.memoryGiB;resources.cpuCores=root.target.cpuCores;root.notice=""}
   }
+  Label { objectName: "maintenance-recovery-guidance"; width: parent.width; text: Model.maintenanceRecoveryGuidance(root.instance); visible: text!=="" }
+  Label { width: parent.width; text: root.instance && root.instance.config ? Model.loomMemoryWarning(root.instance.config.loom,root.instance.config.memory_gib) : ""; visible: !root.target && text!==""; caption: true }
   Column {
     width: parent.width; spacing: Style.space(8); visible: !!root.target
     RuntimeSelectionPane { width: parent.width; service: root.service; connection: root.connection; instance: root.instance; visible: !!root.instance && !root.instance.project_id }
     Label { text: "Host HTTP port"; secondary: true; caption: true }
     Field { id: httpPort; objectName: "ship-http-port"; width: parent.width; validator: IntValidator {bottom:1024;top:65535} }
-    ContainerResourceFields { id: resources; width: parent.width; supported: !!root.target && root.target.containerResources; stopped: !!root.target && root.target.resourcesEditable }
+    ContainerResourceFields { id: resources; maxMemoryGiB: root.target ? root.target.maxMemoryGiB : 16; loom: runtimeSettings.selectedLoom; width: parent.width; supported: !!root.target && root.target.containerResources; stopped: !!root.target && root.target.resourcesEditable }
     RuntimeSettingsFields { id: runtimeSettings; preservedLoom:root.target ? root.target.loom : 31; width: parent.width; supported: !!root.target && root.target.runtimeSettings }
     Label { width: parent.width; text: "Changes apply on the next explicit stop/start. The current revision is checked before saving."; secondary: true; caption: true }
     RowLayout {

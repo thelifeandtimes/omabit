@@ -810,6 +810,8 @@ function runtimeDetail(instance) {
   if (instance.recovery_required) parts.push(laterExit && d.initialized && instance.observed_state==="failed"
     ? "Recovery needs review. After reviewing the logs, use Stop to reconcile the exited container without deleting its pier, then Start when recovery clears."
     : "Recovery needs review. Check the operation and runtime logs. Stop reconciles retained containers; interrupted provisioning or maintenance may need further review.")
+  if (maintenanceRecoveryGuidance(instance)) parts.push(maintenanceRecoveryGuidance(instance))
+  if (instance.config && loomMemoryWarning(instance.config.loom,instance.config.memory_gib)) parts.push(loomMemoryWarning(instance.config.loom,instance.config.memory_gib))
   return parts.join("\n") || "No lifecycle operation recorded yet."
 }
 function runtimeNarration(lines) {
@@ -1162,6 +1164,7 @@ function edit(connection, instance) {
     ames: instance.config.ames_port, loom: instance.config.loom, runtimeProfile:instance.config.runtime_profile || "", nativeControl: instance.config.native_control === true,
     memoryGiB: instance.config.memory_gib || 4, cpuCores: instance.config.cpu_cores || 2,
     containerResources: hasFeature(connection,"container-resources-v1"),
+    maxMemoryGiB: maxContainerMemory(connection),
     resourcesEditable: instance.desired_state==="stopped" && ["stopped","uninitialized"].indexOf(instance.observed_state)>=0 && !instance.recovery_required && !instance.active_operation_id,
     mode: instance.mode, runtimeSettings: hasFeature(connection,"runtime-settings"), nativeAllShips: hasFeature(connection,"native-control-all-ships") }
 }
@@ -1179,7 +1182,7 @@ function configure(target, port, loom, memory, cpus) {
   if (memory !== undefined || cpus !== undefined) {
     memory=memory===undefined ? target.memoryGiB : Number(memory)
     cpus=cpus===undefined ? target.cpuCores : Number(cpus)
-    if (!Number.isInteger(memory) || memory<1 || memory>16 || !Number.isInteger(cpus) || cpus<1 || cpus>16) throw new Error("RAM and CPU limits must be whole numbers in 1–16")
+    if (!Number.isInteger(memory) || memory<1 || memory>(target.maxMemoryGiB || 16) || !Number.isInteger(cpus) || cpus<1 || cpus>16) throw new Error("RAM must be whole GiB in 1–"+(target.maxMemoryGiB || 16)+" GiB; CPU must be 1–16 cores")
     if (memory!==target.memoryGiB || cpus!==target.cpuCores) {
       if (!target.containerResources) throw new Error("Update this runner for container-resources-v1")
       if (!target.resourcesEditable) throw new Error("Stop the ship before changing RAM or CPU limits")
@@ -1197,11 +1200,21 @@ function loomLabel(exponent) {
   if (!Number.isInteger(n) || n<20 || n>40) return "Unsupported loom"
   return n+" · "+Math.pow(2,n-(n<30 ? 20 : 30))+(n<30 ? " MiB" : " GiB")
 }
+function maxContainerMemory(connection) { return hasFeature(connection,"container-resources-v2") ? 64 : 16 }
+function loomMemoryWarning(loom,memory) {
+  memory=Number(memory || 4); loom=Number(loom)
+  return loom>=30 && Math.pow(2,loom-30)>memory ? "Loom reserves "+Math.pow(2,loom-30)+" GiB of address space; container RAM stays capped at "+memory+" GiB with no swap. A large checkpoint may need more RAM, especially for pack/meld. Increasing loom does not raise RAM." : ""
+}
+function maintenanceRecoveryGuidance(instance) {
+  var m=instance && instance.maintenance
+  if (!instance || !instance.recovery_required || !m || m.finished_at || ["pack","meld"].indexOf(m.kind)<0) return ""
+  return "Failed "+m.kind+" needs explicit review. Stop removes its container but does not certify the pier. On the runner, the owner can use urbit-runner recover-maintenance --review after stopping management. Review and acknowledge the unverified pier, then configure RAM and Start. Keep the failed operation ID from Activity; see maintenance-recovery.md. Update older runners to obtain this helper."
+}
 function creationResourceArgs(connection,memory,cpus) {
   memory=memory===undefined ? 4 : Number(memory)
   cpus=cpus===undefined ? 2 : Number(cpus)
-  if (!Number.isInteger(memory) || memory<1 || memory>16 || !Number.isInteger(cpus) || cpus<1 || cpus>16)
-    throw new Error("RAM and CPU limits must be whole numbers in 1–16")
+  if (!Number.isInteger(memory) || memory<1 || memory>maxContainerMemory(connection) || !Number.isInteger(cpus) || cpus<1 || cpus>16)
+    throw new Error("RAM must be whole GiB in 1–"+maxContainerMemory(connection)+" GiB; CPU must be 1–16 cores")
   if (!hasFeature(connection,"container-resources-v1")) {
     if (memory!==4 || cpus!==2) throw new Error("Update this runner to configure RAM and CPU limits")
     return []

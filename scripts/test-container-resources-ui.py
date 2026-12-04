@@ -42,7 +42,10 @@ Window {
   else if(phase===2&&w.captured){w.captured=false;w.width=420;phase=3}
   else if(phase===3){w.contentItem.grabToImage(function(image){w.captured=image.saveToFile(Qt.resolvedUrl("resources-narrow.png").toString().slice(7))});phase=4}
   else if(phase===4&&w.captured){save.clicked();w.check(svc.submitted.memory===16&&svc.submitted.cpus===8,"save lost limits");w.ship=Object.assign({},w.ship,{desired_state:"running",observed_state:"running"});edit.clicked();w.check(!ram.enabled&&!cpu.enabled,"running ship resources editable");phase=5}
-  else if(phase===5){w.connection=Object.assign({},w.connection,{features:["runtime-settings"]});w.ship=Object.assign({},w.ship,{desired_state:"stopped",observed_state:"stopped"});edit.clicked();w.check(!ram.enabled&&!cpu.enabled,"old runner resources editable");console.log("PASS: real resource pane renders wide/narrow, submits limits and blocks running/old runners");Qt.quit()}
+  else if(phase===5){w.connection=Object.assign({},w.connection,{features:["runtime-settings"]});w.ship=Object.assign({},w.ship,{desired_state:"stopped",observed_state:"stopped"});edit.clicked();w.check(!ram.enabled&&!cpu.enabled,"old runner resources editable");phase=6}
+  else if(phase===6){w.connection=Object.assign({},w.connection,{features:["runtime-settings","container-resources-v1","container-resources-v2"]});w.ship=Object.assign({},w.ship,{config:{http_port:18080,ames_port:34343,loom:34,memory_gib:4}});edit.clicked();w.check(ram.model.length===64,"extended runner missing 64 GiB choices");w.check(w.find(pane,"loom-memory-warning").visible,"loom warning missing");ram.currentIndex=31;ram.activated(31);save.clicked();w.check(svc.submitted.memory===32,"extended limit lost");phase=7}
+  else if(phase===7){w.ship=Object.assign({},w.ship,{recovery_required:true,maintenance:{kind:"pack"}});phase=8}
+  else if(phase===8){w.check(w.find(pane,"maintenance-recovery-guidance").visible,"recovery guidance missing");console.log("PASS: real resource pane renders wide/narrow, submits limits, blocks running/old runners, supports 64 GiB and explains loom/recovery");Qt.quit()}
  }catch(e){console.error("FAIL: "+e.message);Qt.exit(1)}}}
  Timer {interval:6000;running:true;onTriggered:Qt.exit(2)}
 }''')

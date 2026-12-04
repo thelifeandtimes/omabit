@@ -71,6 +71,7 @@ Column {
     onEdited:root.clearReview()
   }
   Label { width:parent.width;caption:true;secondary:true;text:"Select a runtime compatible with this pier's event history. A patched pier may require the same correction in every later runtime." }
+  Label { objectName:"import-memory-warning"; width:parent.width;caption:true;text:"Imported ships start with a 4 GiB RAM ceiling and no swap. Loom is separate. Review runtime settings while stopped before starting or running pack/meld on a large checkpoint." }
   ActionButton { objectName:"import-pier-review";text:root.inspecting ? "Inspecting pier…" : "Inspect pier";enabled:root.supported&&!root.service.busy&&!root.submitted&&Model.hostPath(source.text.trim());onClicked:root.inspect() }
   ProgressMeter { width:parent.width;visible:root.inspecting;indeterminate:true }
   Label { objectName:"import-pier-plan";width:parent.width;visible:root.current;text:root.plan ? root.plan.ship+" · "+(root.plan.network==="fakenet" ? "Fakenet" : "Livenet (Vere live mode)")+"\nInstance: "+root.plan.instance_id+" · HTTP "+root.plan.http_port+"\nDestination: "+Model.absolutePierPath(root.connection,root.plan.destination)+"\n"+root.plan.source.files+" files · "+Model.bytesText(root.plan.source.bytes)+(root.plan.in_place ? " · already in place" : "") : "" }

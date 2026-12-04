@@ -103,7 +103,7 @@ func TestContainerResourcesProvisionProbeAndContainment(t *testing.T) {
 }
 
 func TestContainerResourcesInvalidAndStats(t *testing.T) {
-	for _, pair := range [][2]uint8{{17, 2}, {4, 17}, {255, 255}} {
+	for _, pair := range [][2]uint8{{65, 2}, {4, 17}, {255, 255}} {
 		f, s, p := managedFixture(t)
 		s.MemoryGiB, s.CPUCores = pair[0], pair[1]
 		if _, _, err := applyManaged(context.Background(), "start", s, p, f.d); err == nil || len(f.events) > 0 {
@@ -127,5 +127,21 @@ func TestContainerResourcesInvalidAndStats(t *testing.T) {
 	}
 	if protocol.EffectiveMemoryGiB(0) != 4 || protocol.EffectiveCPUCores(0) != 2 {
 		t.Fatal("historical defaults")
+	}
+}
+
+func TestExtendedMemoryCeilingRetainsNoSwap(t *testing.T) {
+	f, s, p := managedFixture(t)
+	s.MemoryGiB = 64
+	f.cgroups = "68719476736\n0\n256\n200000 100000\n"
+	_, _, err := applyManaged(context.Background(), "start", s, p, f.d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range f.containers {
+		h := mapAt(c.doc, "HostConfig")
+		if h["Memory"] != int64(64<<30) || h["MemorySwap"] != int64(64<<30) {
+			t.Fatal("extended limit not enforced", h)
+		}
 	}
 }

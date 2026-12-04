@@ -1292,6 +1292,11 @@ func (s *store) finish(op protocol.Operation, state runtimequalify.ManagedState,
 			op.Message = op.Message[:1024]
 		}
 		v.Public.ObservedState, v.Public.Health, v.Public.RecoveryRequired = "unknown", "unknown", true
+		if errors.Is(cause, runtimequalify.ErrMaintenanceAdmission) && !priorRecovery && !observation.RecoveryRequired && !state.UncertainMaintenance() && !state.UncertainProvisioning() && (observation.State == "stopped" || routineKind(op.Kind) && observation.State == "running") {
+			// An explicit refusal before utility dispatch is not data uncertainty.
+			// Retain the failed operation receipt and the driver's observed state.
+			v.Public.ObservedState, v.Public.Health, v.Public.RecoveryRequired = observation.State, observation.Health, false
+		}
 		if errors.Is(cause, runtimequalify.ErrHostCompatibility) {
 			// Refused host admission is not evidence that a pier needs repair.
 			// Preserve any real prior or newly journaled uncertain outcome; never

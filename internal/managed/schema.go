@@ -54,4 +54,6 @@ package managed
 // continue to mean the fixed official Vere 4.6 artifact.
 // Schema67 fences older writers from local runtime manifests and explicit
 // stopped-ship runtime transition history. Existing rows remain unchanged.
-const StateSchemaVersion = 67
+// Schema68 fences evidence-bound offline maintenance recovery journals and RAM
+// limits above 16 GiB. Historical rows/operation bodies are not rewritten.
+const StateSchemaVersion = 68

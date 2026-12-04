@@ -16,7 +16,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
 )
 
-func runStorage(ctx context.Context, command string, args []string, dir, socket, runner, expected, format string, out io.Writer, fail func(error, int) int) int {
+func runStorage(ctx context.Context, command string, args []string, dir, socket, runner, expected, format string, out, errOut io.Writer, fail func(error, int) int) int {
 	f := flag.NewFlagSet(command, flag.ContinueOnError)
 	f.SetOutput(io.Discard)
 	var req protocol.ImportPierRequest
@@ -149,6 +149,7 @@ func runStorage(ctx context.Context, command string, args []string, dir, socket,
 			result, err = c.PreviewPierImport(ctx, req.Source, req.RuntimeProfile)
 		}
 	case "import-pier":
+		fmt.Fprintln(errOut, "Imported ships default to 4 GiB RAM with no swap. Review runtime settings while stopped before starting or maintaining a large checkpoint; loom does not raise RAM.")
 		result, err = c.ImportPier(ctx, req)
 	case "preview-import-restore":
 		var preview protocol.ImportRestorePreview

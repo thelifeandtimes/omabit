@@ -342,9 +342,8 @@ func applyManagedAction(ctx context.Context, action string, state ManagedState, 
 		}
 	}
 	if maintenance {
-		mem, disk, err := q.d.admission(q.base)
-		if err != nil || mem < 5<<30 || disk < 8<<30 {
-			return finish(unknown, errors.New("runtime work requires at least 5 GiB available RAM and 8 GiB free disk"))
+		if _, _, err := q.admitMaintenance(action, q.base); err != nil {
+			return finish(q.maintenanceRefusal(err))
 		}
 	}
 	if action == "start" {
@@ -538,9 +537,9 @@ func applyManagedAction(ctx context.Context, action string, state ManagedState, 
 		// Image preparation and the live probe can outlast the initial capacity
 		// observation. Re-admit at the utility boundary while holding the host
 		// expensive-work gate; never treat swap as available physical memory.
-		mem, disk, err := q.d.admission(q.r.Directory)
-		if err != nil || mem < 5<<30 || disk < 8<<30 {
-			return finish(unknown, errors.New("maintenance requires at least 5 GiB available RAM and 8 GiB free disk immediately before dispatch"))
+		mem, disk, err := q.admitMaintenance(action, q.r.Directory)
+		if err != nil {
+			return finish(q.maintenanceRefusal(err))
 		}
 		state.Maintenance = &ManagedMaintenance{RuntimeProfile: state.RuntimeProfile, Kind: action, BeforePierBytes: before, StartedAt: time.Now().UTC(), MemAvailableBytes: mem, DiskAvailableBytes: disk}
 		if beforeEpochs != nil {

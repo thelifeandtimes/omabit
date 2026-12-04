@@ -74,9 +74,10 @@ type PrepareHandoffRequest struct {
 	DestinationInstance string `json:"destination_instance"`
 	// The authenticated collector checks the pinned destination's capability
 	// before allowing the source to fence a nondefault runtime configuration.
-	DestinationContainerResources bool `json:"destination_container_resources,omitempty"`
-	DestinationRuntimeProfiles    bool `json:"destination_runtime_profiles,omitempty"`
-	DestinationRuntimeSettings    bool `json:"destination_runtime_settings,omitempty"`
+	DestinationContainerResources         bool `json:"destination_container_resources,omitempty"`
+	DestinationExtendedContainerResources bool `json:"destination_extended_container_resources,omitempty"`
+	DestinationRuntimeProfiles            bool `json:"destination_runtime_profiles,omitempty"`
+	DestinationRuntimeSettings            bool `json:"destination_runtime_settings,omitempty"`
 }
 
 type ReceiveHandoffRequest struct {

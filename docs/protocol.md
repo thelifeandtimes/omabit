@@ -1176,3 +1176,24 @@ The first accepted comet prune atomically advances private SQLite schema to 7.
 Older-feature edits cannot lower it; use 6Y+ `serve-development` afterward. Wire
 version remains 1. Checkpoint-loss recovery remains confined to the disposable
 qualifier, and routine policies remain pack/meld only.
+
+
+## Experimental0.6.1: maintenance recovery and extended memory
+
+Schema68 adds an owner-local `urbit-runner recover-maintenance` review and explicit
+acknowledgement for failed dispatched pack/meld, including routine receipts. Stop
+still preserves quarantine; recovery checks saved terminal outcome, daemon absence,
+exclusive pier metadata and stale-lock ownership. A separate journal/receipt binds
+runner, instance, revision, failed operation, review digest and request ID. It never
+marks the original operation successful or certifies pier integrity. Other recovery
+families retain their own gates. See [the owner procedure](maintenance-recovery.md).
+
+`container-resources-v2` supplements v1 with explicit memory ceilings1–64GiB;
+v1 clients/runners retain the1–16GiB negotiation bound. CPU remains1–16, defaults
+remain4GiB/two CPUs, and swap remains disabled. A handoff above16GiB also requires
+`destination_extended_container_resources` before source fencing. Old clients omit
+that acknowledgement and are refused safely. Pack/meld admission now accounts for
+the checkpoint against the container ceiling, physical host RAM, and both work/pier
+filesystems. A typed refusal before effects retains its failed operation but does
+not manufacture a maintenance quarantine. Loom/RAM mismatch is advisory, since
+virtual address space is not physical memory demand.

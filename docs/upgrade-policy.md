@@ -1,5 +1,22 @@
 # Stable-release upgrade requirement
 
+## Experimental 0.6.1-rc.2: maintenance recovery and resource admission
+
+The [recovery design](maintenance-recovery-design.md) and
+[owner procedure](maintenance-recovery.md) target local owner-user
+0.6.0/schema67 → 0.6.1-rc.2/schema68 experiments. Schema68 preserves existing rows
+and adds an older-writer fence for recovery journals and RAM ceilings above16GiB.
+Historical omitted limits remain4GiB/two CPUs/no swap. Matching runner, collector
+and UI artifacts are required; an old client cannot authorize a >16GiB handoff.
+
+This is a source-tested candidate window, not a qualified installed-upgrade or
+stable release. Current source tests preserve schema67 maintenance quarantine,
+original operation/runtime bytes, replay and identity. The full installed0.6.0
+upgrade, native desktop activation and real large-pier Vere resource measurements
+remain separate gates. Never lower schema markers, replace a live database, reset
+an enrollment, or downgrade binaries alone. The previous Ames opt-in remains
+available with its existing project limitation; no default driver change occurs.
+
 ## Proposed 0.6.1-rc.1: explicit standalone-ship Ames network selection
 
 The [candidate proposal](releases/0.6.1-rc.1/proposal.md) targets published

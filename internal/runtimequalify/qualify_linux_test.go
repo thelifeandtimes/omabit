@@ -354,6 +354,21 @@ func (f *fakeEngine) execute(ctx context.Context, full, env []string) (string, e
 				}
 			}
 		}
+		if f.d.managed && (c.kind == "boot" || c.kind == "http-boot" || c.kind == "comet-boot") {
+			cmd := mapAt(c.doc, "Config")["Cmd"].([]string)
+			chk := filepath.Join(fakeMountRoot(c), strings.TrimPrefix(cmd[len(cmd)-1], "/urbit/"), ".urb", "chk")
+			if err := os.MkdirAll(chk, 0700); err != nil {
+				t.Fatal(err)
+			}
+			image, err := os.OpenFile(filepath.Join(chk, "image.bin"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+			if err == nil {
+				_, err = image.Write([]byte("synthetic checkpoint"))
+				image.Close()
+			}
+			if err != nil && !os.IsExist(err) {
+				t.Fatal(err)
+			}
+		}
 		if isNetworkedKind(c.kind) {
 			f.publishHTTP(c)
 		}

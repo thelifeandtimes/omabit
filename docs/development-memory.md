@@ -15396,3 +15396,36 @@ QML CI passed for43a29a6. The separate stable release-policy check correctly rej
 the prerelease proposal targeting master; it must remain enforced. Full source CI
 and the release/real-ship gates in M809 remain pending. This correction changes no
 installed engine, plugin, service or ship.
+
+## M811 — Typed failed-maintenance recovery and container-aware admission (2026-12-03)
+
+Status: implemented experimental0.6.1-rc.2; not installed or qualified stable.
+Michael (~dinnyt-divsud) supplied the second report (dated2026-12-04) through the
+owner. Confirmed that4GiB/no-swap defaults remain independent of loom and that
+Stop cleans a dispatched failed utility without resolving its data quarantine.
+[Design/audit](maintenance-recovery-design.md) compares automatic cleanup-based
+clearing, force reset and typed review; the third is selected. This supersedes the
+absence of a supported pack/meld acknowledgement, not the conservative Stop rule.
+
+The owner-local offline helper holds the manager lock, binds runner/instance/
+revision/failed operation/review digest/request, verifies exact daemon absence and
+exclusive pier metadata, and uses Vere-compatible kernel locking before retaining
+an eligible stale lock by rename. The original failure stays failed. A durable
+intent precedes rename; an immutable review receipt and quarantine release commit
+atomically. Identical retry survives commit failure; changed evidence refuses.
+No automatic Start, utility retry, data repair, generic reset or host PID signal.
+
+Admission checks checkpoint plus max(1GiB,25%) against the effective RAM ceiling,
+available host RAM plus headroom, and work/pier filesystems before intent and at
+dispatch. Scheduled work checks before Stop. Typed pre-dispatch refusal preserves
+safe observability/configurability instead of creating quarantine. Default4GiB/
+two CPU/no swap remains; explicit RAM extends to64GiB with v2 negotiation and a
+schema68 older-writer fence. The panel explains recovery and independent loom/RAM.
+
+Full Go regressions, targeted race tests,20 repeated recovery/admission fault runs,
+source migration preservation and isolated real Qt controls pass. Sparse12GiB
+metadata and injected OOM137 are not real large-pier peak-RSS measurements. The
+[owner procedure](maintenance-recovery.md) and [candidate scope](releases/0.6.1-rc.2/proposal.md)
+retain native installed-upgrade, real-pier and stable-release gates. M809's Ames
+opt-in/project restriction remains; defaults and installed services are untouched.
+The renewed40GiB experiment cap applies; preserve production and human-review DEV.

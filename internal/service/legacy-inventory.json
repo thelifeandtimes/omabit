@@ -1158,6 +1158,11 @@
       "exclusion_reason": "Local-owner host setup, repair, service or bridge authority is excluded from ordinary fleet MCP tools."
     },
     {
+      "cli": "urbit-runner recover-maintenance",
+      "effects": ["local-owner-contract"],
+      "exclusion_reason": "Local-owner offline evidence-bound recovery is excluded from ordinary fleet MCP tools."
+    },
+    {
       "cli": "urbit-runner repair-boot-identity",
       "effects": [
         "local-owner-contract"

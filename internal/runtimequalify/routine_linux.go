@@ -36,9 +36,8 @@ func applyRoutine(ctx context.Context, action string, state ManagedState, persis
 	if err := q.verifyEngine(ctx); err != nil {
 		return state, compatibilityObservation(state), err
 	}
-	mem, disk, err := q.d.admission(q.base)
-	if err != nil || mem < 5<<30 || disk < 8<<30 {
-		return state, observed, errors.New("routine requires 5 GiB available RAM and 8 GiB disk before any stop")
+	if _, _, err := q.admitMaintenance(p.Action, q.base); err != nil {
+		return state, observed, errors.Join(ErrMaintenanceAdmission, err)
 	}
 	if time.Now().After(p.Deadline) {
 		return state, observed, errors.New("routine dispatch window expired during preflight; no work dispatched")

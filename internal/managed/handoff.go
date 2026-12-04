@@ -138,6 +138,10 @@ func (r *Server) prepareHandoff(w http.ResponseWriter, req *http.Request, actor,
 		r.respondError(w, conflict("runtime_profiles_required", "verify the exact runtime artifact on the capable destination before fencing this source"))
 		return
 	}
+	if settings.MemoryGiB > protocol.LegacyMaxMemoryGiB && !body.DestinationExtendedContainerResources {
+		r.respondError(w, conflict("container_resources_required", "destination must acknowledge container-resources-v2 for RAM above 16 GiB"))
+		return
+	}
 	if protocol.NondefaultContainerResources(settings.MemoryGiB, settings.CPUCores) && !body.DestinationContainerResources {
 		r.respondError(w, conflict("container_resources_required", "update the collector and destination for container-resources-v1 before moving this ship"))
 		return
