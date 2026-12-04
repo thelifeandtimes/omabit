@@ -33,3 +33,14 @@ offscreen Qt checks visible and stale status. They are not a real large-pier Ver
 benchmark or installed stable-upgrade qualification. Published/native stable
 release gates remain open. Exact source, artifact checksums and test receipts are
 recorded alongside this proposal after the clean build.
+
+## Local qualification result
+
+Clean source: `e8914e9526202e2da0ddec36b00c2b058e59ebcb`. Full runtimequalify,
+managed and protocol suites pass, alongside targeted race checks, ten repeated
+short timeout/fault runs, JavaScript/static tests and actual private offscreen Qt.
+[The receipt](../../diagnostics/2026-12-03-maintenance-wait-tests.json) distinguishes
+virtual timelines from real wait-client deadlines and retains the limitations.
+[Artifact identities](artifacts.json) cover the matching bundle, binaries, source
+stamps, schema68 and operator docs. Retained candidates/evidence total36.430GiB;
+disposable compiler cache and source/build copies were retired.

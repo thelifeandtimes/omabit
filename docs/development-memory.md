@@ -15432,8 +15432,8 @@ The renewed40GiB experiment cap applies; preserve production and human-review DE
 
 ## M812 — Bounded activity-aware standalone maintenance waiting (2026-12-03)
 
-Status: implemented experimental0.6.1-rc.3; qualification receipt follows with the
-matching clean artifact build. Supersedes the prior10-minute pack/meld wait and
+Status: implemented and source-tested experimental0.6.1-rc.3, with matching
+clean artifacts; not installed or stable-qualified. Supersedes the prior10-minute pack/meld wait and
 30-minute scheduled workflow cap; retains M811's admission/recovery guarantees.
 
 The owner reports a meld taking nearly13 minutes. The old wait canceled its CLI,
@@ -15454,3 +15454,12 @@ Tests use virtual long timelines and fake Docker context-expiry/fault injection,
 plus actual private Qt bindings. This is control-flow evidence, not a real large-pier
 benchmark. See docs/maintenance-recovery-design.md and the rc.3 proposal. Preserve
 production/DEV installations and the40GiB cap; no deployment is authorized here.
+
+M812 qualification: source e8914e9526202e2da0ddec36b00c2b058e59ebcb passed full
+runtimequalify/managed/protocol packages, targeted race, ten wait-fault repetitions,
+model/native static and offscreen Qt checks. All three clean-stamped binaries,
+plugin, schema68 and packaged timing/recovery guides verified in the rc.3 bundle.
+[Tests](diagnostics/2026-12-03-maintenance-wait-tests.json) and
+[artifacts](releases/0.6.1-rc.3/artifacts.json) retain exact identities and limits.
+Regenerable cache/export copies retired with a manifest; final charged storage
+including rc.2 and rc.3 candidates is36.430GiB of40. No live/DEV service changed.

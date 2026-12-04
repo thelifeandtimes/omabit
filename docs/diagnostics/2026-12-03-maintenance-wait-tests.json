@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "candidate": "0.6.1-rc.3",
+  "source_commit": "e8914e9526202e2da0ddec36b00c2b058e59ebcb",
+  "date": "2026-12-04T07:53:13.702268+00:00",
+  "state_schema": 68,
+  "passed": true,
+  "checks": [
+    {
+      "file": "build/maintenance-wait-061-review/focused.log",
+      "sha256": "ccf5d9a925d112b9b5f1abec557474f16e9c4bd6fa13552f36c0a1fe0eea7908",
+      "bytes": 163
+    },
+    {
+      "file": "build/maintenance-wait-061-review/affected-go.log",
+      "sha256": "ae61e494a735093eb94bb7018a071876b36013fbaff6501395d809f7b212b591",
+      "bytes": 245
+    },
+    {
+      "file": "build/maintenance-wait-061-review/race.log",
+      "sha256": "25da5f75a874a505733f256eadcc3002e5a6f60a950175fe6aeae7be8066fc5a",
+      "bytes": 260
+    },
+    {
+      "file": "build/maintenance-wait-061-review/pressure.log",
+      "sha256": "57c27329ac6d6497d0cc0d7cb9f466c5a8cdf803db019eb2033c1eb9ae36b56c",
+      "bytes": 86
+    },
+    {
+      "file": "build/maintenance-wait-061-review/offscreen.log",
+      "sha256": "c6aa71ed2a8620df9df6232183d23adb6a3a462cf12351745c7a3357e4eebec0",
+      "bytes": 692
+    },
+    {
+      "file": "build/maintenance-wait-061-review/panel-model.log",
+      "sha256": "aa1e76c1c682279bcd5225fbdd23a765c718416a9c8b1965f56cd3b23f91bd4a",
+      "bytes": 4332
+    },
+    {
+      "file": "build/maintenance-wait-061-review/native-static.log",
+      "sha256": "8a29ae07254a3e4f5355bda94f82cea42fbf888e6683e0d039d7cbacebab04f5",
+      "bytes": 1384
+    },
+    {
+      "file": "build/maintenance-wait-061-review/artifact-verification.log",
+      "sha256": "8ebed5cfc9c4873ddc04411e0ffa066137e95f75b2666983c9216fd108d589e9",
+      "bytes": 150
+    },
+    {
+      "file": "build/maintenance-wait-061-review/cleanup.json",
+      "sha256": "33254472579a97aac21458ac71a77e3976bd6e4f148db1d4a28600fcd931a1a6",
+      "bytes": 655
+    },
+    {
+      "file": "build/maintenance-wait-061-review/storage-final.json",
+      "sha256": "fa4af7bb6cf5ec95a2565eed97b2f5e2d680dd4eba27cf389982d07133164a53",
+      "bytes": 1482
+    }
+  ],
+  "policy": {
+    "initial_seconds": 1800,
+    "idle_seconds": 900,
+    "maximum_seconds": 7200,
+    "sample_interval_seconds": 30,
+    "routine_workflow_seconds": 9900
+  },
+  "pressure_repetitions": 10,
+  "scenarios": [
+    "13-minute initial wait",
+    "45-minute active wait",
+    "2-hour hard maximum despite activity or unavailable metrics",
+    "continuous idle",
+    "missing/incomplete/stale/repeated/future metrics",
+    "counter resets and observation gaps",
+    "cumulative CPU activity",
+    "multiple client wait expirations without new utility launch",
+    "cancel/transport/restart/OOM/persistence failure retain quarantine",
+    "manual and scheduled workflows",
+    "durable in-flight snapshot without timestamp refresh",
+    "actual offscreen QML live/stale status"
+  ],
+  "method": "virtual-time policy tests; fake Docker with actual short context deadlines; complete affected Go package and targeted race regressions; private HOME/XDG offscreen Qt",
+  "limitations": [
+    "No real 13-minute Vere run or large-pier benchmark",
+    "No installed native stable upgrade qualification",
+    "No production or retained DEV operations",
+    "Not stable release qualification"
+  ],
+  "storage_cap_gib": 40,
+  "final_charged_gib_including_candidates": 36.43,
+  "artifact_record": "../releases/0.6.1-rc.3/artifacts.json"
+}
