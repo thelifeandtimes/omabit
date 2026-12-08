@@ -204,7 +204,7 @@ def package_documentation(source, package):
 
     # Offline recovery help names these resources; include the actual procedure
     # in both the binary bundle and flattened plugin, preserving historical exports.
-    for relative in ("docs/maintenance-recovery.md", "docs/maintenance-recovery-design.md"):
+    for relative in ("docs/maintenance-recovery.md", "docs/maintenance-recovery-design.md", "docs/manifest-projects.md", "docs/desktop-development.md"):
         path = source / relative
         if not path.exists() and not path.is_symlink():
             continue

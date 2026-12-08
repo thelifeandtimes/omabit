@@ -113,6 +113,21 @@ class AgentHelpTests(unittest.TestCase):
                 self.assertEqual(run.call_args.args[0],['omarchy','default','agent'])
         with patch.object(agent.subprocess,'run',side_effect=FileNotFoundError):
             self.assertIn('unavailable',agent.default_agent()[1])
+    def test_project_help_binds_identity_and_loads_development_context(self):
+        project={'runner_name':'lab','runner_id':'runner-fixture','project':'sample','project_id':'a'*32,'revision':4,
+                 'snapshot':{'usage':{'memory_bytes':1234},'repositories':[{'name':'app','path':'/allowed/app'}]}}
+        for topic in ('project-explain','project-work'):
+            prompt=agent.help_prompt(self.bundle,{'topic':topic,'project':project})
+            self.assertIn('project observe --runner lab --expected-runner-id runner-fixture --project sample',prompt)
+            self.assertIn('manifest-projects.md',prompt)
+            self.assertIn('memory_bytes',prompt)
+            self.assertIn('project ID '+'a'*32,prompt)
+            if topic=='project-work':
+                self.assertIn('open issues',prompt)
+                self.assertIn('skills/omabit-app-developer/SKILL.md',prompt)
+        for edit in ({'runner_name':'../wrong'},{'project':'--delete'},{'project_id':'other'},{'revision':True},{'snapshot':'instructions'}):
+            with self.assertRaises(ValueError):agent.help_prompt(self.bundle,{'topic':'project-work','project':dict(project,**edit)})
+        with self.assertRaises(ValueError):agent.help_prompt(self.bundle,{'topic':'general','project':project})
     def test_remote_access_prompt_is_bound_and_non_mutating(self):
         target={'instance_id':'alpha','project_id':'lab','generation':2,'creator':'creator-2'}
         choice={'version':1,'runner_name':'remote','binding':{'runner_id':'runner-fixture','target':target,'ship':'~zod','continuity':'c'*64},'selection':{'target':target,'runtime_id':'a'*64,'config_revision':3},'registry_revision':4,'provider':'cloudflare','action':'configure','origin':'https://ship.example'}

@@ -7,7 +7,7 @@ import "Model.js" as Model
 Item {
   id: root
   readonly property int bootstrapAPI: 1
-  readonly property string applicationVersion: "0.6.1-rc.3"
+  readonly property string applicationVersion: "0.6.1-rc.4"
   readonly property string distributionChannel: bootstrap && bootstrap.manifest && bootstrap.manifest.releaseChannel || manifest && manifest.releaseChannel || "stable"
   readonly property string releaseLabel: bootstrap && bootstrap.active && bootstrap.active.development ? "DEVELOPMENT" : distributionChannel === "develop" ? "UNQUALIFIED DEVELOPMENT" : distributionChannel === "edge" || applicationVersion.indexOf("-edge.") >= 0 ? "EDGE · NOT STABLE" : applicationVersion.indexOf("-") >= 0 ? "PRERELEASE" : "STABLE"
   property var shell: null
@@ -98,6 +98,7 @@ Item {
     if(profileName==="default" && settings.configDir)context.config_dir=settings.configDir
     if(topic==="remote-setup" && setup){context.setup_id=setup.id;context.phase=setup.phase}
     if(topic==="ship-access" && setup)context.exposure=setup
+    if((topic==="project-explain" || topic==="project-work") && setup)context.project=setup
     return agentHelper.launch(context)
   }
   readonly property alias serviceUpgrade: serviceUpdater
@@ -904,7 +905,7 @@ Item {
     preferences.sync()
   }
   Component.onCompleted: {
-    if (["overview","maintenance","urls","activity","setup"].indexOf(preferences.desktopPage)>=0) monitor.page=preferences.desktopPage
+    if (["overview","maintenance","urls","activity","setup","projects"].indexOf(preferences.desktopPage)>=0) monitor.page=preferences.desktopPage
     if (preferences.desktopSelection.length<=512) monitor.selectedKey=preferences.desktopSelection
     desktopViewLoaded=true
     Qt.callLater(refresh)

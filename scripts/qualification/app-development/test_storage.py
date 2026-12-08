@@ -10,6 +10,16 @@ import storage
 
 
 class StorageAdmission(unittest.TestCase):
+    def test_disappearing_temporary_root_is_distinct_from_unreadable_storage(self):
+        path = Path('/tmp/omabit-storage-removed-' + uuid.uuid4().hex)
+        missing = "du: cannot access '" + str(path) + "': No such file or directory\n"
+        with patch('storage.subprocess.run', return_value=SimpleNamespace(returncode=1, stdout='', stderr=missing)):
+            self.assertTrue(storage.measure(path)['removed_during_measurement'])
+            path.mkdir(mode=0o700)
+            try:
+                with self.assertRaises(RuntimeError): storage.measure(path)
+            finally: path.rmdir()
+
     def test_expanding_known_overlay_errors_need_complete_measurement(self):
         error = "du: cannot read directory '/srv/dev/urbit/state/.local/share/urbit-runner/docker/containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/42/work/work': Permission denied\n"
         complete = {'path': str(storage.DEV), 'allocated_bytes': 12345, 'unmeasured_reserve': 0}

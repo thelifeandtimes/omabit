@@ -1207,3 +1207,28 @@ continuation authority and leaves schema68 and historical operation bodies intac
 Manual and scheduled standalone pack/meld share a30-minute initial wait,15-minute
 continuous inactivity threshold and2-hour maximum. Wait expiry never stops or
 replays the utility. See [the wait and recovery guide](maintenance-recovery.md).
+
+
+## Manifest-backed fake workspaces (schema69)
+
+Feature `project-workspaces-v1` adds an operator-scoped `/v1/workspaces` family,
+separate from legacy immutable project IDs. GET lists states; POST accepts a
+versioned project action with `project`, `request_id`, `expected_revision` and
+an optional staged manifest. The accepted response is a receipt, not completion.
+GET `/<project>/operations/<request_id>` reads the original outcome; GET
+`/<project>` reads durable state and GET `/<project>/observe` adds bounded live
+usage, host capacity and advisory alerts. Unknown observations are not zero.
+
+POST `/_artifacts` streams bytes with `Content-Length` and
+`Omabit-Artifact-SHA256`; GET `/_artifacts` inventories content references and GET
+`/_artifacts/<sha256>` exports verified bytes. The 4 GB per-artifact bound and
+content hashes apply equally to custom pills and personal runtime executables.
+Cleanup is an explicit hash-selected operation and refuses referenced content.
+
+Workspace mutations serialize within each project, use revision comparisons,
+and preserve actor/request bindings. Member starts may execute concurrently at
+the configured limit. A lost response never authorizes a new request ID. Restart
+marks unfinished work interrupted without replaying effects. Explicit Stop,
+acknowledged reconciliation and owned-resource disposal are available for
+uncertain state; reconciliation does not repair Urbit data. See the
+[guide](manifest-projects.md) for settings, checkpoint publication and recovery.

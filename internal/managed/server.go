@@ -9,6 +9,7 @@ import (
 	"mime"
 	"net/http"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,6 +24,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/recording"
 	candidate "git.thechristophgroup.org/thelifeandtimes/omabit/internal/runtimecandidate"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/runtimequalify"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 type backend interface {
@@ -72,6 +74,7 @@ type Server struct {
 	recordingCapacity         func(context.Context, string) (recording.Capacity, error)
 	projectAllocations        map[string]projectAllocationSample
 	projectAllocationActive   bool
+	workspaces                *workspace.Manager
 }
 
 func New(dir string) (*Server, error) { return newServer(dir, realBackend{}, 10*time.Second) }
@@ -184,8 +187,25 @@ func newServerConfigured(dir string, b backend, interval time.Duration, comets b
 	ctx, cancel := context.WithCancel(context.Background())
 	r := &Server{s: s, b: b, ctx: ctx, cancel: cancel, workGate: make(chan struct{}, 1), uid: uint32(os.Geteuid()), bootID: bootID}
 	r.updateFence, r.executableSHA256 = fence, digest
+	if b, ok := b.(workspaceBackend); ok {
+		r.workspaces, err = workspace.Open(filepath.Join(dir, "workspaces"), s.runnerID, b.WorkspaceEngine)
+		if err != nil {
+			cancel()
+			s.close()
+			return nil, err
+		}
+		r.workspaces.OperationGate = func() (func(), error) {
+			if err := r.beginUpdateBulk(); err != nil {
+				return nil, err
+			}
+			return r.endUpdateBulk, nil
+		}
+	}
 	if configure != nil {
 		if err := configure(r); err != nil {
+			if r.workspaces != nil {
+				r.workspaces.Close()
+			}
 			cancel()
 			s.close()
 			return nil, err
@@ -207,6 +227,9 @@ func (r *Server) Close() error {
 	r.closing = true
 	r.cancel()
 	r.mu.Unlock()
+	if r.workspaces != nil {
+		r.workspaces.Close()
+	}
 	r.wg.Wait()
 	return r.s.close()
 }
@@ -391,6 +414,9 @@ func (r *Server) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		}
 		features = append(features, "maintenance-schedules", protocol.RecordingControlFeature)
 		features = append(features, r.projectAllocationFeatures()...)
+		if r.workspaces != nil {
+			features = append(features, workspace.Feature)
+		}
 		features = append(features, protocol.RunnerBuildIdentityFeature, protocol.ProjectStopRecoveryFeature, protocol.CreationReplayFeature, protocol.ProjectInventoryFeature, protocol.ProjectStatusFeature, protocol.ProjectRecoveryCheckpointFeature, protocol.ProjectRecoverySourceFeature, protocol.ProjectRegistrationFeature, protocol.PrivateChainRegistrationFeature, protocol.PrivateChainInventoryFeature)
 		features = append(features, r.projectActionFeatures()...)
 		if _, ok := r.b.(projectDependenciesBackend); ok {
@@ -468,6 +494,10 @@ func (r *Server) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 	}
 	if req.URL.Path == protocol.HostCompatibilityPath {
 		r.serveHostCompatibility(w, req)
+		return
+	}
+	if req.URL.Path == workspace.APIPath || strings.HasPrefix(req.URL.Path, workspace.APIPath+"/") {
+		r.serveWorkspaces(w, req, actor, role)
 		return
 	}
 	if req.URL.Path == protocol.ProjectDependenciesPath {

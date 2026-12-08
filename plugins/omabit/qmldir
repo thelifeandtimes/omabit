@@ -79,3 +79,5 @@ ShipRoutes 1.0 ShipRoutes.qml
 ShipRoutesPane 1.0 ShipRoutesPane.qml
 Recordings 1.0 Recordings.qml
 RecordingsPane 1.0 RecordingsPane.qml
+ProjectWorkspace 1.0 ProjectWorkspace.qml
+ProjectWorkspacePane 1.0 ProjectWorkspacePane.qml

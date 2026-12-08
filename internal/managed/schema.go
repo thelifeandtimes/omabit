@@ -56,4 +56,6 @@ package managed
 // stopped-ship runtime transition history. Existing rows remain unchanged.
 // Schema68 fences evidence-bound offline maintenance recovery journals and RAM
 // limits above 16 GiB. Historical rows/operation bodies are not rewritten.
-const StateSchemaVersion = 68
+// Schema69 fences manifest-backed project storage and operations from old
+// managers, which cannot preserve their resource ownership on downgrade.
+const StateSchemaVersion = 69

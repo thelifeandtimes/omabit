@@ -6,6 +6,13 @@ description: Develop and test Urbit Gall or Grubbery application backends with O
 Inspect the repository instructions and actual backend before choosing Gall or
 Grubbery. This choice is independent of Omabit's mounted/urgit source workflow.
 Preserve the existing publisher, source ownership and state/API compatibility.
+
+For `omabit.manifest`, use `project-workspaces-v1` and `omabit project --help` /
+`project.manifest.plan.v1`. Runtime choices, native control and loom are developer
+settings. Project budgets are advisory; per-container ceilings still apply. Keep
+checkpoint/pill names and Git annotations in the repository's own workflow. Brass
+is the default pill recipe. When provisioning/recovering fleets, read the bundled
+operator skill's `references/manifest-projects.md` (also loaded by Project Help).
 For Gall, read [gall.md](references/gall.md); for Grubbery, read
 [grubbery.md](references/grubbery.md). Do not load both paths automatically.
 

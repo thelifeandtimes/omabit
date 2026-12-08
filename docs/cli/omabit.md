@@ -662,3 +662,15 @@ Usage: omabit [--config-dir DIR] [--state-dir DIR] theme-sync
 Publish the current local palette to independently enrolled ships with automatic
 publishing enabled. Reports partial failure; does not retry failed writes.
 ```
+
+## project
+
+Manage a fake fleet from a versioned `omabit.manifest`. Run `omabit project --help`
+for commands and flags. `init` and `plan` work offline; `apply`, `up`, checkpoints,
+brass pill collections and explicit cleanup select an enrolled operator runner.
+Project budgets are advisory; per-ship container limits remain enforced.
+
+See the [manifest project workflow](../../skills/omabit-operator/references/manifest-projects.md)
+for settings precedence, arbitrary runtimes, resource tradeoffs and recovery.
+The shared catalog exposes `project.manifest.*.v1`, `project.workspace.*.v1` and
+`project.artifacts.v1`; `omabit call` and MCP use the same runner contract.

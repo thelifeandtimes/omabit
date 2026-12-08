@@ -1,98 +1,69 @@
-# Omabit 0.6.0 bundle
+# Omabit 0.6.1-rc.4 experimental bundle
 
-This Linux x86-64 release contains matching `omabit`, `urbit-collector` and
-`urbit-runner` binaries, the Omarchy interface, CLI references and three agent
-skills. It introduces immutable per-ship runtime selection, owner-installed local
-builds and schema67. Read the [release notes](releases/0.6.0/notes.md) for the
-upgrade support window and tested limits.
+This Linux/amd64 candidate contains matching `omabit`, `urbit-collector` and
+`urbit-runner` binaries, the project dashboard and three agent skills. It adds
+repository-defined fake fleets, advisory budgets, parallel starts, checkpoints,
+brass pill collections and explicit cleanup. It also includes the earlier0.6.1
+maintenance recovery/wait-policy changes. Stable/latest remains0.6.0.
 
-## Update an existing Omarchy installation
+## Experiment with a disposable runner
 
-Update an unmodified stable Git installation with:
+Verify the archive against the published release checksums, extract it, then
+verify its contents with `sha256sum --check SHA256SUMS`. The tools are under
+`build/`; the complete workflow is in `docs/manifest-projects.md` and
+`skills/omabit-operator/references/manifest-projects.md`.
 
-```sh
-omarchy plugin update thelifeandtimes.omabit
-```
+Use a fresh disposable owner-user runner for the first experiment. This candidate
+uses schema69 and is not a qualified stable installed-service upgrade. Back up
+any existing test runner's database, managed workspace directory and runtime
+profile collection together before a deliberate test upgrade. Older writers
+refuse schema69; returning the desktop to stable does not downgrade runner data.
+Do not lower schema markers or clear operation journals.
 
-This follows protected stable master and its verified artifact pins. Preserve local
-plugin edits before updating. A desktop update retains profiles, enrollments and preferences
-and does not automatically update a local or remote runner.
-
-Once the verified 0.6.0 desktop has loaded, use **Setup → Local services &
-updates → Check services → Update services** and authorize the OS prompt. The
-supported stable starting releases are0.4.0 and0.5.0. Older installations must
-follow their documented intermediate upgrades first. Finish pending management
-work before updating; do not reset, delete or re-enroll ships to perform an update.
-
-The upgrade retains the existing owner, piers, runner identity, access grants,
-configuration, operation history and intended running/stopped state. Existing
-ships keep their original official runtime. Selecting the reviewed patch for a
-new import is a separate explicit operation.
-
-## Inspect or install an extracted archive
-
-Verify the downloaded archive against the release's published SHA256, then verify
-its extracted contents:
+With the matching tools and an enrolled disposable runner:
 
 ```sh
-sha256sum --check SHA256SUMS
-./build/omabit --help
-./build/urbit-collector help
-./build/urbit-runner --help
+./build/omabit project init --project example
+./build/omabit project plan
+./build/omabit project up --runner TEST_RUNNER
+./build/omabit project observe --runner TEST_RUNNER --project example
+./build/omabit project checkpoint save ready --runner TEST_RUNNER --project example --stop
+./build/omabit project checkpoint restore ready --runner TEST_RUNNER --project example
+./build/omabit project up --runner TEST_RUNNER --project example
 ```
 
-For a new desktop installation, the bundle provides `./install.sh --enable`.
-For an existing unmodified archive installation, it provides
-`./install.sh --replace --enable`. Replacement uses a cold desktop reload; unlock
-the desktop first. Edited or incompatible installations refuse replacement and
-need review. Follow the qualified release's specific update route for a Git-based
-plugin installation.
+Review the generated eight-ship manifest before startup. Its32GiB/6CPU/40GiB
+aggregate thresholds are advisory. Each ship defaults to a4GiB/no-swap ceiling,
+two CPUs and loom31; two boot concurrently. Trim the fleet or set project/ship
+limits for the available host. The starter explicitly enables local native control.
+HTTP binds runner loopback. Private Azimuth chains are outside this workflow.
 
-## Hosting and standalone service updates
+`up --project NAME` preserves the saved fleet's effective settings; include
+`--manifest FILE` when intentionally reapplying repository configuration.
+`pill build NAME --member ID` produces brass by default. Developers can supply
+other pills, recipes, runtime images or binaries. Arbitrary combinations are not
+claimed compatible. Cleanup requires explicit commands; no expiry or automatic
+pruning is enabled.
 
-Hosting requires Linux/AMD64, systemd/cgroup v2, supported distribution-native
-Docker27.2.0–29.x with API1.47, RootlessKit, slirp4netns and OpenSSH. The engine
-runs rootlessly under the pier-owning user. A desktop managing only a remote
-runner needs no local Docker engine. Compatibility is not proof that every
-operating-system/engine combination has been tested; consult the release record.
+## Desktop and agent experimentation
 
-Guided Setup requests authorization for fresh host installation. Existing-host
-management upgrades do not replace unrelated Docker installations or upgrade OS
-packages. Standalone/headless hosts can prepare a new rootless launcher bundle
-with the new runner and apply `install-host` using the **existing owner and public
-operator key**; see [guided service upgrades](guided-service-upgrades.md) for the
-reviewed commands and access-preservation contract.
+Use a separate named desktop profile for this candidate. From an Omabit source
+checkout, `scripts/omabit-dev.py import-release RELEASE_JSON BUNDLE_TAR_GZ`
+verifies/imports the bundle; `profile-create manifest-rc4` creates an isolated
+profile; `select manifest-rc4 --release DIGEST` selects the returned release
+digest. Follow `docs/desktop-development.md` for the activation and rollback
+procedure. Profile selection does not change an installed runner. Enroll the test
+runner in that profile. Do not use the bundle's general `install.sh --replace`
+path to overwrite a production desktop for this experiment.
 
-Retry interrupted activation with the same target executable and bundle. After
-schema67 commits, older runners refuse the database. Use compatible new code for
-recovery; never lower the schema marker or erase journals to force a downgrade.
-Switching the desktop back to stable does not downgrade runner state.
-
-## Reviewed runtime and existing piers
-
-The optional `vere-4.6-jsonfix-0774857c.tar.gz` asset packages the exact reviewed
-Vere4.6 JSON-decoder backport. It has its own immutable profile, image digests,
-executable checksum and compatibility requirement. Stage it with the owner-only
-`runtime-profile-install` command and verify runner preflight before selecting it
-for an import. A normal Start never builds a patch or substitutes a missing
-artifact. Read [runtime policy](runtime-policy.md) and the
-[owner-operated import prerequisites](runtime-profiles-review.md).
-
-A pier that has used the corrected error path must remain on the fixed runtime
-or a reviewed compatible successor. Stock4.6 can fail during replay. A stopped
-pier backup, verified native-process shutdown and an explicit runtime selection
-are prerequisites to importing an existing live identity. Never boot two copies
-of the same ship. This bundle does not authorize or perform a live move.
-
-## Pills, agents and applications
-
-Recommended Apps retains the existing59,351,751-byte pill with SHA256
+The Projects pane provides observations, advisory-budget controls and Agent Help
+for explaining or working on a project. Project lifecycle and artifact operations
+are exposed through CLI/MCP and documented in the packaged skills. The recommended
+pill remains the frozen59,351,751-byte bootstrap artifact with SHA256
 `85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62`.
-The compatibility URL is a frozen release alias; changed bytes refuse verification.
-Initialized piers resume without reapplying a pill or identity key.
+The optional reviewed Vere archive is a convenient runtime selection, not a
+required whitelist for personal project runtimes.
 
-Agent Help opens the default Omarchy agent with matching guidance. The bundle
-includes `omabit-operator`, `omabit-app-developer` and `omabit-plugin-developer`,
-each with `SKILL.md` and supporting references. `omabit operations` lists the
-shared CLI/MCP catalog. See [README](../README.md), [CLI help](cli/README.md),
-[Agent Help](agent-skills.md) and [application preflight](app-development-preflight.md).
+Exact frozen source, artifact identities, test results and limits accompany the
+GitHub prerelease and `docs/releases/0.6.1-rc.4/` in the repository. No installed
+service or protected pier was changed to publish this candidate.

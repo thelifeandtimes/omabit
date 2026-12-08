@@ -9,6 +9,12 @@ default Omarchy coding agent with the relevant Omabit instructions and context**
 
 The current stable release is [0.6.0](https://github.com/thelifeandtimes/omabit/releases/tag/v0.6.0).
 See its [features, upgrade path and tested limits](docs/releases/0.6.0/notes.md).
+
+This topic branch prepares **0.6.1-rc.4**, an experimental candidate for
+[repository-defined fake projects](docs/manifest-projects.md). See the
+[candidate scope and qualification](docs/releases/0.6.1-rc.4/proposal.md) and
+[isolated experimentation instructions](docs/release-install.md).
+
 Choose an installed Vere runtime for a fresh ship, a stopped-pier import, or an
 explicit stopped-ship runtime change. The CLI also packages owner-provided local
 builds. Runtime pins stay fixed until you explicitly change them; see

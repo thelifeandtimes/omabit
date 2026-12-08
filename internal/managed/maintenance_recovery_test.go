@@ -285,7 +285,7 @@ func TestSchema67MaintenanceQuarantineUpgradePreservesBytes(t *testing.T) {
 	defer s.close()
 	var schema int
 	g02Check(t, s.db.QueryRow("PRAGMA user_version").Scan(&schema))
-	if schema != 68 {
+	if schema != StateSchemaVersion {
 		t.Fatal(schema)
 	}
 	var after []byte

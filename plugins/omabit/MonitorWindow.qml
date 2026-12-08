@@ -21,6 +21,7 @@ Window {
   readonly property alias activityPane: activity
   readonly property alias setupPane: windowSetup
   readonly property alias shipRoutesPane: shipRoutes
+  readonly property alias projectWorkspacePane: projects
   readonly property var fleet: service ? Model.fleet(service.connections) : []
   readonly property var selected: fleet.filter(function(s) { return s.key === root.selectedKey })[0] || (!selectedKey && fleet.length ? fleet[0] : null)
   readonly property var connection: selected ? selected.connection : null
@@ -160,6 +161,7 @@ Window {
             }
             Rectangle { Layout.fillWidth: true; height: 1; color: Design.line }
             ActionButton { Layout.fillWidth: true; text: "Activity feed"; primary: root.page === "activity"; onClicked: { root.page = "activity"; activity.runnerFilter = ""; activity.shipFilter = "" } }
+            ActionButton {objectName:"monitor-projects";Layout.fillWidth:true;text:"Projects";primary:root.page==="projects";onClicked:root.page="projects"}
             ActionButton { objectName: "monitor-setup"; Layout.fillWidth: true; text: "Setup"; primary: root.page === "setup"; onClicked: { root.page = "setup"; if(root.service.firstRun) windowSetup.mode="local" } }
             Label { text: root.fleet.length + " ships · " + root.service.connections.length + " runners"; secondary: true; caption: true }
           }
@@ -175,8 +177,9 @@ Window {
           Column {
             id: body
             x: (bodyScroll.width - width) / 2; y: Style.space(24); width: Math.min(bodyScroll.width - Style.space(48), Style.space(1150)); spacing: Style.space(20)
+            ProjectWorkspacePane {id:projects;width:parent.width;visible:root.page==="projects";active:root.watching && visible;service:root.service}
             Column {
-              width: parent.width; spacing: Style.space(20); visible: root.page !== "activity" && root.page !== "setup" && !!root.instance
+              width: parent.width; spacing: Style.space(20); visible: root.shipPage && !!root.instance
               Column {
                 width: parent.width
                 spacing: Style.space(10)

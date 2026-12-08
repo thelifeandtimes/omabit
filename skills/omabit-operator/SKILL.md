@@ -10,6 +10,11 @@ The collector selects runners; the runner owns piers and runtime operations.
 A local desktop profile does not isolate the remote runner or its ships. Honor the
 user's excluded ships, hosts and directories without probing them.
 
+For repository infrastructure as code, `omabit.manifest`, configurable fake
+fleets, parallel starts, checkpoints, brass pills or project dashboards, read
+[manifest projects](references/manifest-projects.md). Use its matching `omabit
+project` CLI/MCP contract; legacy project commands have different IDs and limits.
+
 For container RAM/CPU changes and OOM recovery, read
 [operations](references/operations.md#container-ram-and-cpu-limits-040). Resource
 changes require a stopped ship and a capable runner; retain its pier.

@@ -298,6 +298,12 @@ func (c *Client) PutRoutine(ctx context.Context, id string, req routines.Update)
 }
 
 func (c *Client) do(ctx context.Context, method, path string, payload, result any, versioned bool) (err error) {
+	return c.doBounded(ctx, method, path, payload, result, versioned, maxResponseBytes)
+}
+
+// A checkpoint-bearing project record can exceed the ordinary 1 MiB response
+// limit. Callers must choose their bound explicitly; other APIs keep the default.
+func (c *Client) doBounded(ctx context.Context, method, path string, payload, result any, versioned bool, limit int64) (err error) {
 	var body io.Reader
 	if payload != nil {
 		encoded, err := json.Marshal(payload)
@@ -342,12 +348,12 @@ func (c *Client) do(ctx context.Context, method, path string, payload, result an
 	if versioned && resp.Header.Get(protocol.Header) != strconv.Itoa(protocol.Version) {
 		return fmt.Errorf("incompatible runner protocol header %q; want %d", resp.Header.Get(protocol.Header), protocol.Version)
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, maxResponseBytes+1))
+	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
 	if err != nil {
 		return fmt.Errorf("read runner response (HTTP %d): %w", resp.StatusCode, err)
 	}
-	if len(data) > maxResponseBytes {
-		return fmt.Errorf("runner response (HTTP %d) exceeds %d-byte limit", resp.StatusCode, maxResponseBytes)
+	if int64(len(data)) > limit {
+		return fmt.Errorf("runner response (HTTP %d) exceeds %d-byte limit", resp.StatusCode, limit)
 	}
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		var response protocol.ErrorResponse

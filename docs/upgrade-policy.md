@@ -1,5 +1,24 @@
 # Stable-release upgrade requirement
 
+## Experimental 0.6.1-rc.4: manifest projects, schema69
+
+The [manifest-project guide](manifest-projects.md) describes a new opt-in fake-only
+workspace API alongside existing managed ships and legacy projects. Schema69 is
+an older-writer fence; historical instance/operation bodies are preserved.
+Workspace journals, piers, checkpoints and the shared artifact collection live
+under the runner state's `workspaces/` directory. Back up that complete directory
+alongside `runner.sqlite` and runtime profiles; a database-only backup does not
+contain project copies or artifacts.
+
+This candidate's experimentation window is Linux/amd64 owner-user runners with
+matching CLI, collector, runner and UI artifacts. Source migration/recovery tests
+cover historical readers and schema68→69 preservation. Fresh disposable runtime
+qualification is recorded with the candidate; this is not an assertion of a
+qualified stable installed-service upgrade. Existing0.6.0 production and manual
+DEV installations remain untouched. Older writers must refuse schema69; never
+lower markers or swap back an old binary alone.
+
+
 ## Experimental 0.6.1-rc.2: maintenance recovery and resource admission
 
 The [recovery design](maintenance-recovery-design.md) and

@@ -1159,7 +1159,9 @@
     },
     {
       "cli": "urbit-runner recover-maintenance",
-      "effects": ["local-owner-contract"],
+      "effects": [
+        "local-owner-contract"
+      ],
       "exclusion_reason": "Local-owner offline evidence-bound recovery is excluded from ordinary fleet MCP tools."
     },
     {
@@ -1327,6 +1329,34 @@
         "local-metadata-read"
       ],
       "exclusion_reason": "Offline immutable runtime catalogue; selected-runner artifact checks use runtime.profile-preflight.v1."
+    },
+    {
+      "cli": "omabit project",
+      "effects": []
+    },
+    {
+      "cli": "omabit project artifacts",
+      "effects": []
+    },
+    {
+      "cli": "omabit project plan",
+      "effects": []
+    },
+    {
+      "cli": "omabit project list",
+      "effects": []
+    },
+    {
+      "cli": "omabit project status",
+      "effects": []
+    },
+    {
+      "cli": "omabit project observe",
+      "effects": []
+    },
+    {
+      "cli": "omabit project operation",
+      "effects": []
     }
   ]
 }
