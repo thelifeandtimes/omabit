@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "verified_at": "2026-12-08T23:56:20.156922+00:00",
+  "url": "https://github.com/thelifeandtimes/omabit/releases/tag/v0.6.1-rc.4",
+  "tag": "v0.6.1-rc.4",
+  "tag_source_commit": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+  "draft": false,
+  "prerelease": true,
+  "latest_stable": "v0.6.0",
+  "draft_download_assets_verified": 10,
+  "unauthenticated_public_downloads": [
+    {
+      "name": "omabit-0.6.1-rc.4-linux-amd64.tar.gz",
+      "bytes": 37509082,
+      "sha256": "9fc6f69e3194e517aeb97b8aff61d0fd169138c6eab4741b1d5c95dea362e664"
+    },
+    {
+      "name": "release.json",
+      "bytes": 4337,
+      "sha256": "17a071257a504d3bc87c326d6fcd9e99278b0785bbe81fdfaf2e27f6250bccd6"
+    },
+    {
+      "name": "qualification.json",
+      "bytes": 16328,
+      "sha256": "79c49aa4e5e8a55cc6e2d6736dc9c9d34853b6bc398c74cf0aeb22efa7619b63"
+    },
+    {
+      "name": "SHA256SUMS",
+      "bytes": 840,
+      "sha256": "c3d60435175a0d86cf598f8e9d9a156683ac28deb9c861cf0ddc546536e51b9c"
+    }
+  ],
+  "distribution_commit": "2971855f9ea6f27d26686e24ca943242e9b53ca2",
+  "installed_services_changed": false,
+  "retired_download_copy": {
+    "path": "/home/thelifeandtimes/repos/omabit/build/project-manifest-061-rc4/draft-downloads",
+    "allocated_bytes": 223219712,
+    "classification": "duplicate draft download verification bytes; immutable local assets and verified public release retained"
+  },
+  "final_retained_experiment_bytes": 41280528384
+}
