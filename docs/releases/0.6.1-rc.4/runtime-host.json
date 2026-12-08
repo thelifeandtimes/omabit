@@ -1,0 +1,326 @@
+{
+  "boot_helper": {
+    "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+    "source_sha256": "1327c9480aab4a0d6287ec6a2cf86609e6d8182045e59abc811ffaebe2baf643",
+    "build_info": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence/reboot-preservation-20261120-050/tmp/omabit-issues-recording-vm-07/init: go1.27.3\n\tpath\tgit.thechristophgroup.org/thelifeandtimes/omabit/scripts/qualification/release-upgrade/init\n\tmod\tgit.thechristophgroup.org/thelifeandtimes/omabit\tv0.3.7-0.20261119040851-d2bb3ba6c152\t\n\tdep\tgolang.org/x/sys\tv0.49.0\th1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=\n\tbuild\t-buildmode=exe\n\tbuild\t-compiler=gc\n\tbuild\t-trimpath=true\n\tbuild\tDefaultGODEBUG=tracebacklabels=0,x509sslcertoverrideplatform=0\n\tbuild\tCGO_ENABLED=0\n\tbuild\tGOARCH=amd64\n\tbuild\tGOOS=linux\n\tbuild\tGOAMD64=v1\n\tbuild\tvcs=git\n\tbuild\tvcs.revision=d2bb3ba6c152396c9938c44a28cf90a0c902de72\n\tbuild\tvcs.time=2026-11-19T04:08:51Z\n\tbuild\tvcs.modified=false\n"
+  },
+  "storage_admission": {
+    "measurements": [
+      {
+        "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-private-docker-labs",
+        "allocated_bytes": 12826148864,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/Documents/ChatGPT/omabit-qualification-evidence",
+        "allocated_bytes": 12140126208,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/srv/dev/urbit",
+        "allocated_bytes": 8449056768,
+        "unmeasured_reserve": 0,
+        "measurement_source": "existing-rootless-user-namespace",
+        "namespace": "user:[4026534690]"
+      },
+      {
+        "path": "/srv/dev/urbit-040",
+        "allocated_bytes": 5214367744,
+        "unmeasured_reserve": 0,
+        "measurement_source": "existing-rootless-user-namespace",
+        "namespace": "user:[4026534691]"
+      },
+      {
+        "path": "/home/thelifeandtimes/.local/share/omabit-review-040-retired-20261112",
+        "allocated_bytes": 146948096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-issues-vm-runtime.lock",
+        "allocated_bytes": 0,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-maintenance-memory-note.txt",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-harness-help.txt",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-01",
+        "allocated_bytes": 69632,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-02",
+        "allocated_bytes": 90112,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-03",
+        "allocated_bytes": 24576,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-04",
+        "allocated_bytes": 90112,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-05",
+        "allocated_bytes": 32768,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-06",
+        "allocated_bytes": 40960,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-manifest-vm-07",
+        "allocated_bytes": 40960,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-agent-help-final.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-artifact-http-tests.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-catalog-final.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-convention-tests.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-convention.manifest",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-final-contracts.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-http-final.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-iac-go-cache",
+        "allocated_bytes": 4373209088,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-large-record-test.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-migration-tests-verified.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-migration-tests.log",
+        "allocated_bytes": 8192,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-package-rc4.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-panel-model.log",
+        "allocated_bytes": 8192,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-race-final.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-race-tests.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-release-policy-final.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-release-policy-tests.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-release-source-build.log",
+        "allocated_bytes": 8192,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-release-source-tests.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-skill-package-final.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-source-tests-final.log",
+        "allocated_bytes": 12288,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-source-tests-final2.log",
+        "allocated_bytes": 8192,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-source-tests-verified.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-source-tests.log",
+        "allocated_bytes": 16384,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-storage-tests.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-ui-final",
+        "allocated_bytes": 5668864,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-ui-first",
+        "allocated_bytes": 5668864,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-ui-freeze",
+        "allocated_bytes": 5672960,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-ui-freeze.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-ui-second",
+        "allocated_bytes": 5668864,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-vet-final.log",
+        "allocated_bytes": 0,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-vet-tagged.log",
+        "allocated_bytes": 0,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-vet.log",
+        "allocated_bytes": 0,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-workspace-durability.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/tmp/omabit-project-workspace-freeze.log",
+        "allocated_bytes": 4096,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/.cache/go-build",
+        "allocated_bytes": 0,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/go/pkg/mod",
+        "allocated_bytes": 353918976,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/repos/omabit/build",
+        "allocated_bytes": 10145370112,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/.t3/worktrees/omabit/codex-issues-16-21-recovery-appdev/build",
+        "allocated_bytes": 176128,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/.t3/worktrees/omabit/release-0.5.0-2c091e9e02450d4c/build",
+        "allocated_bytes": 91267072,
+        "unmeasured_reserve": 0
+      },
+      {
+        "path": "/home/thelifeandtimes/.config/omarchy/plugins/thelifeandtimes.omabit.review040-v060rc4-ui1",
+        "allocated_bytes": 71626752,
+        "unmeasured_reserve": 0
+      }
+    ],
+    "charged_bytes": 53835440128,
+    "budget_bytes": 85899345920,
+    "additional_scratch_bytes": 17179869184,
+    "total_with_reserves": 71015309312
+  },
+  "peak_charged_bytes": 54619578368,
+  "scratch_limit": 17179869184,
+  "root_file_limit": 16844324864,
+  "scenario": {
+    "tools": {
+      "omabit-linux-amd64": "1a569d3dba84ae5e905d1712890bc10d58cec6f16bde398a602347a4b9b1e522",
+      "urbit-collector-linux-amd64": "7017364cc29b329269b798d72469188c58ab3a5be470b3f900fba715f9dcead1",
+      "urbit-runner-linux-amd64": "6b2abc2ff6c34ade5502509419599801499b6cb8369f25c87c9ce83883888ef2"
+    },
+    "pinned": {
+      "runtime": "25d86c8984acdc031380a897ccbf7dd2289fc1e19c10f81ba8cbe216009938ec",
+      "pill": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62",
+      "profile": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+    },
+    "guest_sha256": "f040d94291d36184223c2a7f1419a184391b2103439784ac76a8d08acfe1049b",
+    "source_head": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+    "source_dirty": true
+  },
+  "network": "none",
+  "scope_memory_gib": 10,
+  "guest_memory_gib": 6,
+  "scope_cpu_cores": 3,
+  "host_mounts": "read-only OS, QEMU, pristine base and fresh lab only",
+  "disk_cache": "none (direct I/O avoids duplicate guest/host page caches)",
+  "exit": 0,
+  "used_after": 48925270016,
+  "guest_result_complete": true
+}

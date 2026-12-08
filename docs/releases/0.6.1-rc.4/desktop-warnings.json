@@ -1,0 +1,22 @@
+{
+  "comparison": "same isolated full-shell harness, stable0.6.0 to rc.3 versus stable0.6.0 to rc.4",
+  "warnings": {
+    "rc4": {
+      "shell-cold.log": 6,
+      "shell-restarted.log": 0,
+      "log_sha256": {
+        "shell-cold.log": "7f1f90c34eae0a1ad58eb5e26ae827bf69ee67d98fd7cea166a1da48a1df3989",
+        "shell-restarted.log": "99644a60697dba5a586bfdf305f0dafc2b37b26a5d8e7c322d2ee9d47eb2b722"
+      }
+    },
+    "baseline": {
+      "shell-cold.log": 6,
+      "shell-restarted.log": 0,
+      "log_sha256": {
+        "shell-cold.log": "645a4b88e0e530a76fc1229e32f72408e9313f08d693b1f306cfa9371ffafba8",
+        "shell-restarted.log": "936dce84c7630b346e51645036cadb408fb063dc0bfdae537dcca33140ac90a5"
+      }
+    }
+  },
+  "interpretation": "The same Qt invalid-context reload warnings occur with the prior candidate. All activation, preference, rescan and cold-restart assertions pass; neither cold restart emits these warnings. Root cause is not established. Headless Sway also lacks Hyprland/audio/power integrations."
+}

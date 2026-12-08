@@ -76,3 +76,14 @@ becomes interrupted before another mutation is admitted. Explicit Stop and
 reconciliation remain available; unrelated projects remain independent. This
 covers storage-write failures without waiting for a process restart, and avoids
 both blind retry and permanent quarantine with no supported recovery action.
+
+## Qualification update — 2026-12-08
+
+The frozen rc.4 binaries from `1bb582c89bb7f5d164e54c52b53525ead7fc0b95`
+passed the complete VM09 workflow, including all eight conventional fake codes.
+This advances the runtime evidence for MP001–MP005 from development builds to
+the exact candidate artifacts. MP006 retains its source fault/race evidence;
+successful runtime checks do not replace the injected failure tests.
+The packaged desktop also passed isolated activation and restart. See the
+[qualification record](releases/0.6.1-rc.4/qualification.json) for hashes, preserved
+baseline desktop warnings, support scope and untested cases.

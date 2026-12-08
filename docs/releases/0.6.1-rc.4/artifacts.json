@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "version": "0.6.1-rc.4",
+  "source_commit": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+  "source_tree": "f600f1698eecbe0f71b6ef559fa634ee9976186f",
+  "backend_source_sha256": "5c76c4bfdc6b383c5441459b3a62bba6147d156d36bed6ceba1481634666f0a5",
+  "state_schema": 69,
+  "assets": [
+    {
+      "name": "omabit-0.6.1-rc.4-linux-amd64.tar.gz",
+      "bytes": 37509082,
+      "sha256": "9fc6f69e3194e517aeb97b8aff61d0fd169138c6eab4741b1d5c95dea362e664"
+    },
+    {
+      "name": "omabit-linux-amd64",
+      "bytes": 27290454,
+      "sha256": "1a569d3dba84ae5e905d1712890bc10d58cec6f16bde398a602347a4b9b1e522"
+    },
+    {
+      "name": "omabit-recommended-apps-0.6.1-rc.4.pill",
+      "bytes": 59351751,
+      "sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62"
+    },
+    {
+      "name": "omabit-skills-0.6.1-rc.4.tar.gz",
+      "bytes": 78287,
+      "sha256": "c62bc3c7828796897f0fe58b4407e43e33fde60623d5fdb54cf652d91789c1c5"
+    },
+    {
+      "name": "urbit-collector-linux-amd64",
+      "bytes": 13270733,
+      "sha256": "7017364cc29b329269b798d72469188c58ab3a5be470b3f900fba715f9dcead1"
+    },
+    {
+      "name": "urbit-runner-linux-amd64",
+      "bytes": 30926501,
+      "sha256": "6b2abc2ff6c34ade5502509419599801499b6cb8369f25c87c9ce83883888ef2"
+    },
+    {
+      "name": "vere-4.6-jsonfix-0774857c.tar.gz",
+      "bytes": 54750277,
+      "sha256": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+    }
+  ],
+  "verification": [
+    "all external asset lengths and SHA256",
+    "143 archived file checksums",
+    "identical archived and standalone binaries",
+    "clean matching VCS stamps",
+    "state-schema 69",
+    "matching UI version and project QML files",
+    "packaged manifest guide, desktop guide and all three skills"
+  ],
+  "local_assets": "/home/thelifeandtimes/repos/omabit/build/project-manifest-061-rc4/assets/0.6.1-rc.4"
+}

@@ -1,0 +1,146 @@
+{
+  "format": 1,
+  "date": "2026-12-08T23:50:58.704562+00:00",
+  "generated_directories": [
+    {
+      "path": "/home/thelifeandtimes/repos/omabit/build/project-manifest-061-rc4/source",
+      "allocated_bytes": 234487808,
+      "classification": "generated source export/build or superseded development binaries; committed source, exact RC assets and compact evidence retained"
+    },
+    {
+      "path": "/home/thelifeandtimes/repos/omabit/build/manifest-projects-debug",
+      "allocated_bytes": 71925760,
+      "classification": "generated source export/build or superseded development binaries; committed source, exact RC assets and compact evidence retained"
+    }
+  ],
+  "compiler_cache": {
+    "date": "2026-12-08T23:44:52.706385+00:00",
+    "path": "/tmp/omabit-project-iac-go-cache",
+    "classification": "disposable compiler cache created for manifest-project source checks; final binaries and test receipts retained",
+    "allocated_bytes": 4373209088,
+    "files": 10813,
+    "removal_scope": "this exact task-specific cache only"
+  },
+  "labs": [
+    {
+      "date": "2026-12-08T23:43:48.261957+00:00",
+      "classification": "passed disposable development VM superseded by exact packaged candidate VM09; compact host/result/serial evidence retained",
+      "files": [
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-08/root.qcow2",
+          "sha256": "e067d0868c20a983e0752802ee065e0639337e6214f1a91aa1f80ab4a15b53bc",
+          "allocated_bytes": 7618760704
+        },
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-08/payload.ext4",
+          "sha256": "a495307bd0ecc49e1ed1322ea59c017fec6a6f019abb5775e3147b3a0ebde449",
+          "allocated_bytes": 238510080
+        },
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-08/initramfs.cpio",
+          "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+          "allocated_bytes": 9101312
+        },
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-08/init",
+          "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+          "allocated_bytes": 4091904
+        }
+      ],
+      "generated_directory": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-08/boot",
+      "pristine_base_preserved": true
+    },
+    {
+      "date": "2026-12-08T23:50:21.218677+00:00",
+      "classification": "completed exact-artifact candidate VM; compact host/result/serial evidence retained",
+      "files": [
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-09/root.qcow2",
+          "sha256": "f1a033945d41517e1ea88943deb5c34736dac8347e0443b383ea8023b395e01e",
+          "allocated_bytes": 7082151936
+        },
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-09/payload.ext4",
+          "sha256": "59fef1d45f7fb774132260687283dbde4207b23d27dfe9ae159df9ca1615a560",
+          "allocated_bytes": 238075904
+        },
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-09/initramfs.cpio",
+          "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+          "allocated_bytes": 9101312
+        },
+        {
+          "path": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-09/init",
+          "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+          "allocated_bytes": 4091904
+        }
+      ],
+      "generated_directory": "/home/thelifeandtimes/repos/omabit/build/manifest-labs/omabit-manifest-vm-09/boot",
+      "pristine_base_preserved": true
+    }
+  ],
+  "prior_attempts": "docs/diagnostics/2026-12-08-manifest-lab-retirement.json",
+  "protected_data_untouched": true,
+  "desktop_copies": [
+    {
+      "path": "/tmp/omabit-060-shell-manifest-rc4/cache",
+      "allocated_bytes": 223494144,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-rc4/home",
+      "allocated_bytes": 638976,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-rc4/runtime",
+      "allocated_bytes": 3981312,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-rc4/config",
+      "allocated_bytes": 0,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-rc4/state",
+      "allocated_bytes": 8192,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-rc4/data",
+      "allocated_bytes": 0,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-baseline/cache",
+      "allocated_bytes": 222228480,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-baseline/home",
+      "allocated_bytes": 638976,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-baseline/runtime",
+      "allocated_bytes": 3948544,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-baseline/config",
+      "allocated_bytes": 0,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-baseline/state",
+      "allocated_bytes": 8192,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    },
+    {
+      "path": "/tmp/omabit-060-shell-manifest-baseline/data",
+      "allocated_bytes": 0,
+      "classification": "private completed desktop fixture state/cache; result, log and source hashes retained"
+    }
+  ]
+}
