@@ -13,6 +13,12 @@ from desktop_fixture import ROOT, NATIVE, run_qs
 FAKE = '''#!/usr/bin/env python3
 import datetime,json,os,pathlib,subprocess,sys,time
 directory=pathlib.Path(__file__).parent
+def publish(path,value):
+    # Inventory polls while helper processes are running. Publish each
+    # simulated receipt whole, outside any *.json glob until complete.
+    pending=path.with_suffix("."+str(os.getpid())+".tmp")
+    pending.write_text(json.dumps(value))
+    pending.replace(path)
 stamp=os.environ["OMABIT_FIXTURE_TIME"]
 config=json.loads((directory/"fixture-config.json").read_text()) if (directory/"fixture-config.json").exists() else {}
 names=["0i0","0i9007199254740992","0i9007199254740993","0i18446744073709551615"]
@@ -36,7 +42,7 @@ if config.get("import_recovery") and "operate" in sys.argv and sys.argv[sys.argv
         print(json.dumps(dict(error=dict(code="revision_conflict",message="Review the current selection."))),file=sys.stderr)
         sys.exit(1)
     op=dict(id="op-recovered",kind="recover-import",instance_id="alpha",request_id=sys.argv[sys.argv.index("--request-id")+1],config_revision=2,status="succeeded")
-    (directory/"recovered.json").write_text(json.dumps(op))
+    publish(directory/"recovered.json",op)
     time.sleep(.4)
     print(json.dumps(dict(op,status="queued")))
 elif "capture" in sys.argv:
@@ -116,7 +122,7 @@ elif "import-pier" in sys.argv:
     assert name in ("nec","zod") and "--identify" in sys.argv and "--confirm-stopped" in sys.argv
     assert path==("fakeships/project/nec/nec" if name=="nec" else "@ssd/fakeships/zod/zod")
     op=dict(id="op-import-"+name,kind="import-pier",instance_id=name,request_id=sys.argv[sys.argv.index("--request-id")+1],status="queued",config_revision=1)
-    (directory/("imported-"+name+".json")).write_text(json.dumps(dict(started=time.time(),operation=op,source=source,path=path,ship="~"+name)))
+    publish(directory/("imported-"+name+".json"),dict(started=time.time(),operation=op,source=source,path=path,ship="~"+name))
     print(json.dumps(op))
 elif "delete-pier" in sys.argv:
     assert sys.argv[sys.argv.index("--expected-runner-id")+1]=="runner-fixture"
@@ -156,7 +162,7 @@ elif "create-comet" in sys.argv:
         assert sys.argv[sys.argv.index("--pill")+1]=="https://example.invalid/apps.pill"
         print(json.dumps({"error":{"code":"instance_exists","message":"instance ID is already registered"}}),file=sys.stderr)
         sys.exit(1)
-    (directory/("created-"+instance+".json")).write_text(json.dumps({"id":instance,"mode":"comet","ship":"~doznec-salbud-salwex-sogref--tasweb-navfun-batwet-sigfet","config_revision":1,"config":{"http_port":int(sys.argv[sys.argv.index("--http-port")+1]),"ames_port":34343,"loom":int(sys.argv[sys.argv.index("--loom")+1])}}))
+    publish(directory/("created-"+instance+".json"),{"id":instance,"mode":"comet","ship":"~doznec-salbud-salwex-sogref--tasweb-navfun-batwet-sigfet","config_revision":1,"config":{"http_port":int(sys.argv[sys.argv.index("--http-port")+1]),"ames_port":34343,"loom":int(sys.argv[sys.argv.index("--loom")+1])}})
     print(json.dumps({"id":"op-comet-fixture","status":"succeeded","instance_id":instance,"request_id":sys.argv[sys.argv.index("--request-id")+1],"kind":"register-comet","config_revision":1}))
 elif "create-fake" in sys.argv:
     assert sys.argv[sys.argv.index("--loom")+1]=="34" and not any(a.startswith("--native-control") for a in sys.argv)
@@ -169,7 +175,7 @@ elif "create-fake" in sys.argv:
     assert sys.argv[sys.argv.index("--pier-name")+1]=="bus-data"
     assert sys.argv[sys.argv.index("--pier-path")+1]=="fakeships/bus-data/bus"
     instance=sys.argv[sys.argv.index("create-fake")+1]
-    (directory/("created-"+instance+".json")).write_text(json.dumps({"id":instance,"mode":"fake","ship":"~bus","config_revision":1,"config":{"http_port":18090,"ames_port":34343,"loom":34}}))
+    publish(directory/("created-"+instance+".json"),{"id":instance,"mode":"fake","ship":"~bus","config_revision":1,"config":{"http_port":18090,"ames_port":34343,"loom":34}})
     print(json.dumps({"id":"op-named-fake","status":"succeeded","instance_id":instance,"request_id":sys.argv[sys.argv.index("--request-id")+1],"kind":"register-fake","config_revision":1}))
 elif "configure" in sys.argv:
     assert sys.argv[sys.argv.index("--loom")+1]=="34" and not any(a.startswith("--native-control") for a in sys.argv)
@@ -187,7 +193,7 @@ elif "create-ship" in sys.argv:
     assert "--http-port" not in sys.argv and "--ames-port" not in sys.argv and sys.argv[sys.argv.index("--pier-path")+1]=="livenet/planets/sampel-palnet/sampel-palnet"
     assert sys.argv[sys.argv.index("--bootstrap")+1]=="recommended"
     assert sys.argv[sys.argv.index("--pill")+1]=="https://example.invalid/apps.pill"
-    (directory/"owned-registered.json").write_text(json.dumps({"id":"sampel-palnet","ship":"~sampel-palnet","mode":"planet","config_revision":1,"applied_revision":0,"config":{"http_port":18091,"ames_port":34344,"loom":32}}))
+    publish(directory/"owned-registered.json",{"id":"sampel-palnet","ship":"~sampel-palnet","mode":"planet","config_revision":1,"applied_revision":0,"config":{"http_port":18091,"ames_port":34344,"loom":32}})
     print(json.dumps({"id":"op-key-ship","instance_id":"sampel-palnet","request_id":sys.argv[sys.argv.index("--request-id")+1],"kind":"register-ship","status":"succeeded","config_revision":1}))
 elif "operate" in sys.argv and sys.argv[sys.argv.index("operate")+2]=="start":
     instance=sys.argv[sys.argv.index("operate")+1]
@@ -208,12 +214,12 @@ elif "routine-set" in sys.argv:
     config={"enabled":enabled,"action":"pack","weekdays":[0],"hour_utc":2,"minute_utc":0,"window_minutes":15,"stop_running":True,"resume":False}
     policy={"id":"policy-fixture","instance_id":"alpha","revision":old["revision"]+1 if old else 1,"instance_revision":2,"config":config}
     if enabled: policy["next_slot"]=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=1)).isoformat()
-    (directory/"policy.json").write_text(json.dumps(policy))
+    publish(directory/"policy.json",policy)
     print(json.dumps(policy))
 elif "inspect-epochs" in sys.argv:
     now=datetime.datetime.now(datetime.timezone.utc).isoformat()
     op={"id":"op-inspection","instance_id":"alpha","kind":"inspect-epochs","status":"succeeded","config_revision":2,"request_id":sys.argv[sys.argv.index("--request-id")+1],"created_at":now,"finished_at":now}
-    (directory/"inspection.json").write_text(json.dumps(op))
+    publish(directory/"inspection.json",op)
     print(json.dumps(dict(op,status="queued")))
 elif "runners" in sys.argv:
     print(json.dumps([{"name":"fixture","runner_id":"runner-fixture","revision":1,"transport":"ssh","ssh":{"host":"fixture-host"}},{"name":"offline-runner","runner_id":"runner-offline","revision":3,"transport":"ssh","ssh":{"host":"offline-host"}}]))
@@ -247,7 +253,7 @@ elif "ship-login" in sys.argv:
     print(json.dumps({"id":"a"*32,"name":"app-fixture","status":"authenticated"}))
 elif "remote-setup-start" in sys.argv:
     state={"version":1,"id":"a"*32,"options":{"host":"sourcebox","name":"sourcebox","role":"operator"},"phase":"opening_terminal","message":"Fixture setup terminal opened","busy":True,"ships":0,"at":time.time(),"revoke":"--revoke" in sys.argv}
-    (directory/"remote-setup.json").write_text(json.dumps(state))
+    publish(directory/"remote-setup.json",state)
     print(json.dumps(state))
 elif "remote-setup-status" in sys.argv:
     if (directory/"remote-setup.json").exists():
@@ -299,9 +305,7 @@ else:
         op=dict(id="op-"+sys.argv[pos+2],instance_id=sys.argv[pos+1],kind=sys.argv[pos+2],
                 request_id=sys.argv[sys.argv.index("--request-id")+1],config_revision=2,
                 status="succeeded",created_at=now,finished_at=now)
-        pending=directory/"last-operation.tmp"
-        pending.write_text(json.dumps(op))
-        pending.replace(directory/"last-operation.json")
+        publish(directory/"last-operation.json",op)
     if "epoch-prune" in sys.argv:
         assert "--confirm-history-loss" in sys.argv
         comet=sys.argv[sys.argv.index("epoch-prune")+1]=="comet-fixture"
@@ -386,6 +390,7 @@ ShellRoot {
   Component { id: runtimeComponent; Plugin.RuntimeSettingsFields { width:600 } }
   readonly property var maintenance: service.monitorWindow.maintenancePane
   property int phase: -2
+  property int previewTicks: 0
   property bool compactChecked: false
   onPhaseChanged: console.log("Fixture phase", phase)
   property string uncertainRequest: ""
@@ -616,7 +621,15 @@ ShellRoot {
         maintenance.reviewRetention(c,comet); maintenance.selectCutoff("0i0")
         if (!service.previewEpochs(maintenance.retentionTarget)) throw new Error("qualified comet preview refused")
         phase = 27
-      } else if (phase === 27 && !service.busy && service.canConfirmPrune) {
+      } else if (phase === 27 && !service.busy) {
+        if (!service.canConfirmPrune) {
+          if (++previewTicks < 12) return
+          throw new Error("No current qualified preview. Observing="+service.observing+" target="+!!service.previewTarget+
+            " qualified="+!!(service.epochPreview && service.epochPreview.deletion_supported)+
+            " capability="+Model.hasFeature(service.connections[0],"comet-prune-prefix")+
+            " current="+Model.currentEpochTarget(service.connections,service.previewTarget,service.now)+
+            " error="+service.lastError+" result="+service.lastResult)
+        }
         var consent = control(maintenance,"confirm-history-loss"), remove = control(maintenance,"delete-prefix")
         if (!consent || consent.checked || !consent.enabled || !remove || remove.enabled || service.prunePreview(false)) throw new Error("comet pruning skipped explicit consent")
         consent.checked = true

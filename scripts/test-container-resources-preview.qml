@@ -15,7 +15,10 @@ Item {
   test.ticks++;test.check(test.ticks<160,"timed out at "+test.phase)
   var w=test.window,s=w.service
   if(!s.resourceReady || s.busy || test.ticks<20)return
-  var edit=test.find(w.contentItem,"edit-ship-ports"),ram=test.find(edit.parent,"container-memory"),cpu=test.find(edit.parent,"container-cpus")
+  var card=test.find(w.contentItem,"connectivity-runtime-card")
+  test.check(!!card,"runtime settings card missing")
+  var edit=test.find(card,"edit-ship-ports"),ram=test.find(card,"container-memory"),cpu=test.find(card,"container-cpus")
+  test.check(!!edit && !!ram && !!cpu,"runtime settings controls missing")
   if(test.phase===100){
    test.check(w.instance.config.memory_gib===16 && w.instance.config.cpu_cores===4,"reopen lost resource selection")
    edit.clicked();test.check(ram.currentIndex===15 && cpu.currentIndex===3,"reopen editor lost settings")
@@ -45,8 +48,11 @@ Item {
    test.check(!edit.enabled,"project member inherited standalone resource editing")
    w.page="setup";w.setupPane.mode="development";test.phase=6
   }else if(test.phase===6 && w.setupPane.appDevelopmentPane.policyView){
-   test.check(!!test.find(w.setupPane,"app-policy-tree"),"permission tree missing")
-   w.selectedKey="preview-local-040/preview-publisher";w.page="overview";edit.clicked();var card=test.find(w.contentItem,"connectivity-runtime-card");w.revealItem(card);test.phase=7
+   var tree=test.find(w.setupPane,"app-policy-tree"),toggle=test.find(w.setupPane,"app-policy-map-toggle")
+   test.check(tree && toggle && toggle.visible && toggle.enabled,"permission tree missing")
+   if(!tree.visible)toggle.clicked()
+   test.check(tree.visible,"permission tree did not expand")
+   w.selectedKey="preview-local-040/preview-publisher";w.page="overview";edit.clicked();w.revealItem(card);test.phase=7
   }else if(test.phase===7){
    test.check(w.page==="overview" && ram.enabled,"RAM & CPU shortcut failed")
    w.contentItem.grabToImage(function(result){test.captured=result.saveToFile("/data/state/manual-resources.png")});test.phase=8

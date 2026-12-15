@@ -19,6 +19,9 @@ with tempfile.TemporaryDirectory(prefix="omabit-onboarding-") as temporary:
         (directory / name).symlink_to(Path("/usr/share/omarchy/shell") / name)
     (directory / "Plugin").symlink_to(ROOT / "plugins/omabit")
     helper = directory / "collector-fixture"
+    # Every inventory tick must advertise the same runner capabilities. A
+    # one-off mutation in QML can disappear before the shortcut is clicked.
+    (directory / "fixture-config.json").write_text(json.dumps({"extra_features": ["project-workspaces-v1"]}))
     assert fixture.FAKE.count('elif "capture" in sys.argv:') == 1
     code = fixture.FAKE.replace('elif "capture" in sys.argv:', '''elif "fixture-enroll" in sys.argv:
     (directory/"enrolled").touch()
@@ -156,9 +159,6 @@ ShellRoot {
       if(service.registrationOutcome.message.indexOf("boot result needs review")<0)throw new Error("Lost boot acknowledgement hidden")
       if(++settle<5)return
       console.log("PASS: uncertain registration never boots, and uncertain first Start is not automatically retried")
-      var projectRunner=JSON.parse(JSON.stringify(service.connections[0]))
-      projectRunner.features.push("project-workspaces-v1")
-      service.connections=[projectRunner]
       panel.pane="fleet";panel.open();phase=90
     } else if(phase===90) {
       var shortcut=control(panel,"tray-projects")
