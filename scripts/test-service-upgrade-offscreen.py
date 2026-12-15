@@ -11,7 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = (
-    "ServiceUpgrade.qml", "ServiceUpgradePane.qml", "DependencyUpdateNotice.qml", "Label.qml", "Design.qml",
+    "ServiceUpgrade.qml", "ServiceUpgradePane.qml", "DependencyUpdateNotice.qml", "Label.qml","Readout.qml","Display.js", "Design.qml",
     "ActionButton.qml", "Hint.qml", "Card.qml", "CardTitle.qml",
 )
 

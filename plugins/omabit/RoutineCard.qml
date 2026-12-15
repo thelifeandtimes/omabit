@@ -9,6 +9,7 @@ Card {
   property var connection
   property var instance
   readonly property var policy: instance ? instance.schedule || null : null
+  readonly property bool needsReview: !!policy && policy.instance_revision !== instance.config_revision
   readonly property var outcome: {
     var o=service ? service.routineOutcome : null
     return o && connection && instance && o.target.runner === connection.runner_id && o.target.instance === instance.id ? o : null
@@ -16,25 +17,30 @@ Card {
   signal editRequested()
   objectName: "routine-policy-card"
   implicitHeight: body.implicitHeight + Style.space(28)
-  border.color: policy && policy.config.enabled ? Design.fade(Design.success,0.45) : Design.line
+  border.color: needsReview ? Design.fade(Design.warning,0.45) : policy && policy.config.enabled ? Design.fade(Design.success,0.45) : Design.line
   Column {
     id: body
     anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.space(14); spacing: Style.space(10)
     RowLayout {
       width: parent.width
       CardTitle { Layout.fillWidth: true; text: root.policy ? "Scheduled " + root.policy.config.action : "Routine maintenance" }
-      StatusBadge { objectName: "routine-policy-status"; text: !root.policy ? "Not set" : root.policy.config.enabled ? "Enabled" : "Saved · disabled"; tone: root.policy && root.policy.config.enabled ? "good" : "muted" }
+      StatusBadge {
+        objectName:"routine-policy-status"
+        text:!root.policy ? "Not set" : root.needsReview ? "Needs review" : root.policy.config.enabled ? "Enabled" : "Saved · disabled"
+        tone:root.needsReview ? "warn" : root.policy && root.policy.config.enabled ? "good" : "muted"
+      }
     }
     Label { width: parent.width; text: Model.routineTiming(root.policy); font.bold: !!root.policy }
     Label { width: parent.width; visible: !!root.policy; secondary: true; text: root.policy ? Model.routineBehavior(root.policy) : "" }
     Label {
       width: parent.width; objectName: "routine-next-run"
-      text: !root.policy ? "Create a policy to schedule pack or meld." : !root.policy.config.enabled ? "This policy will not run until you enable it."
-        : root.policy.instance_revision !== root.instance.config_revision ? "Configuration changed — review and save the policy before it can run."
+      text: !root.policy ? "Create a policy to schedule pack or meld."
+        : root.needsReview ? "Configuration changed. Review and save the policy before it can run."
+        : !root.policy.config.enabled ? "This policy will not run until you enable it."
         : root.policy.next_slot ? "Next run: " + Model.humanTime(root.policy.next_slot,root.service.now) + " (local time)" : "Waiting for the next eligible schedule slot."
-      color: root.policy && root.policy.config.enabled ? Design.success : Design.muted
+      color: root.needsReview ? Design.warning : root.policy && root.policy.config.enabled ? Design.success : Design.muted
     }
-    Label { width: parent.width; visible: !!root.outcome; text: root.outcome ? root.outcome.message : ""; color: root.outcome && root.outcome.status === "saved" ? Design.success : root.outcome && root.outcome.status === "submitting" ? Design.accent : Design.danger }
+    Readout { width: parent.width; visible: !!root.outcome; value: root.outcome ? root.outcome.message : ""; color: root.outcome && root.outcome.status === "saved" ? Design.success : root.outcome && root.outcome.status === "submitting" ? Design.accent : Design.danger }
     Flow {
       width: parent.width; spacing: Style.space(8)
       ActionButton {

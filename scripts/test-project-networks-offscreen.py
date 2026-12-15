@@ -3,7 +3,7 @@
 import argparse,hashlib,json,os,re,shutil,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-COMPONENTS=('ProjectCreatePane.qml','ProjectCreation.qml','Field.qml','CheckField.qml','ReaderLifecycle.qml','ProjectNetworks.qml','ProjectNetworksPane.qml','Model.js','ActionButton.qml','SelectField.qml','Label.qml','Hint.qml','Design.qml')
+COMPONENTS=('ProjectCreatePane.qml','ProjectCreation.qml','ProjectCreationStatus.qml','Field.qml','CheckField.qml','ReaderLifecycle.qml','ProjectNetworks.qml','ProjectNetworksPane.qml','Model.js','ActionButton.qml','SelectField.qml','Label.qml','Readout.qml','Display.js','Hint.qml','Design.qml')
 HELPER=r'''
 import json,signal,sys,time
 from pathlib import Path

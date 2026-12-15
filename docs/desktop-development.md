@@ -164,6 +164,41 @@ upgrade and full-host scenarios. Run that matrix on both target Omarchy versions
 Selecting a release in a profile is useful development coverage but does not
 replace running the actual `omarchy plugin update` command in those guests.
 
+### Desktop presentation checks
+
+In the fleet view, a short label should answer which ship, what happened and
+what can be done next. Use `Readout.value` for non-secret status messages and
+`Display.js` for names, sizes and times. Prefer an informative label over a
+short hash. Supply the original non-secret reference in the hover hint. If
+two builds share a label, keep their choices distinct. Key selections,
+requests and recovery checks by their original identifiers.
+
+Keep editable fields and approval targets exact. Before a move, restoration,
+prune or delete, show the actual destinations and identities. Never put login
+codes, keys or private original output in a hint. Live logs and redacted
+recordings may show their already-redacted source line on hover. An explicit
+original read shows the base64 representation unchanged.
+
+On a development host with Quickshell, Qt Quick Test and Bubblewrap, use
+fresh output directories for each run. Follow [experiment isolation](experiment-isolation.md)
+for storage admission and retention.
+
+```sh
+node scripts/test-display.js
+python3 -B scripts/test-ui-walkthrough.py --output /tmp/omabit-ui-walk-dark --capture
+python3 -B scripts/test-ui-walkthrough.py --output /tmp/omabit-ui-walk-light --palette light --font-scale 1.5
+```
+
+The walkthrough loads the monitor offscreen with synthetic runners, private
+desktop roots and inert helpers. It exercises normal, busy, failure, empty and
+approval states at three widths. Inspect `data/state/window.log` and the optional
+full-height captures. The tests check visible text, layout bounds, exact hover
+references, copied operation IDs, and cancellation of pending reviews. The
+separate mapped `test-panel.py --windows` fixture exercises the narrow tray
+popup. It uses the current Wayland session, so run it only inside an isolated
+test desktop. Use the dedicated recording, restoration and agent fixtures for
+their consent and recovery paths.
+
 ## Release procedure
 
 Use the existing clean-source release packager for publication. Its archive already

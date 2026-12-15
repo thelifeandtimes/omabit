@@ -61,16 +61,16 @@ Column {
     onValueChanged:root.load()
   }
   Label {text:"Ship URLs";font.pixelSize:Style.space(19);font.bold:true}
-  Label {width:parent.width;secondary:true;text:"Manage the addresses for this ship. These choices are shared with other desktops connected to its runner."}
+  Label {width:parent.width;secondary:true;text:"These addresses are shared with other desktops on this runner."}
   Card {
     width:parent.width;implicitHeight:selectionContent.implicitHeight+Style.space(32)
     Column {
       id:selectionContent;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:Style.space(16);spacing:Style.space(10)
       ActionButton {objectName:"ship-routes-refresh";text:"Refresh";enabled:controller.available && !controller.busy;onClicked:controller.refresh()}
-      Label {width:parent.width;visible:!root.ready;text:root.unavailable;caption:true;secondary:true}
+      Readout {width:parent.width;visible:!root.ready;value:root.unavailable;caption:true;secondary:true}
       Label {width:parent.width;visible:controller.busy;text:controller.saving ? "Saving URLs…" : "Checking this ship's addresses…";caption:true;secondary:true}
-      Label {width:parent.width;visible:!!controller.error;text:controller.error;caption:true;color:Design.danger}
-      Label {width:parent.width;visible:!!controller.message && !root.dirty;text:controller.message;caption:true;color:Design.success}
+      Readout {width:parent.width;visible:!!controller.error;value:controller.error;caption:true;color:Design.danger}
+      Readout {width:parent.width;visible:!!controller.message && !root.dirty;value:controller.message;caption:true;color:Design.success}
       RowLayout {
         width:parent.width;spacing:Style.space(10);visible:!!root.draft
         ActionButton {objectName:"ship-routes-save";text:"Save URLs";primary:true;enabled:root.canEdit && root.dirty;onClicked:controller.save(root.draft)}
@@ -94,10 +94,10 @@ Column {
             StatusBadge {text:Routes.networkLabel(modelData.network);tone:modelData.network==="public" ? "warn" : "muted"}
             SwitchField {objectName:"ship-route-auto-"+modelData.id;text:"Use";checked:root.automaticEnabled(modelData.id);enabled:root.canEdit;onToggled:root.setAutomatic(modelData.id,checked)}
           }
-          Label {width:parent.width;text:modelData.origin||"Not currently detected";secondary:true;caption:true;wrapMode:Text.WrapAnywhere}
+          Readout {width:parent.width;value:modelData.origin||"Not currently detected";secondary:true;caption:true;wrapMode:Text.WrapAnywhere}
         }
       }
-      Label {width:parent.width;caption:true;secondary:true;text:"Localhost addresses work on the runner's machine. Turning off a route here does not stop an external tunnel or remove DNS."}
+      Label {width:parent.width;caption:true;secondary:true;text:"Localhost works on the runner itself. Disabling a route leaves tunnels and DNS unchanged."}
     }
   }
   Card {
@@ -105,13 +105,13 @@ Column {
     Column {
       id:manualContent;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:Style.space(16);spacing:Style.space(12)
       CardTitle {text:"Configured addresses"}
-      Label {width:parent.width;secondary:true;text:"Add an existing domain, tunnel or network address. Adding a URL does not create a tunnel or expose the ship."}
+      Label {width:parent.width;secondary:true;text:"Use an existing address. Adding it here leaves network access unchanged."}
       Repeater {
         model:root.draft ? root.draft.routes : []
         Column {
           required property var modelData
           width:manualContent.width;spacing:Style.space(6)
-          Label {width:parent.width;text:modelData.origin;font.bold:true;wrapMode:Text.WrapAnywhere}
+          Readout {width:parent.width;value:modelData.origin;font.bold:true;wrapMode:Text.WrapAnywhere}
           Flow {
             width:parent.width;spacing:Style.space(8)
             StatusBadge {text:Routes.networkLabel(modelData.network);tone:modelData.network==="public" ? "warn" : "muted"}
@@ -135,7 +135,7 @@ Column {
           Field {id:scopeField;objectName:"ship-route-scope";width:parent.width;maximumLength:256;placeholderText:network.currentIndex===1 ? "example.ts.net" : "home-network";enabled:root.canEdit}
         }
       }
-      Label {width:parent.width;visible:!!root.formMessage;text:root.formMessage;color:Design.danger;caption:true}
+      Readout {width:parent.width;visible:!!root.formMessage;value:root.formMessage;color:Design.danger;caption:true}
       Flow {width:parent.width;spacing:Style.space(8)
         ActionButton {objectName:"ship-route-add";text:root.editingID ? "Update URL" : "Add URL";enabled:root.canEdit && !!urlField.text.trim();onClicked:root.add()}
         ActionButton {text:"Cancel edit";visible:!!root.editingID;quiet:true;enabled:root.canEdit;onClicked:root.cancelEdit()}
@@ -155,7 +155,7 @@ Column {
         ActionButton {objectName:"ship-access-help";text:"Agent Help";enabled:root.canEdit && !!root.service && !!root.service.agentHelp && !root.service.agentHelp.busy;onClicked:root.accessHelp("configure")}
         ActionButton {objectName:"ship-access-disable-help";text:"Help take URL offline";quiet:true;enabled:root.canEdit && !!root.service && !!root.service.agentHelp && !root.service.agentHelp.busy;onClicked:root.accessHelp("disable")}
       }
-      Label {width:parent.width;caption:true;visible:!!text;color:Design.danger;text:root.accessMessage || (root.service && root.service.agentHelp ? root.service.agentHelp.error : "")}
+      Readout {width:parent.width;caption:true;visible:!!text;color:Design.danger;value:root.accessMessage || (root.service && root.service.agentHelp ? root.service.agentHelp.error : "")}
       Label {width:parent.width;caption:true;secondary:true;visible:!!root.service && !!root.service.agentHelp && root.service.agentHelp.busy;text:"Opening your default agent…"}
       Label {width:parent.width;caption:true;secondary:true;text:"Opening help makes no network changes. Turning off a route above only stops Omabit from selecting it; the tunnel or DNS must be changed separately to remove exposure."}
     }

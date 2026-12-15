@@ -27,10 +27,10 @@ Column {
     ActionButton {objectName:"app-source-refresh";compact:true;quiet:true;text:source.busy ? "Checking…" : "Refresh";enabled:source.available && !source.busy;onClicked:source.refresh()}
   }
   Label {objectName:"app-source-summary";width:parent.width;text:source.error ? "Source status unavailable" : source.busy ? "Checking source…" : Source.title(source.value);color:source.error ? Design.danger : source.busy ? Design.muted : source.value && source.value.state==="synchronized" ? Design.success : Design.warning}
-  Label {width:parent.width;visible:!!source.error;text:source.error;caption:true;secondary:true}
-  Label {width:parent.width;visible:!!source.value;text:source.value ? (source.error || source.busy ? "Previous comparison · " : "Compared · ")+new Date(source.value.read_at).toLocaleString()+" · Clay revision "+source.value.observation.revision : "";caption:true;secondary:true}
+  Readout {width:parent.width;visible:!!source.error;value:source.error;caption:true;secondary:true}
+  Readout {width:parent.width;visible:!!source.value;value:source.value ? (source.error || source.busy ? "Previous comparison · " : "Compared · ")+source.value.read_at+" · Clay revision "+source.value.observation.revision : "";caption:true;secondary:true}
   Label {width:parent.width;visible:!!source.value;text:source.value ? source.value.difference_count+" differing file"+(source.value.difference_count===1 ? "" : "s")+(source.value.conflict_count ? " · "+source.value.conflict_count+" conflict"+(source.value.conflict_count===1 ? "" : "s") : "") : "";caption:true;secondary:true}
-  Label {width:parent.width;visible:!!source.value && source.value.state==="different";text:"No matching baseline has been observed for this source configuration, so the direction of these changes is not yet known.";caption:true;secondary:true}
+  Label {width:parent.width;visible:!!source.value && source.value.state==="different";text:"No baseline yet. Omabit cannot tell which side changed.";caption:true;secondary:true}
   Label {width:parent.width;visible:!!source.value;text:source.value ? (source.value.autocommit==="active" ? "Active autocommit detected. Saving files can commit them to Clay." : source.value.autocommit==="unknown" ? "Autocommit status is unknown." : "No active autocommit timer observed.") : "";color:source.value && source.value.autocommit==="active" ? Design.warning : Design.muted;caption:true}
   ActionButton {objectName:"app-source-details";visible:!!source.value && source.value.difference_count>0;compact:true;quiet:true;text:root.expanded ? "Hide file details" : "Show file details";onClicked:root.expanded=!root.expanded}
   Flickable {
@@ -44,7 +44,7 @@ Column {
         delegate:Column {
           required property var modelData
           width:files.width;spacing:Style.space(2)
-          Label {width:parent.width;text:modelData.path;caption:true}
+          Readout {width:parent.width;value:modelData.path;caption:true;wrapMode:Text.NoWrap;elide:Text.ElideMiddle}
           Label {width:parent.width;text:({"modified":"Different contents","only-unix":"Only in Unix source","only-clay":"Only in Clay"})[modelData.kind];caption:true;secondary:true}
         }
       }

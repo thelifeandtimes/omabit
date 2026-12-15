@@ -137,7 +137,11 @@ ShellRoot {
       }
       else if(test.phase===6 && !c.busy && c.value){test.check(!save.enabled && !w.canSave,"observer can save");service.scenario="offline";c.refresh();test.phase=7}
       else if(test.phase===7 && !c.busy && c.value){test.check(!save.enabled && c.value.runners[0].rollout==="pending","offline permissions editable");service.scenario="mismatch";c.refresh();test.phase=8}
-      else if(test.phase===8 && !c.busy && c.error){test.check(!c.value && !save.enabled,"wrong runner accepted");service.scenario="malformed";c.refresh();test.phase=9}
+      else if(test.phase===8 && !c.busy && c.error){
+        test.check(!c.value && !save.enabled,"wrong runner accepted")
+        test.check(!save.visible && !control(pane,"app-policy-map-card").visible && control(pane,"app-permissions-unavailable").visible,"missing permissions appeared to be a saved policy")
+        service.scenario="malformed";c.refresh();test.phase=9
+      }
       else if(test.phase===9 && !c.busy && c.error){service.scenario="delay";c.refresh();test.ticks=0;test.phase=10}
       else if(test.phase===10 && ++test.ticks>=6){service.profileName="edge";test.phase=11}
       else if(test.phase===11 && !c.busy){test.check(!c.value && !c.error,"late reply crossed profile");pane.active=false;test.check(!c.available && !save.enabled,"inactive editor enabled");console.log("PASS: app policy editor");Qt.quit()}

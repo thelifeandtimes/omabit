@@ -25,7 +25,10 @@ Item {
   }
   Canvas {
     id: plot
-    anchors.fill: parent; anchors.leftMargin: Style.space(76); anchors.topMargin: Style.space(10); anchors.bottomMargin: Style.space(43)
+    anchors.fill:parent
+    anchors.leftMargin:Math.max(Style.space(76),Math.ceil(Style.font.caption*5.5)+Style.space(8))
+    anchors.topMargin:Math.max(Style.space(10),Style.font.caption)
+    anchors.bottomMargin:Math.max(Style.space(43),Math.ceil(Style.font.caption*2.7)+Style.space(8))
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
     Connections { target: Design; function onAccentChanged() { plot.requestPaint() } function onLineChanged() { plot.requestPaint() } }

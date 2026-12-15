@@ -1,6 +1,6 @@
 import QtQuick
 
-Label {
+Readout {
   objectName: "card-title"
   caption: true
   secondary: true

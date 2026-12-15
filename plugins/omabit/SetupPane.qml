@@ -3,6 +3,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import qs.Commons
 import "Model.js" as Model
+import "Display.js" as Display
 
 Column {
   id: root
@@ -18,9 +19,9 @@ Column {
   property string shipKind: "comet"
   property bool developmentOptions: false
   readonly property var provisioningMethods: [
-    {key:"comet",label:"Boot Ephemeral Identity",description:"Generate and boot a ‘comet’ identity. Comets are ephemeral or temporary identities which self-attest their own keys, but cannot rotate them. Great for just getting started and experimentation."},
-    {key:"key",label:"Boot Permanent Identity",description:"Boot a fresh instance of your Urbit. Requires cryptographic ownership of an Urbit ID. Once you own your own Urbit ID, you can set networking keys in Urbit’s ‘Azimuth’ Public Key Infrastructure (PKI)."},
-    {key:"import",label:"Import existing pier",description:"Already booted your ship and want to import it to Omabit? Bring its existing pier—the folder holding its data and history—under Omabit’s management. Stop the ship, place the pier on the selected runner, then choose its directory below."}
+    {key:"comet",label:"Boot Ephemeral Identity",description:"Create a free comet for experiments. A comet controls its own keys and cannot rotate them."},
+    {key:"key",label:"Boot Permanent Identity",description:"Start an Urbit ID you own with a networking key from Azimuth. If it has already booted, import its pier instead."},
+    {key:"import",label:"Import existing pier",description:"Keep your ship’s data and history. Stop the ship and choose its pier folder on this runner."}
   ]
   readonly property var provisioningMethod: provisioningMethods.filter(function(method){return method.key===root.shipKind})[0] || null
   onShipKindChanged: if (shipKind==="fake" || shipKind==="pier") developmentOptions=true
@@ -55,7 +56,6 @@ Column {
   RowLayout {
     width: parent.width; visible: root.mode !== "home"
     ActionButton { compact: true; quiet: true; text: ["runner","edit","connection"].indexOf(root.mode)>=0 ? "← Runners" : "← Setup"; onClicked: root.mode = ["runner","edit","connection"].indexOf(root.mode)>=0 ? "manage" : "home" }
-    Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; secondary: true; caption: true; text: "OMABIT "+(root.service ? root.service.applicationVersion : "Loading")+" · SETUP" }
   }
   Column {
     width: parent.width; spacing: Style.space(8); visible: root.mode === "home"
@@ -63,8 +63,8 @@ Column {
     Card {
       width: root.width; implicitHeight: localIntro.implicitHeight + Style.space(28)
       Column { id: localIntro; anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.space(14); spacing: Style.space(9)
-        CardTitle { width: parent.width; text: root.service && root.service.localSetupStatus && root.service.localSetupStatus.ready ? "This computer is connected" : "Start here: your local Urbit host" }
-        Label { width: parent.width; secondary: true; text: root.service && root.service.localSetupStatus && root.service.localSetupStatus.ready ? "Using the existing “" + root.service.localSetupStatus.connection.name + "” runner. Its ships and data are already available in the fleet." : "Set up background services and private desktop access in one guided flow." }
+        Label {width:parent.width;font.bold:true;font.pixelSize:Style.space(16);text:root.service && root.service.localSetupStatus && root.service.localSetupStatus.ready ? "This computer is connected" : "Set up your first runner"}
+        Readout {width:parent.width;secondary:true;value:root.service && root.service.localSetupStatus && root.service.localSetupStatus.ready ? "Local runner · "+root.service.localSetupStatus.connection.name : "Run ships locally or connect a server over SSH."}
         Flow {
           width: parent.width; spacing: Style.space(8)
           ActionButton { objectName: "setup-add-ship"; text: "Add a ship →"; visible: root.readyRunners.length>0; primary: true; onClicked: root.addShip() }
@@ -73,37 +73,55 @@ Column {
         }
       }
     }
-    Repeater {
-      model: [
-        {key:"storage",title:"▣  Import a pier & storage locations",detail:"Move an existing pier into management; choose storage or delete stopped piers"},
-        {key:"manage", title:"↔  Manage runners", detail:"Add and edit the runner connections enrolled in this collector"},
-        {key:"projects", title:"⌘  Project networks", detail:"Manage legacy reservations. Use Projects in the sidebar for manifest-based fleets."},
-        {key:"hosted",title:"◇  Remotely Hosted Urbits",detail:"Add and sign in to ships from a hosting provider or another host"},
-        {key:"development", title:"App development and publishing", detail:"Set agent permissions for desk creation, Clay commits and app distribution"},
-        {key:"agent", title:"◇  Agent Help and skills", detail:"Use your default Omarchy agent and install bundled Omabit skills"},
-        {key:"apps", title:"◇  Application Connections", detail:"Approve installed plugins to connect directly to your ship"}]
-      Card {
-        required property var modelData
-        objectName: "setup-card-"+modelData.key
-        width: root.width; implicitHeight: Math.max(Style.space(70), setupCardText.implicitHeight + Style.space(32))
-        Column { id: setupCardText; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: Style.space(16); anchors.rightMargin: setupCardArrow.width + Style.space(24); spacing: Style.space(5)
-          CardTitle { width: parent.width; text: modelData.title }
-          Label { width: parent.width; text: modelData.detail; caption: true; secondary: true }
+    GridLayout {
+      width:parent.width
+      columns:width >= Style.space(660) ? 2 : 1
+      columnSpacing:Style.space(10);rowSpacing:Style.space(10)
+      Repeater {
+        model:[
+          {key:"manage",title:"Runners",detail:"Connect a server or edit a saved connection"},
+          {key:"storage",title:"Piers and storage",detail:"Import a pier, move it or choose storage locations"},
+          {key:"hosted",title:"Hosted ships",detail:"Sign in to a ship hosted elsewhere"},
+          {key:"apps",title:"Application connections",detail:"Manage which plugins can access your ships"},
+          {key:"development",title:"App development",detail:"Set agent permissions for desks and publishing"},
+          {key:"agent",title:"Agent Help and skills",detail:"Open your agent and manage its installed guides"},
+          {key:"projects",title:"Legacy project networks",detail:"Manage reservations. Open Projects for manifest fleets."}
+        ]
+        Card {
+          id:tile
+          required property var modelData
+          objectName:"setup-card-"+modelData.key
+          Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:1;Layout.fillHeight:true
+          implicitHeight:setupCardText.implicitHeight+Style.space(28)
+          border.color:target.containsMouse || arrow.hovered || arrow.activeFocus ? Design.accent : Design.line
+          Column {
+            id:setupCardText;anchors.left:parent.left;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
+            anchors.leftMargin:Style.space(14);anchors.rightMargin:arrow.width+Style.space(20);spacing:Style.space(5)
+            Label {width:parent.width;text:tile.modelData.title;font.bold:true;font.pixelSize:Style.font.body}
+            Label {width:parent.width;text:tile.modelData.detail;caption:true;secondary:true}
+          }
+          MouseArea {id:target;anchors.fill:parent;hoverEnabled:true;cursorShape:Qt.PointingHandCursor;onClicked:root.mode=tile.modelData.key}
+          ActionButton {
+            id:arrow;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter;anchors.rightMargin:Style.space(8)
+            text:"›";compact:true;quiet:true;hint:tile.modelData.title;Accessible.name:tile.modelData.title
+            onClicked:root.mode=tile.modelData.key
+          }
         }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.mode = parent.modelData.key }
-        ActionButton { id: setupCardArrow; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.rightMargin: Style.space(12); text: "›"; quiet: true; hint: modelData.title; onClicked: root.mode = parent.modelData.key }
       }
     }
   }
   HostSetupPane { width: parent.width; visible: root.mode === "local"; service: root.service; onAddShip: { root.addShip(); root.shipKind = "comet" } }
-  DesktopDiagnostics { width:parent.width; service:root.service; visible:root.mode==="home" && !!root.service && !!root.service.bootstrap }
+  DesktopDiagnostics {
+    width:parent.width;service:root.service;visible:root.mode==="home" && !!root.service && !!root.service.bootstrap
+    version:root.service ? root.service.applicationVersion || "" : ""
+  }
   RemoteRunnerPane { width:parent.width;visible:root.mode==="remote"||root.mode==="runner";service:root.service;onViewRunners:root.mode="manage" }
   StoragePane { width: parent.width; visible: root.mode === "storage"; service: root.service }
   Column {
     objectName: "manage-runners"
     width: parent.width; spacing: Style.space(10); visible: root.mode === "manage"
     Label { text: "Manage runners"; font.pixelSize: Style.space(19); font.bold: true }
-    Label { width: parent.width; text: "Runner connections saved by this computer's collector. Connection edits verify the same pinned runner; ship controls live in the fleet and ship views."; secondary: true }
+    Label { width: parent.width; text: "Connections saved on this desktop. Editing an address verifies the same runner."; secondary: true }
     ActionButton { objectName: "add-runner-connection"; text: "+ Connect another runner"; primary: true; enabled: root.service && !root.service.busy; onClicked: root.mode="runner" }
     Label { visible: root.managedRunners.length===0; text: "No runners are enrolled in this collector."; secondary: true }
     Repeater {
@@ -122,10 +140,10 @@ Column {
           anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.space(12); spacing: Style.space(8)
           RowLayout {
             width: parent.width
-            CardTitle { Layout.fillWidth: true; text: Model.runnerTitle(row.modelData, root.service.runnerPreferences) }
+            Readout {Layout.fillWidth:true;Layout.minimumWidth:0;value:Model.runnerTitle(row.modelData, root.service.runnerPreferences);font.bold:true;hint:row.modelData.runner_id}
             StatusBadge { text: row.online ? "Connected" : row.observation && row.observation.status==="identity_mismatch" ? "Needs review" : "Unavailable"; tone: row.online ? "good" : "muted" }
           }
-          Label { objectName:"runner-summary-"+row.modelData.name;width:parent.width;secondary:true;text:(row.observation && row.observation.snapshot ? (row.online ? "" : "Last seen · ")+Model.instances(row.observation).length+(Model.instances(row.observation).length===1 ? " ship" : " ships") : "Inventory not loaded")+(row.observation && row.observation.access_role ? " · "+(row.observation.access_role==="operator" ? "Operator access" : "Read-only access") : "")+(Model.runnerPreference(root.service.runnerPreferences,row.modelData).location ? " · "+Model.runnerPreference(root.service.runnerPreferences,row.modelData).location : "") }
+          Readout { objectName:"runner-summary-"+row.modelData.name;width:parent.width;secondary:true;value:(row.observation && row.observation.snapshot ? (row.online ? "" : "Last seen · ")+Model.instances(row.observation).length+(Model.instances(row.observation).length===1 ? " ship" : " ships") : "Inventory not loaded")+(row.observation && row.observation.access_role ? " · "+(row.observation.access_role==="operator" ? "Operator access" : "Read-only access") : "")+(Model.runnerPreference(root.service.runnerPreferences,row.modelData).location ? " · "+Model.runnerPreference(root.service.runnerPreferences,row.modelData).location : "") }
           Label { width:parent.width;caption:true;color:Design.warning;visible:text!=="";text:row.observation&&row.observation.status==="identity_mismatch" ? "Connection identity or mode needs review in Technical details." : row.compatibility&&row.compatibility.restart_pending ? "Engine restart pending · see Technical details." : row.compatibility&&!row.compatibility.can_mutate ? "Host checks need attention · see Technical details." : "" }
           Flow {
             width: parent.width; spacing: Style.space(8)
@@ -136,7 +154,12 @@ Column {
           Column {
           objectName:"runner-details-"+row.modelData.name;width:parent.width;spacing:Style.space(8);visible:row.detailsOpen
           Rectangle { width:parent.width;height:1;color:Design.line }
-          Label { width: parent.width; text: "Connection: "+row.modelData.name+" · "+(row.modelData.transport || "unknown")+"\nEndpoint: "+(row.modelData.transport==="ssh" ? row.modelData.ssh.host : row.modelData.socket)+"\nPinned runner: "+row.modelData.runner_id; secondary: true; caption: true }
+          Readout {
+            width:parent.width;caption:true;secondary:true
+            readonly property string endpoint:row.modelData.transport==="ssh" ? row.modelData.ssh.host : row.modelData.socket || ""
+            value:row.modelData.name+" · "+(row.modelData.transport==="ssh" ? "SSH" : "Local socket")+"\n"+Display.path(endpoint)
+            hint:"Pinned runner\n"+row.modelData.runner_id+"\n"+endpoint
+          }
           Label { width: parent.width; visible: !!row.observation && row.observation.status === "identity_mismatch"; text: "If this same runner was switched to serve-development, explicitly accept its broader mode below. Runner identity remains pinned."; caption: true; color: Design.warning }
           ActionButton { visible: !!row.observation && row.observation.status === "identity_mismatch"; text: "Accept development mode"; enabled: !root.service.busy; onClicked: root.service.acceptDevelopmentMode(row.observation) }
           HostCompatibility { objectName: "runner-host-compatibility-"+row.modelData.name; width: parent.width; report: Model.hostCompatibility(row.observation); envelope: row.observation ? row.observation.host_compatibility || null : null; problem: Model.hostCompatibilityHint(row.observation,root.service.now); now: root.service.now; details: true }
@@ -147,38 +170,47 @@ Column {
   }
   Column {
     width: parent.width; spacing: Style.space(10); visible: root.mode === "edit"
-    Label { text: root.editing ? "Edit “" + root.editing.name + "”" : "Edit runner"; font.pixelSize: Style.space(19); font.bold: true }
+    Label {width:parent.width;text:"Runner display settings";font.pixelSize:Style.space(19);font.bold:true}
+    Readout {width:parent.width;value:root.editing ? root.editing.name : "";secondary:true;wrapMode:Text.NoWrap;elide:Text.ElideMiddle}
     Label { text: "Display name"; caption: true; secondary: true }
     Field { id: displayName; width: parent.width; placeholderText: "Uses the connection name when empty" }
     Label { text: "Location / host label"; caption: true; secondary: true }
     Field { id: location; width: parent.width; placeholderText: "e.g. Home · Berlin, or this laptop" }
     Label { text: "Browser host"; caption: true; secondary: true }
     Field { id: browserHost; width: parent.width; placeholderText: "e.g. http://127.0.0.1 or http://host.tailnet" }
-    Label { width: parent.width; text: "The ship's HTTP port is appended to this host. Set this explicitly for SSH runners: their loopback endpoint does not identify this browser's host."; secondary: true; caption: true }
+    Label { width: parent.width; text: "Omabit appends the ship’s HTTP port. For SSH, use an address this browser can reach."; secondary: true; caption: true }
     ActionButton { text: "Save preferences"; primary: true; onClicked: if (root.service.saveRunnerPresentation(root.editing, displayName.text, location.text, browserHost.text)) root.mode = "manage" }
     ActionButton { text: "Edit pinned connection…"; onClicked: root.editConnection() }
   }
   Column {
     width: parent.width; spacing: Style.space(10); visible: root.mode === "connection"
     Label { text: "Edit runner connection"; font.pixelSize: Style.space(19); font.bold: true }
-    Label { width: parent.width; text: root.connectionTarget ? "Pinned runner: " + root.connectionTarget.runner_id + "\nConnection revision: " + root.connectionTarget.revision : ""; secondary: true; caption: true }
-    Field { id: newConnectionName; width: parent.width; placeholderText: "Connection name" }
+    Readout {
+      width:parent.width;secondary:true
+      value:root.connectionTarget ? "Saved as "+root.connectionTarget.name : ""
+      wrapMode:Text.NoWrap;elide:Text.ElideMiddle
+      hint:root.connectionTarget ? root.connectionTarget.name+" · revision "+root.connectionTarget.revision+"\nPinned runner\n"+root.connectionTarget.runner_id : ""
+    }
+    Label {text:"Connection name";secondary:true;caption:true}
+    Field { id: newConnectionName; width: parent.width; placeholderText: "Connection name";Accessible.name:placeholderText }
     RowLayout {
       ActionButton { text: "SSH"; primary: root.editTransport === "ssh"; onClicked: root.editTransport = "ssh" }
       ActionButton { text: "Local socket"; primary: root.editTransport === "unix"; onClicked: root.editTransport = "unix" }
     }
-    Field { id: newAddress; width: parent.width; placeholderText: root.editTransport === "ssh" ? "SSH alias or host" : "Absolute socket path" }
-    Field { id: newSSHConfig; width: parent.width; visible: root.editTransport === "ssh"; placeholderText: "Optional SSH config path" }
-    Label { width: parent.width; text: "The new endpoint must verify as this same runner. Concurrent edits are rejected; existing enrollment is kept if verification fails."; secondary: true; caption: true }
+    Label {text:newAddress.placeholderText;secondary:true;caption:true}
+    Field { id: newAddress; width: parent.width; placeholderText: root.editTransport === "ssh" ? "SSH host or alias" : "Absolute socket path";Accessible.name:placeholderText }
+    Label {text:"SSH configuration file · optional";visible:root.editTransport==="ssh";secondary:true;caption:true}
+    Field { id: newSSHConfig; width: parent.width; visible: root.editTransport === "ssh"; placeholderText: "Use the default SSH configuration";Accessible.name:"SSH configuration file" }
+    Label { width: parent.width; text: "Omabit verifies the runner’s identity before saving. If verification fails or the connection has changed, your saved settings stay intact."; secondary: true; caption: true }
     ActionButton { text: "Verify & save connection"; primary: true; enabled: root.service && !root.service.busy; onClicked: if (root.service.updateRunner(root.connectionTarget,newConnectionName.text.trim(),root.editTransport,newAddress.text.trim(),newSSHConfig.text.trim())) root.mode = "manage" }
   }
   Column {
     width: parent.width; spacing: Style.space(10); visible: root.mode === "ship"
     Label { text: "Add a ship"; font.pixelSize: Style.space(19); font.bold: true }
-    Label { visible: !root.compact || root.readyRunners.length > 1; text: "1 / Choose a runner"; secondary: true; caption: true }
+    Label { visible: !root.compact || root.readyRunners.length > 1; text:"Runner"; secondary: true; caption: true }
     SelectField { id: targetRunner; objectName: "add-ship-runner"; visible: !root.compact || root.readyRunners.length > 1; width: parent.width; model: root.readyRunners.map(function(c){return Model.runnerTitle(c,root.service.runnerPreferences)}) }
-    Label { visible: root.readyRunners.length === 0; text: "Connect an available operator runner first."; color: Design.warning }
-    Label { visible: !root.compact; text: "2 / Provisioning method"; secondary: true; caption: true }
+    Label {width:parent.width;visible:root.readyRunners.length===0; text: "Connect an available operator runner first."; color: Design.warning }
+    Label { visible: !root.compact; text:"How do you want to start?"; secondary: true; caption: true }
     SelectField { objectName: "compact-ship-method"; width: parent.width; visible: root.compact; model: root.provisioningMethods.map(function(m){return m.label}).concat(["Development fake", "Qualified development import"]); currentIndex: ["comet","key","import","fake","pier"].indexOf(root.shipKind); onActivated: root.shipKind=["comet","key","import","fake","pier"][currentIndex] }
     Flow {
       visible: !root.compact
@@ -221,6 +253,6 @@ Column {
     Label { width: parent.width; text: "Code copying requires an operator grant and a runner advertising login-code. The desktop helper hands it to a sensitive clipboard provider for up to 30 seconds."; secondary: true }
     Label { width: parent.width; text: "The code is not displayed or stored by the panel. Clipboard-history protection depends on the manager honoring the sensitive-content hint."; secondary: true; caption: true }
   }
-  Label { width: parent.width; visible: root.service && root.mode!=="home" && root.mode!=="ship" && root.mode!=="storage" && !!root.service.lastError; text: root.service ? root.service.lastError : ""; color: Design.danger; caption: true }
-  Label { width: parent.width; visible: root.service && root.mode!=="home" && root.mode!=="ship" && !!root.service.lastResult; text: root.service ? root.service.lastResult : ""; color: Design.success; caption: true }
+  Readout { width: parent.width; visible: root.service && root.mode!=="home" && root.mode!=="ship" && root.mode!=="storage" && !!root.service.lastError; value: root.service ? root.service.lastError : ""; color: Design.danger; caption: true }
+  Readout { width: parent.width; visible: root.service && root.mode!=="home" && root.mode!=="ship" && !!root.service.lastResult; value: root.service ? root.service.lastResult : ""; color: Design.success; caption: true }
 }

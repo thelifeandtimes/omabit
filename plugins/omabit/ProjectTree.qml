@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Commons
 import "Model.js" as Model
+import "Display.js" as Display
 import "Workspace.js" as Workspace
 
 Column {
@@ -16,8 +17,8 @@ Column {
   readonly property var listing: directory.lists[runner] || null
   readonly property bool open: !!directory.expanded[runner]
   readonly property var folders: {
-    var rows = reservations.map(function(group) {
-      return {kind:"legacy",id:group.project,name:group.ships[0].project_label || group.project,ships:group.ships}
+    var rows = reservations.map(function(group,index) {
+      return {kind:"legacy",id:group.project,name:group.ships[0].project_label || "Network "+(index+1),ships:group.ships}
     })
     if (listing) listing.projects.forEach(function(p) {
       rows.push({kind:"workspace",id:p.id,name:p.name,ships:p.ships})
@@ -40,7 +41,7 @@ Column {
     contentItem: RowLayout {
       spacing:Style.space(6)
       Label {text:button.expanded ? "⌄" : "›";color:button.current ? Design.accent : Design.muted;Layout.preferredWidth:Style.space(10)}
-      Label {text:button.text;font.bold:button.current;Layout.fillWidth:true;Layout.minimumWidth:0;wrapMode:Text.NoWrap;elide:Text.ElideRight;color:button.current ? Design.accent : Design.ink}
+      Label {text:Display.summary(button.text);font.bold:button.current;Layout.fillWidth:true;Layout.minimumWidth:0;wrapMode:Text.NoWrap;elide:Text.ElideRight;color:button.current ? Design.accent : Design.ink}
       Label {text:button.suffix;visible:!!text;caption:true;secondary:true}
     }
   }
@@ -68,7 +69,7 @@ Column {
       Disclosure {
         objectName:"nav-project-"+folder.tag
         text:folder.modelData.name
-        hint:text+(folder.workspace ? " · Manifest project" : " · Project network")
+        hint:text+(folder.workspace ? " · Manifest project" : " · Project network")+"\n"+folder.modelData.id
         expanded:folder.expanded
         current:folder.current
         leftPadding:Style.space(12)

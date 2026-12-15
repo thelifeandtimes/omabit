@@ -14,5 +14,5 @@ Rectangle {
   radius: Style.space(7)
   color: Design.raised
   border.color: Design.tone(tone)
-  Label { id: message; objectName: "toast-message"; anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins: Style.space(12); text: root.messageText; caption: true; horizontalAlignment: Text.AlignHCenter }
+  Readout { id: message; objectName: "toast-message"; anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins: Style.space(12); value: root.messageText; maximumLineCount: 4; elide: Text.ElideRight; caption: true; horizontalAlignment: Text.AlignHCenter }
 }

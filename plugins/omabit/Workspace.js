@@ -91,6 +91,25 @@ function helpContext(c, value) {
   return {runner_name:c.name, runner_id:c.runner_id, project:s.manifest.project,
           project_id:s.id, revision:s.revision, snapshot:snapshot}
 }
+function operationName(action) {
+  switch (action) {
+    case "apply": return "Apply manifest"
+    case "up": return "Start fleet"
+    case "stop": return "Stop ships"
+    case "reconcile": return "Reconcile project"
+    case "budget": return "Update thresholds"
+    case "checkpoint-save": return "Save checkpoint"
+    case "checkpoint-restore": return "Restore checkpoint"
+    case "checkpoint-delete": return "Delete checkpoint"
+    case "pill-register": return "Add pill"
+    case "pill-build": return "Build pill"
+    case "pill-delete": return "Delete pill"
+    case "artifact-prune": return "Remove unused artifacts"
+    case "dispose": return "Remove working fleet"
+    case "delete": return "Delete project"
+    default: return String(action || "Operation").replace(/[-_]/g, " ")
+  }
+}
 function status(member) {
   if (!member) return {label:"Unknown",tone:"muted",detail:"Waiting for a current runtime observation."}
   if (member.oom_killed) return {label:"OOM",tone:"bad",detail:"Container ran out of memory."}
@@ -104,4 +123,31 @@ function status(member) {
   if (["stopped","exited","uninitialized","absent","disposed"].indexOf(state)>=0)
     return {label:state,tone:"muted",detail:state === "uninitialized" ? "Not booted" : "Runtime "+state}
   return {label:"Unknown",tone:"warn",detail:"Runtime state is unavailable."}
+}
+
+// Group only this known advisory. A single member may also have a distinct
+// OOM, stale observation or recovery issue that must stay visible.
+function alertRows(alerts) {
+  var rows = [], loom = {}
+  alerts.forEach(function(a) {
+    var match = a.code === "configuration" && /^([a-z0-9-]+): loom address space exceeds the (\d+) GiB container RAM ceiling; loom is not RAM allocation$/.exec(a.message)
+    if (!match) {
+      var key = {memory_gib:"RAM",cpu_cores:"CPU",disk_gib:"Disk"}[a.code]
+      rows.push({text:key && a.observed > a.threshold ? key+" is above the project threshold. No ships will stop automatically." : a.message,
+                 hint:a.message, critical:a.code==="oom_killed"})
+      return
+    }
+    var limit=match[2]
+    if (!loom[limit]) {
+      loom[limit]={names:[],limit:limit}
+      rows.push(loom[limit])
+    }
+    loom[limit].names.push(match[1])
+  })
+  return rows.map(function(a) {
+    if (!a.names) return a
+    var who=a.names.length>3 ? a.names.length+" ships" : a.names.join(", ")
+    return {text:who+" · Loom address space exceeds the "+a.limit+" GiB RAM limit.",
+            hint:"Loom sets the address space. Actual RAM use is separate.\nApplies to "+a.names.join(", "), critical:false}
+  })
 }

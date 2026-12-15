@@ -4,6 +4,7 @@ import QtQuick.Dialogs as Dialogs
 import QtQuick.Layouts
 import qs.Commons
 import "Model.js" as Model
+import "Display.js" as Display
 
 Column {
   id: root
@@ -55,7 +56,7 @@ Column {
   }
   spacing: Style.space(10)
   Label { text: "Import an existing pier"; font.pixelSize: Style.space(21); font.bold: true }
-  Label { width: parent.width; text: "Choose the stopped pier directory (the folder containing .urb) and a storage location. Omabit reads its identity and fake/live mode, chooses the instance path and HTTP port, and moves it safely. The ship stays stopped."; secondary: true }
+  Label { width: parent.width; text: "Select the folder containing .urb. Inspect the identity, network, destination and HTTP port before importing. The ship stays stopped."; secondary: true }
   Label { width:parent.width;visible:!root.supported;text:"Update this runner to enable guided pier identification and import.";color:Design.warning }
   RowLayout {
     width:parent.width
@@ -74,17 +75,17 @@ Column {
   Label { objectName:"import-memory-warning"; width:parent.width;caption:true;text:"Imported ships start with a 4 GiB RAM ceiling and no swap. Loom is separate. Review runtime settings while stopped before starting or running pack/meld on a large checkpoint." }
   ActionButton { objectName:"import-pier-review";text:root.inspecting ? "Inspecting pier…" : "Inspect pier";enabled:root.supported&&!root.service.busy&&!root.submitted&&Model.hostPath(source.text.trim());onClicked:root.inspect() }
   ProgressMeter { width:parent.width;visible:root.inspecting;indeterminate:true }
-  Label { objectName:"import-pier-plan";width:parent.width;visible:root.current;text:root.plan ? root.plan.ship+" · "+(root.plan.network==="fakenet" ? "Fakenet" : "Livenet (Vere live mode)")+"\nInstance: "+root.plan.instance_id+" · HTTP "+root.plan.http_port+"\nDestination: "+Model.absolutePierPath(root.connection,root.plan.destination)+"\n"+root.plan.source.files+" files · "+Model.bytesText(root.plan.source.bytes)+(root.plan.in_place ? " · already in place" : "") : "" }
+  Label { objectName:"import-pier-plan";width:parent.width;visible:root.current;text:root.plan ? root.plan.ship+" · "+(root.plan.network==="fakenet" ? "Fakenet" : "Livenet (Vere live mode)")+"\nInstance: "+root.plan.instance_id+" · HTTP "+root.plan.http_port+"\nDestination: "+Model.absolutePierPath(root.connection,root.plan.destination)+"\n"+Display.count(root.plan.source.files,"file")+" · "+Display.bytes(root.plan.source.bytes)+(root.plan.in_place ? " · already in place" : "") : "" }
   Label { width:parent.width;caption:true;secondary:true;text:"Private Ethereum devnets are not available yet. This import detects fake/live mode, but does not verify a live pier's chain configuration." }
   CheckField { id:consent;objectName:"import-pier-consent";width:parent.width;text:root.plan && root.plan.in_place ? "This pier is stopped everywhere. Enroll it at this location." : "This pier is stopped everywhere. Move it to the reviewed location.";enabled:root.current&&!root.submitted&&!root.service.busy }
   ActionButton { objectName:"import-pier-submit";primary:true;text:root.submitted ? "Import submitted" : root.plan && root.plan.in_place ? "Enroll stopped pier" : "Move and import pier";enabled:root.current&&!root.submitted&&!root.service.busy&&consent.checked;onClicked:root.submitImport() }
   Column {
     width:parent.width;spacing:Style.space(8);visible:root.submitted && !!root.outcome
-    Label { objectName:"import-pier-progress-detail";width:parent.width;text:root.progress.detail }
+    Readout { objectName:"import-pier-progress-detail";width:parent.width;value:root.progress.detail }
     ProgressMeter { objectName:"import-pier-progress";width:parent.width;value:root.progress.value;indeterminate:root.progress.indeterminate }
     Controls.ScrollView {
       width:parent.width;height:Style.space(140);visible:root.progress.log!==""
-      Controls.TextArea { objectName:"import-pier-steps";text:root.progress.log;textFormat:TextEdit.PlainText;readOnly:true;selectByMouse:true;wrapMode:TextEdit.Wrap;color:Design.muted;font.family:Style.font.family;font.pixelSize:Style.font.caption;selectionColor:Design.accent;selectedTextColor:Design.background;padding:Style.space(10);background:Rectangle {color:Design.background;radius:Style.space(5)} }
+      Controls.TextArea { objectName:"import-pier-steps";text:Display.summary(root.progress.log);textFormat:TextEdit.PlainText;readOnly:true;selectByMouse:true;wrapMode:TextEdit.Wrap;color:Design.muted;font.family:Style.font.family;font.pixelSize:Style.font.caption;selectionColor:Design.accent;selectedTextColor:Design.background;padding:Style.space(10);background:Rectangle {color:Design.background;radius:Style.space(5)} }
     }
   }
   ActionButton { text:"Review another pier";quiet:true;visible:root.submitted;enabled:!root.service.busy&&!root.progress.active;onClicked:root.reviewAnother() }

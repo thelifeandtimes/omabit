@@ -20,7 +20,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = (
-    "RuntimeProfileChoice.qml", "Model.js", "StorageLocationSelector.qml", "SelectField.qml", "Label.qml",
+    "RuntimeProfileChoice.qml", "Model.js", "StorageLocationSelector.qml", "SelectField.qml", "Label.qml","Readout.qml","Display.js",
     "Design.qml", "PierImportPane.qml", "ProgressMeter.qml", "ActionButton.qml", "Field.qml",
     "CheckField.qml", "Hint.qml", "MaintenancePane.qml", "RoutinePane.qml",
     "RoutineCard.qml", "Card.qml", "CardTitle.qml", "StatusBadge.qml", "ImportRecoveryPane.qml",

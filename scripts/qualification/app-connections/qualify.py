@@ -194,7 +194,7 @@ def stage_plugin(source, destination, kind):
     return {'source': str(source), 'source_sha256': before, 'plugin_id': manifest['id'], 'staged_ui': ['Service.qml', 'Model.js'] if kind == 'theme' else [], 'desktop_adapter_enabled': False}
 
 
-UI_COMPONENTS = ('ApplicationConnections.qml', 'ApplicationsPane.qml', 'ActionButton.qml', 'SelectField.qml', 'Field.qml', 'CheckField.qml', 'Label.qml', 'Hint.qml', 'Design.qml')
+UI_COMPONENTS = ('ApplicationConnections.qml', 'ApplicationsPane.qml', 'ActionButton.qml', 'SelectField.qml', 'Field.qml', 'CheckField.qml', 'Label.qml','Readout.qml','Display.js', 'Hint.qml', 'Design.qml')
 
 
 def stage_ui(root, destination):

@@ -156,6 +156,16 @@ ShellRoot {
       if(service.registrationOutcome.message.indexOf("boot result needs review")<0)throw new Error("Lost boot acknowledgement hidden")
       if(++settle<5)return
       console.log("PASS: uncertain registration never boots, and uncertain first Start is not automatically retried")
+      var projectRunner=JSON.parse(JSON.stringify(service.connections[0]))
+      projectRunner.features.push("project-workspaces-v1")
+      service.connections=[projectRunner]
+      panel.pane="fleet";panel.open();phase=90
+    } else if(phase===90) {
+      var shortcut=control(panel,"tray-projects")
+      if(!shortcut.visible)throw new Error("Project-capable runner has no tray shortcut")
+      shortcut.clicked();phase=91
+    } else if(phase===91) {
+      if(panel.opened || service.monitorWindow.page!=="projects")throw new Error("Projects did not open from tray")
       service.monitorWindow.visible=false;Qt.quit()
     }
     } catch(error) {

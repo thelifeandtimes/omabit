@@ -12,27 +12,27 @@ Column {
   property double now: Date.now()
   property bool details: false
   spacing: Style.space(7)
-  Label {
+  Readout {
     objectName: "host-compatibility-summary"
     width: parent.width
-    text: (root.problem ? root.problem+(root.report ? "\n" : "") : "")+(root.report || !root.problem ? Model.compatibilitySummary(root.report) : "")
+    value: (root.problem ? root.problem+(root.report ? "\n" : "") : "")+(root.report || !root.problem ? Model.compatibilitySummary(root.report) : "")
     caption: true
     color: root.problem || root.report && (root.report.restart_pending || !root.report.can_mutate) ? Design.warning : Design.muted
   }
-  Label {
+  Readout {
     objectName: "host-compatibility-facts"
     width: parent.width; caption: true; secondary: true
     visible: !!root.report
-    text: root.details ? Model.compatibilityFacts(root.report,root.now,root.envelope) : root.report ? "Installed engine: "+(root.report.installed_engine_version || "unknown")+" · running engine: "+(root.report.engine && root.report.engine.version || "not observed")+"\n"+Model.compatibilityEvidence(root.report,root.now,root.envelope) : ""
+    value: root.details ? Model.compatibilityFacts(root.report,root.now,root.envelope) : root.report ? "Installed engine: "+(root.report.installed_engine_version || "unknown")+" · running engine: "+(root.report.engine && root.report.engine.version || "not observed")+"\n"+Model.compatibilityEvidence(root.report,root.now,root.envelope) : ""
   }
-  Label {
+  Readout {
     objectName: "host-compatibility-checks"
     width: parent.width; caption: true; secondary: true
-    text: Model.compatibilityChecks(root.report,root.details); visible: text !== ""
+    value: Model.compatibilityChecks(root.report,root.details); visible: text !== ""
   }
-  Label {
+  Readout {
     objectName: "host-compatibility-guidance"
     width: parent.width; caption: true; secondary: true
-    text: Model.compatibilityGuidance(root.report); visible: text !== ""
+    value: Model.compatibilityGuidance(root.report); visible: text !== ""
   }
 }

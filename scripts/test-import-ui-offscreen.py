@@ -9,7 +9,7 @@ import shutil
 import subprocess
 
 ROOT=Path(__file__).resolve().parents[1]
-COMPONENTS=('RuntimeProfileChoice.qml','Model.js','StorageLocationSelector.qml','SelectField.qml','Label.qml','Design.qml','PierImportPane.qml','ProgressMeter.qml','ActionButton.qml','Field.qml','CheckField.qml','Hint.qml','ImportRecoveryPane.qml')
+COMPONENTS=('RuntimeProfileChoice.qml','Model.js','StorageLocationSelector.qml','SelectField.qml','Label.qml','Readout.qml','Display.js','Design.qml','PierImportPane.qml','ProgressMeter.qml','ActionButton.qml','Field.qml','CheckField.qml','Hint.qml','ImportRecoveryPane.qml')
 METHODS=('previewExternalPier','lifecycleKind','reconcileLifecycle','rememberInspection','reconcileInspection','rememberImport','reconcileImports','storageConnection','importExternalPier','recoverImport','finish','clearEpochPreview','canMaintain','canSaveRoutine','canReviewTarget','invalidateEpochPreview','invalidateImportCatalogue')
 
 def method(source,name):

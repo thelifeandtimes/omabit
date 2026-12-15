@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+require("./test-display.js");
 const model = vm.createContext({Date, Math, Number, JSON, isFinite});
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../plugins/omabit/Model.js"), "utf8"), model);
 assert.equal(model.validRemoteHost("sourcebox"),true);

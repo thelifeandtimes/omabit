@@ -85,11 +85,18 @@ Item {
   test.check(!c.error,c.error)
   if(test.phase===1 && c.observation){
    test.check(p.projectState.manifest.project==='sample','wrong project')
+   test.check(!test.find(w.contentItem,'workspace-budget-memory').visible,'editor covers usage by default')
+   test.click('workspace-edit-budget')
    var edit=test.find(w.contentItem,'workspace-budget-memory')
    edit.text='32';edit.textEdited()
    test.find(w.contentItem,'workspace-save-budget').clicked();test.phase=2
   }else if(test.phase===2 && c.observation && c.observation.state.revision===2){
    test.check(c.observation.state.manifest.budgets.memory_gib===32,'budget lost')
+   test.check(!test.find(w.contentItem,'workspace-budget-memory').visible,'successful edit did not return to usage')
+   test.click('workspace-inspect-zod')
+   test.check(p.memberID==='zod','member shortcut did not select its ship')
+   test.click('workspace-back')
+   test.check(!p.memberID,'member shortcut did not return to project')
    test.click('workspace-explain')
    test.check(w.service.lastHelp.topic==='project-explain','wrong explain topic')
    var explain=JSON.stringify(w.service.lastHelp)
@@ -140,6 +147,7 @@ Item {
    test.check(test.find(w.contentItem,'fleet-status-'+remote+'-workspace-'+'e'.repeat(32)+'-zod').tone==='muted','same-ID remote member inherited local status')
    test.click('workspace-explain')
    test.check(w.service.lastHelp.context.runner_id===remote,'wrong runner in help')
+   test.click('workspace-edit-budget')
    var draft=test.find(w.contentItem,'workspace-budget-memory')
    draft.text='14';draft.textEdited()
    test.check(p.editedRevision===2,'editor did not pin the displayed revision')

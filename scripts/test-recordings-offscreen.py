@@ -3,7 +3,7 @@
 import argparse,json,re,shutil,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-PARTS=('Recordings.qml','RecordingsPane.qml','Recordings.js','Model.js','ReaderLifecycle.qml','SwitchField.qml','ActionButton.qml','Label.qml','Hint.qml','Design.qml','Card.qml','CardTitle.qml')
+PARTS=('Recordings.qml','RecordingsPane.qml','LogTextArea.qml','Recordings.js','Model.js','ReaderLifecycle.qml','SwitchField.qml','ActionButton.qml','Label.qml','Readout.qml','Display.js','Hint.qml','Design.qml','Card.qml','CardTitle.qml')
 HELPER=r'''
 import json,sys,time,signal
 from pathlib import Path
@@ -29,7 +29,7 @@ elif operation=='runtime.recording-page.v1':
  data={'version':1,'session':s,'status':{'state':'attachment-ready','session_storage':'header-available','session_id_basis':'allocation','session_id':'5'*32,'writer_present':True},'representation':request['representation'],'from':request.get('cursor'),'metadata':m,'metadata_sha256':'6'*64,'frame_count':1,'read_at':now,'tail':'snapshot-eof','complete_export':False}
  frame={'Kind':1,'Sequence':1,'UnixNano':1794950400000000000}
  if request['representation']=='original':data['original']=[{'frame':frame,'original_bytes_base64':'UFJJVkFURS1PUklHSU5BTA=='}]
- else:data['redacted']={'representation':'escaped-literal-plain-text','frames':[{'frame':frame,'spans':[{'offset':0,'bytes':20,'escaped_text':'<b>literal</b>\\u001b[2K'}]}]}
+ else:data['redacted']={'representation':'escaped-literal-plain-text','frames':[{'frame':frame,'spans':[{'offset':0,'bytes':92,'escaped_text':'<b>literal</b>\\u001b[2K sha256:'+'a'*64}]}]}
  if scenario=='foreign':data['session']={**s,'job_id':'7'*32}
 else:raise AssertionError('unexpected operation')
 print(json.dumps({'version':1,'operation':operation,'data':data}))

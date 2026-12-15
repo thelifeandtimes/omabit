@@ -25,6 +25,12 @@ Item {
         if(test.phase===0 && a.value){
           test.check(a.value.agent==="opencode" && a.target==="/data/config/opencode/skills","Default agent or installation directory incorrect")
           test.check(a.value.skills.length===test.expectedSkillCount,"Fixture skill inventory differs")
+          var edit=test.find(w.contentItem,"agent-skills-change"),target=test.find(w.contentItem,"agent-skills-target")
+          test.check(edit && target && !target.visible,"Skill directory should be read-only until changed")
+          edit.clicked();target.text="/data/unreviewed"
+          test.check(target.visible && !test.find(w.contentItem,"agent-skill-follow-omabit-operator"),"unreviewed destination exposes installation")
+          edit.clicked()
+          test.check(!target.visible && target.text===a.target && a.target==="/data/config/opencode/skills","Cancel did not restore the reviewed destination")
           test.phase=1
         }else if(test.phase===1){
           var pending=a.value.skills.filter(function(s){return s.state!=="installed"})

@@ -15,6 +15,11 @@ Column {
   readonly property bool setupAllowed: !!service && service.localSetupAllowed
   readonly property bool ready: !!status && status.ready
   readonly property bool running: !!service && service.settingUp
+  // Keep all checkmarks through completion. Returning to an already
+  // configured host shows its current status, with the steps under details.
+  property bool showedProgress: false
+  onRunningChanged: if (running && visible) showedProgress=true
+  onVisibleChanged: showedProgress=visible && running
   readonly property var packages: status && status.packages_to_install || []
   readonly property int step: ready ? 6 : Model.setupStepIndex(service ? service.localSetupStep : "")
   Card {
@@ -28,7 +33,7 @@ Column {
         CardTitle { Layout.fillWidth: true; text: !root.setupAllowed ? "Development environment" : root.ready ? "Your local runner is ready" : "Set up this computer" }
         StatusBadge { text: !root.setupAllowed ? "DEV" : root.ready ? "Connected" : root.running ? "Setting up" : "Local host"; tone: root.ready ? "good" : root.running ? "accent" : "muted" }
       }
-      Label { objectName: "setup-description"; width: parent.width; secondary: true; text: !root.setupAllowed ? "This environment uses its separately configured runners. Manage them in Connections, or add a ship using an enrolled runner." : root.ready ? "The background services and private desktop connection are ready. Your ships can keep running when this panel is closed." : root.running ? "Installing and configuring the software needed to run Urbit on your Omarchy computer. Enter your password when the system asks." : "Install and configure the software needed to run Urbit on your Omarchy computer. Choose Set up this computer, then enter your password when the system asks." }
+      Label { objectName: "setup-description"; width: parent.width; secondary: true; text: !root.setupAllowed ? "This profile has its own runners. Open Runners in Setup to manage them." : root.ready ? "Your ships can keep running when this panel is closed." : root.running ? "Installing and configuring the software needed to run Urbit on your Omarchy computer. Enter your password when the system asks." : "Install and configure the software needed to run Urbit on your Omarchy computer. Choose Set up this computer, then enter your password when the system asks." }
       RowLayout {
         width: parent.width
         ActionButton { objectName: "setup-view-details"; visible: root.setupAllowed; compact: true; quiet: true; text: root.detailsOpen ? "Hide details ▾" : "View details ›"; onClicked: root.detailsOpen=!root.detailsOpen }
@@ -61,9 +66,10 @@ Column {
   MachineUsePane { width: parent.width; service: root.service; visible: root.setupAllowed && !root.ready }
   Column {
     objectName: "setup-progress-checklist"
-    width: parent.width; spacing: Style.space(9); visible: root.running || root.ready
+    width: parent.width; spacing: Style.space(9)
+    visible: root.running || (root.ready && (root.showedProgress || root.detailsOpen))
     Repeater {
-      model: ["Check prerequisites","Create private desktop access","Verify host helper","Install and verify native packages","Set up background services","Connect and pin the runner","Ready to add your first ship"]
+      model: ["Check prerequisites","Create private desktop access","Verify host helper","Install and verify native packages","Set up background services","Connect and pin the runner","Ready to add a ship"]
       RowLayout {
         required property int index
         required property string modelData
@@ -75,9 +81,9 @@ Column {
       }
     }
   }
-  Label { width: parent.width; visible: root.running; text: root.service ? root.service.localSetupMessage : ""; color: Design.accent }
-  Label { width: parent.width; visible: root.service && !!root.service.localSetupError; text: root.service ? root.service.localSetupError : ""; color: Design.danger }
-  Label { width: parent.width; visible: !!root.status && !!root.status.hint && !root.ready; text: root.status ? root.status.hint || "" : ""; secondary: true }
+  Readout { width: parent.width; visible: root.running; value: root.service ? root.service.localSetupMessage : ""; color: Design.accent }
+  Readout { width: parent.width; visible: root.service && !!root.service.localSetupError; value: root.service ? root.service.localSetupError : ""; color: Design.danger }
+  Readout { width: parent.width; visible: !!root.status && !!root.status.hint && !root.ready; value: root.status ? root.status.hint || "" : ""; secondary: true }
   HostCompatibility {
     objectName: "local-host-compatibility"
     width: parent.width; visible: root.detailsOpen && !!root.status
@@ -91,7 +97,7 @@ Column {
     Label { text: "A few prerequisites need attention"; font.bold: true }
     Repeater {
       model: root.status && Array.isArray(root.status.checks) ? root.status.checks.filter(function(c){ return c.status !== "pass" }) : []
-      Label { required property var modelData; width: root.width; text: modelData.id + ": " + modelData.detail; caption: true; color: Design.warning }
+      Readout { required property var modelData; width: root.width; value: modelData.id.replace(/[-_]/g," ") + " · " + modelData.detail; caption: true; color: Design.warning }
     }
     Label { width: parent.width; secondary: true; caption: true; text: "Resolve the listed prerequisites, then Check again. Additional diagnostics are available in View details." }
   }

@@ -30,13 +30,13 @@ Column {
     Field {id:identities;objectName:"project-create-ships";width:parent.width;text:"~zod, ~nec";enabled:!!root.controller&&!root.service.busy;onTextEdited:consent.checked=false}
     Label {text:"First host HTTP port";caption:true}
     Field {id:firstPort;objectName:"project-create-port";width:parent.width;text:"18381";validator:IntValidator {bottom:1024;top:65535} enabled:!!root.controller&&!root.service.busy;onTextEdited:consent.checked=false}
-    Label {width:parent.width;caption:true;secondary:true;text:root.problem||root.members.map(function(m){return m.ship+" · "+m.instance_id+" · HTTP "+m.http_port}).join("\n")}
+    Readout {width:parent.width;caption:true;secondary:true;value:root.problem||root.members.map(function(m){return m.ship+" · "+m.instance_id+" · HTTP "+m.http_port}).join("\n")}
     CheckField {id:consent;width:parent.width;enabled:!!root.controller&&!root.service.busy;text:"Download the pinned Vere runtime and core bootstrap if needed, then create and start these ships. Project members trust each other and share administrative loopback access."}
     ActionButton {objectName:"project-create-submit";text:"Create project & boot ships";primary:true;enabled:!!root.controller&&!root.service.busy&&!!root.connection&&Model.writable(root.connection,root.service.now)&&Model.hasFeature(root.connection,"project-member-observe-v1")&&Model.hasFeature(root.connection,"project-dependencies-v1")&&root.problem===""&&consent.checked;onClicked:{if(root.controller.start(root.connection,projectName.text.trim(),root.members,consent.checked,""))consent.checked=false}}
     Label {width:parent.width;caption:true;secondary:true;text:"Existing piers stay in their current network. Importing or adding a member to a running project will require a separate reviewed move."}
   }
-  Label {width:parent.width;visible:!!root.controller&&root.controller.busy;text:root.controller?"Creating project · "+(root.controller.progress.step||"preparing")+(root.controller.progress.instance_id?" · "+root.controller.progress.instance_id:""):""}
+  Readout {width:parent.width;visible:!!root.controller&&root.controller.busy;value:root.controller?"Creating project · "+(root.controller.progress.step||"preparing")+(root.controller.progress.instance_id?" · "+root.controller.progress.instance_id:""):""}
   Label {width:parent.width;visible:!!root.controller&&root.controller.completed;text:"Project ships passed their first readiness checks. Refresh projects below to open their interfaces.";color:Design.success}
-  Label {width:parent.width;visible:!!root.controller&&root.controller.error!=="";text:root.controller?root.controller.error:"";color:Design.danger}
+  Readout {width:parent.width;visible:!!root.controller&&root.controller.error!=="";value:root.controller?root.controller.error:"";color:Design.danger}
   ActionButton {visible:!!root.controller&&!!root.controller.intent&&!root.controller.busy&&!root.controller.completed&&root.controller.error!=="";text:"Continue the same creation attempt";enabled:!!root.service&&!root.service.busy;onClicked:root.controller.resume()}
 }

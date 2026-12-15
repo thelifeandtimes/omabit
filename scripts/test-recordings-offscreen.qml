@@ -34,13 +34,17 @@ ApplicationWindow {
         c.selectJob(c.history.sessions[0]);c.readWindow("redacted",false);test.phase=2
       }else if(test.phase===2 && c.window && !c.busy){
         var text=control(pane,"recording-window-text")
+        test.check(!text.source.verbatim && !/sha256:/.test(text.text) && /sha256:/.test(text.source.text),"recording digest visible or source lost")
         test.check(text.textFormat===TextEdit.PlainText && text.text.indexOf("<b>literal</b>")>=0 && text.text.indexOf("\\u001b")>=0,"derived text became rich text or terminal bytes")
-        test.check(control(pane,"recording-coverage").text.indexOf("not established")>=0,"EOF invented an exit")
+        var coverage=control(pane,"recording-coverage")
+        test.check(coverage.text.indexOf("End of saved output")>=0 && coverage.text.indexOf("not established")>=0,"EOF invented an exit")
+        test.check(coverage.hint.indexOf("snapshot-eof")>=0 && coverage.hint.indexOf("Writer lock")>=0,"coverage lost technical evidence")
         test.phase=20
         pane.grabToImage(function(image){test.captured=image.saveToFile("/lab/recording-view.png")})
       }else if(test.phase===20 && test.captured){
         c.readWindow("original",false);test.phase=3
       }else if(test.phase===3 && c.window && c.window.representation==="original" && !c.busy){
+        test.check(control(pane,"recording-window-text").source.verbatim && !control(pane,"recording-window-text").display,"private bytes entered tooltip index")
         test.check(control(pane,"recording-window-text").text.indexOf("UFJJVkFURS1PUklHSU5BTA==")>=0,"explicit raw encoding changed")
         c.readControls();test.phase=4
       }else if(test.phase===4 && c.controls && !c.busy){

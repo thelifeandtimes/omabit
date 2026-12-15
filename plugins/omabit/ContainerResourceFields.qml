@@ -40,12 +40,12 @@ Column {
       }
     }
   }
-  Label { objectName: "loom-memory-warning"; width: parent.width; caption: true; text: Model.loomMemoryWarning(root.loom,root.memoryGiB); visible: text!=="" }
+  Label { objectName: "loom-memory-warning"; width: parent.width; caption: true; text: Model.loomMemoryWarning(root.loom,root.memoryGiB); visible: text!=="";color:Design.warning }
   Label {
     width: parent.width; caption: true; secondary: true
     text: !root.supported ? "Update this runner to configure RAM and CPU limits. Existing limits are preserved."
-      : root.initialBoot ? "Limits apply on first boot. They are ceilings, not reserved host capacity; CPU limits do not pin cores."
+      : root.initialBoot ? "Limits apply on first boot. They reserve no RAM or CPU cores on the host."
       : !root.stopped ? "Stop the ship to change resource limits, then reload these settings."
-      : "Save the limits, then Start the ship. The existing pier is retained. Limits are ceilings, not reserved host capacity; CPU limits do not pin cores."
+      : "Save, then start the ship with its existing pier. Limits reserve no host RAM or CPU cores."
   }
 }
