@@ -77,7 +77,7 @@ Column {
       model: [
         {key:"storage",title:"▣  Import a pier & storage locations",detail:"Move an existing pier into management; choose storage or delete stopped piers"},
         {key:"manage", title:"↔  Manage runners", detail:"Add and edit the runner connections enrolled in this collector"},
-        {key:"projects", title:"⌘  Project networks", detail:"Inspect and manage development project networks"},
+        {key:"projects", title:"⌘  Project networks", detail:"Manage legacy reservations. Use Projects in the sidebar for manifest-based fleets."},
         {key:"hosted",title:"◇  Remotely Hosted Urbits",detail:"Add and sign in to ships from a hosting provider or another host"},
         {key:"development", title:"App development and publishing", detail:"Set agent permissions for desk creation, Clay commits and app distribution"},
         {key:"agent", title:"◇  Agent Help and skills", detail:"Use your default Omarchy agent and install bundled Omabit skills"},

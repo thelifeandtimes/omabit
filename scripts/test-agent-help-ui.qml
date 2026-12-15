@@ -28,9 +28,31 @@ Item {
           test.phase=1
         }else if(test.phase===1){
           var pending=a.value.skills.filter(function(s){return s.state!=="installed"})
-          if(pending.length){test.find(w.contentItem,"agent-skill-install-"+pending[0].name).clicked()}
-          else{test.find(w.contentItem,"agent-help-launch").clicked();test.phase=3}
+          if(pending.length){
+            var mode=pending[0].name==="omabit-operator" ? "follow" : "install"
+            test.find(w.contentItem,"agent-skill-"+mode+"-"+pending[0].name).clicked()
+          }else{
+            var prefs=JSON.parse(test.service.skillSettings)
+            test.check(prefs.profile==="preview" && prefs.tracked.length===1 && prefs.tracked[0].name==="omabit-operator","Only the operator should follow updates")
+            test.service.activationEnabled=false
+            test.service.applicationVersion="99.0.0"
+            test.service.toolsDirectory="file:///preview/next/bin"
+            a.commandPrefix=["/usr/bin/env","OMABIT_AGENT_FIXTURE_MODE=online","/usr/bin/python3","-B","/preview/next/ui/agent-help.py"]
+            test.service.activationEnabled=true
+            a.refresh()
+            test.phase=2
+          }
+        }else if(test.phase===2 && a.value){
+          test.check(a.tracked.length===1 && !a.updateNotice && a.value.bundle.version==="99.0.0","Reactivation lost the followed receipt")
+          test.check(a.value.skills[0].state==="installed" && a.value.skills[0].pin===JSON.parse(test.service.skillSettings).tracked[0].pin,"Followed skill was not upgraded")
+          test.check(a.value.skills[1].action==="update","One-time copy was silently replaced")
+          test.find(w.contentItem,"agent-skill-stop-omabit-operator").clicked()
+          test.check(JSON.parse(test.service.skillSettings).tracked.length===0,"Stop following did not persist")
+          test.find(w.contentItem,"agent-skill-follow-omabit-operator").clicked()
+          test.check(JSON.parse(test.service.skillSettings).tracked.length===1,"Already installed skill cannot opt in")
+          test.find(w.contentItem,"agent-help-launch").clicked();test.phase=3
         }else if(test.phase===3 && a.message.indexOf("Opened opencode")===0){
+          a.commandPrefix=["/usr/bin/env","OMABIT_AGENT_FIXTURE_MODE=offline","/usr/bin/python3","-B","/preview/next/ui/agent-help.py"]
           test.service.remoteMode="offline";a.refresh();test.phase=4
         }else if(test.phase===4 && a.value.agent===""){
           test.check(a.value.problem.indexOf("Defaults")>=0,"No-default guidance missing")
@@ -38,6 +60,7 @@ Item {
           w.contentItem.grabToImage(function(result){test.captured=result.saveToFile("/data/state/agent-no-default.png")})
           test.phase=5
         }else if(test.phase===5 && test.captured){
+          a.commandPrefix=["/usr/bin/env","OMABIT_AGENT_FIXTURE_MODE=online","/usr/bin/python3","-B","/preview/next/ui/agent-help.py"]
           test.service.remoteMode="online";a.refresh();test.phase=6
         }else if(test.phase===6 && a.value.agent==="opencode"){
           test.service.remoteSetup={id:"11111111111111111111111111111111",phase:"failed",message:"Fixture failure",options:{host:"fixture-only"},busy:false}

@@ -33,7 +33,7 @@ CLI reference; see [qualification](releases/0.3.0/qualification.json) for exact
 source and artifact identities. Publication remains subject to protected PR checks.
 
 
-## Agent Help and skill installation in 0.4.0 development
+## Agent Help and skill installation
 
 The monitor's **Agent Help** button uses `omarchy default agent` and
 `omarchy agent prompt`, following Omarchy's crash-diagnosis flow. A failed or
@@ -54,6 +54,16 @@ Agent Help works without a global skill installation because the prompt includes
 the exact skill path. Older bundles without verified skills report that they
 need a matching updated bundle instead of falling back to another release.
 
+On a manifest project dashboard, the header and **Explain this project's
+deployment** send the same project selection, bounded snapshot, absolute
+operator skill and manifest project guide. **Work on this project** also names
+the application developer skill when present. All prompts give the active
+version, source revision, raw SHA256 of `SKILLS.json`, tool directory and desktop
+profile. Compare those before using a separately discovered skill or MCP
+resource. In a profile with host setup disabled, general Help reads the
+profile's collector registry with `runners`. The default host's setup status
+could describe a different installation. The agent keeps its own environment.
+
 The installer proposes OpenCode's global skill directory, currently
 `~/.config/opencode/skills` (respecting XDG_CONFIG_HOME), as documented by
 [OpenCode](https://opencode.ai/docs/skills/). For other agents, the user enters
@@ -68,7 +78,26 @@ allowed only when the previous Omabit receipt matches every current file.
 Updates exchange directories atomically and retain the previous copy outside
 the skill-discovery directory, under the sibling `.skills-omabit-history` (or
 corresponding name for a custom target). A changed review must be refreshed.
-No background synchronization or automatic overwrite is performed.
+
+**Install once** leaves the copy fixed until an explicit update. The displayed
+version and revision come from the installed receipt. A changed bundle is
+reported even when a particular guide's text is unchanged.
+
+**Install and keep updated** opts that copy into checks at desktop activation.
+For a current copy, choose **Keep updated**. The desktop stores a directory and
+receipt fingerprint per selection in the profile's panel preferences. On a newer
+release it rechecks ownership, identity and all files before swapping each
+followed copy. A missing, changed or replaced copy, rollback, same-version rebuild
+or switch to another prerelease channel requires review. Followed RCs can advance
+to the final release. Other profiles sharing that agent directory cannot silently
+take over a changed copy. **Stop following** leaves the files in place.
+An ordinary Help request never installs skills. Restart an existing agent session
+to pick up new discovery results.
+
+The standalone panel installer stages guides and matching receipts in the same
+transaction as the UI and tools. Git checkout installs label their local snapshot
+and include a content digest. A source export without a Git revision or verified
+receipts cannot establish provenance and leaves Help unavailable.
 
 New binary bundles and development snapshots include SKILLS.json alongside the
 complete skills. Native bootstrap retains them and verifies their bytes against
@@ -97,7 +126,7 @@ selected-runner preflight before app-specific project boot. Its Grubbery referen
 explicitly identifies the pending adapter; documentation does not create support.
 
 The independently installable app skill includes generated copies of the operator
-app-development, operations and Urgit references. Edit those canonical operator
+app-development, operations, manifest project and Urgit references. Edit those canonical operator
 files, then run `scripts/sync-app-development-guidance.py`; CI checks exact equality
 and all local reference links. Avoid divergent policy prose or sibling installation
 dependencies. Executable adapters remain ordinary Go code, outside skill archives.

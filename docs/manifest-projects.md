@@ -96,12 +96,22 @@ restored or disposed. Sibling projects remain independent.
 
 ## Dashboard and agent context
 
+In the fleet sidebar, expand **Projects** under a runner, then expand the project
+name. Select a member to see its status, settings, usage and connection details.
+The larger **Projects** button opens the dashboard directly. Selecting an
+ordinary ship or legacy network member from there opens that ship's overview.
+Manifest members and legacy reservations are separate even when they share a
+ship name. A saved list supplies membership. Only a fresh observation supplies
+manifest status dots. The desktop reads expanded projects and the visible
+dashboard about every 30 seconds while the monitor is open.
+
 The Projects pane shows member state and runtime settings, usage against
 thresholds, network bindings, checkpoints, pills and the last operation. Its only
 project mutation is a budget edit. The two Agent Help entries bind the selected
 runner/project identity and a bounded observation snapshot:
 
-- **Explain deployment** refreshes state and explains allocation, actual usage,
+- **Agent Help** in the header and **Explain this project's deployment** use the
+  same verified bundle and selection. They ask the agent to refresh state and explain allocation, actual usage,
   networking, checkpoint choices and storage in plain language.
 - **Work on project** also loads the developer guidance, reviews configured
   repositories and available open issues, then proposes next steps.

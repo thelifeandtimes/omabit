@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMES = ('app-development.md', 'operations.md', 'urgit.md')
+NAMES = ('app-development.md', 'operations.md', 'urgit.md', 'manifest-projects.md')
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

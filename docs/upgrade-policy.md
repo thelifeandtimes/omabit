@@ -1,5 +1,15 @@
 # Stable-release upgrade requirement
 
+## Desktop project navigation and followed skills
+
+This desktop change keeps runner schema 69 and its existing compatibility
+window. The optional `agentSkills` value in the profile's `panel.ini` records
+explicit follow choices. An absent value authorizes no agent-directory writes.
+Earlier panels can ignore it. Reverting a panel leaves installed agent copies
+in place. Recheck them in **Setup → Agent Help and skills** before a manual
+downgrade. Standalone panel replacements include verified guides in their
+existing atomic installation transaction. See [skill updates](agent-skills.md).
+
 ## Experimental 0.6.1-rc.4: manifest projects, schema69
 
 The [manifest-project guide](manifest-projects.md) describes a new opt-in fake-only

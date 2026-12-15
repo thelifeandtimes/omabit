@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import re
+import runpy
 import shutil
 import stat
 import subprocess
@@ -242,6 +243,45 @@ def finish_transaction(destination, journal, before_replace=None):
         print(f"Preserved previous panel snapshot{label}: {previous}")
 
 
+def stage_guidance(staging):
+    """Include the complete skill generation in the owned panel transaction."""
+    metadata = (ROOT / "BUILD.json", ROOT / "SKILLS.json")
+    packaged = any(p.exists() or p.is_symlink() for p in metadata)
+    if not packaged and not (ROOT / "SKILLSET.json").exists():
+        return  # Historical snapshot without bundled skills.
+    if not packaged and not (ROOT / ".git").exists():
+        print("Agent Help requires a Git checkout or a bundle with verified skill metadata.", file=sys.stderr)
+        return
+    for name in ("skills", "BUILD.json", "SKILLS.json"):
+        if (staging / name).exists() or (staging / name).is_symlink():
+            raise RuntimeError("ambiguous bundled skill layout")
+    if (ROOT / "skills").is_symlink() or not (ROOT / "skills").is_dir():
+        raise RuntimeError("missing or unsafe bundled skills")
+    # Use the panel's own verifier. It only reads the package, without calling
+    # Omarchy, inspecting the user's agent or installing a global copy.
+    bundle = runpy.run_path(str(ROOT / "plugins/omabit/agent-help.py"))["Bundle"]
+    if packaged:
+        bundle(ROOT, ROOT / "plugins/omabit")
+        for path in metadata:
+            shutil.copyfile(path, staging / path.name, follow_symlinks=False)
+    else:
+        # A checkout has no published receipt. Label this exact snapshot as a
+        # development build, including the local tool and panel hashes.
+        pack = runpy.run_path(str(ROOT / "scripts/package-release.py"))
+        source = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--verify", "HEAD"], text=True).strip()
+        version = json.loads((staging / "manifest.json").read_text())["version"]
+        build = {"source_commit": source, "version": version}
+        manifest = pack["skill_manifest"](ROOT, build)
+        hashes = {str(p.relative_to(staging)): digest(p) for p in staging.rglob("*") if p.is_file()}
+        hashes.update(manifest["files"])
+        snapshot_sha = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest()
+        build["development"] = manifest["development"] = {"label": "local source snapshot", "snapshot_sha256": snapshot_sha}
+        for path, value in zip(metadata, (build, manifest)):
+            (staging / path.name).write_text(json.dumps(value, indent=2) + "\n")
+    shutil.copytree(ROOT / "skills", staging / "skills", symlinks=True)
+    bundle(staging, staging)
+
+
 def install_locked(destination, replace, before_replace):
     journal = destination.parent / ("." + destination.name + ".omabit-transaction.json")
     if journal.exists() or journal.is_symlink():
@@ -276,9 +316,10 @@ def install_locked(destination, replace, before_replace):
     for source in (binary, desktop, runner):
         shutil.copy2(source, staging / "bin" / source.name)
         os.chmod(staging / "bin" / source.name, 0o755)
-    checkpoint("stage-copied")
     if any(p.is_symlink() for p in staging.rglob("*")):
         raise RuntimeError("snapshot source contains symlinks")
+    stage_guidance(staging)
+    checkpoint("stage-copied")
     state = {"version": 1, "files": {str(p.relative_to(staging)): digest(p) for p in staging.rglob("*") if p.is_file()}}
     (staging / MARKER).write_text(json.dumps(state, indent=2) + "\n")
     new = snapshot(staging)

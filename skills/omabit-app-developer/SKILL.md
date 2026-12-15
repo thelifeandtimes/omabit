@@ -11,8 +11,10 @@ For `omabit.manifest`, use `project-workspaces-v1` and `omabit project --help` /
 `project.manifest.plan.v1`. Runtime choices, native control and loom are developer
 settings. Project budgets are advisory; per-container ceilings still apply. Keep
 checkpoint/pill names and Git annotations in the repository's own workflow. Brass
-is the default pill recipe. When provisioning/recovering fleets, read the bundled
-operator skill's `references/manifest-projects.md` (also loaded by Project Help).
+is the default pill recipe. For fleet provisioning and recovery, read
+[manifest projects](references/manifest-projects.md) in this skill. When Help
+provides a bundle path and profile, use that exact copy, tool directory and
+profile environment for the entire session.
 For Gall, read [gall.md](references/gall.md); for Grubbery, read
 [grubbery.md](references/grubbery.md). Do not load both paths automatically.
 

@@ -441,6 +441,7 @@ function runnerAddress(connection, registrations, preferences) {
 
 function shipStatus(connection, instance, now, observing) {
   if (!observing || !available(connection, now)) return {label: "Unknown", tone: "muted", detail: "Runner unavailable; showing last known ship."}
+  if (instance.project_id && !instance.observed_at) return {label:"Project",tone:"muted",detail:"Reserved project member. Runtime status is unavailable."}
   if (handoffFenced(instance)) return {label:instance.handoff.state==="moved" ? "Moved" : instance.handoff.error ? "Move paused" : "Moving",tone:instance.handoff.error ? "warn" : "muted",detail:instance.handoff.error || instance.handoff.message || "Stopped host move; Start is fenced."}
   if (instance.observed_state === "missing") return {label:"Missing pier",tone:"warn",detail:"The registered directory is missing or replaced. Review discovered piers in Setup → Pier storage; storage will not be recreated automatically."}
   if (instance.recovery_required) return {label: "Recovery", tone: "bad", detail: runtimeDetail(instance)}

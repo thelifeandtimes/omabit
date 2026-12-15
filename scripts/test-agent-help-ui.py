@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Full-panel Agent Help with actual helpers, private skills and an inert agent."""
 import argparse
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -29,7 +30,24 @@ def main():
     metadata={'version':json.loads((out/'Plugin/manifest.json').read_text())['version'],'source_commit':'a'*40,'development':{'label':'agent-ui-fixture'}}
     (out/'BUILD.json').write_text(json.dumps(metadata));packager.write_skill_manifest(out,metadata)
     (out/'bin').mkdir()
-    (out/'bin/omabit').write_text('#!/bin/sh\nexit 77\n')
+    for tool in ('omabit','urbit-collector'):
+        (out/'bin'/tool).write_text('#!/bin/sh\nexit 77\n')
+        (out/'bin'/tool).chmod(0o755)
+    # A real next bundle with a changed guide. Only the explicitly followed
+    # copy may advance when the active desktop changes.
+    newer=out/'next'
+    (newer/'ui').mkdir(parents=True)
+    updated=dict(metadata,version='99.0.0',source_commit='b'*40)
+    (newer/'ui/manifest.json').write_text(json.dumps({'version':updated['version']}))
+    (newer/'BUILD.json').write_text(json.dumps(updated))
+    shutil.copy2(out/'Plugin/agent-help.py',newer/'ui/agent-help.py')
+    for name in ('bin','skills'):
+        shutil.copytree(out/name,newer/name)
+    if not args.legacy_skills:
+        shutil.copyfile(out/'SKILLSET.json',newer/'SKILLSET.json')
+    with (newer/'skills/omabit-operator/SKILL.md').open('a') as f:
+        f.write('\nUpdated fixture operator guidance.\n')
+    packager.write_skill_manifest(newer,updated)
     (out/'bin/omarchy').write_text('''#!/usr/bin/python3
 import json,os,sys
 from pathlib import Path
@@ -52,9 +70,12 @@ else:raise SystemExit(78)''')
         fake.write_text(text)
     launcher=out/'launch.py';launcher.write_text(launcher.read_text().replace('"PATH": "/usr/bin:/bin"','"PATH": "/preview/bin:/usr/bin:/bin"'))
     service=out/'PreviewService.qml';source=service.read_text().replace("function checkRemoteSetup(){return unavailable()}","function checkRemoteSetup(){return true}").replace('import QtQuick','import QtQuick\nimport "Plugin" as Plugin',1)
+    source=source.replace('0.4.0 preview',metadata['version'])
     source=source.replace('  id:root','''  id:root
+  property url toolsDirectory:"file:///preview/bin"
+  property string skillSettings:""
   readonly property alias agentHelp:agentHelper
-  Plugin.AgentHelp {id:agentHelper;service:root;commandPrefix:["/usr/bin/env","OMABIT_AGENT_FIXTURE_MODE="+root.remoteMode,"/usr/bin/python3","-B","/preview/Plugin/agent-help.py"]}
+  Plugin.AgentHelp {id:agentHelper;service:root;savedPreferences:root.skillSettings;onSavePreferences:function(value){root.skillSettings=value};commandPrefix:["/usr/bin/env","OMABIT_AGENT_FIXTURE_MODE="+root.remoteMode,"/usr/bin/python3","-B","/preview/Plugin/agent-help.py"]}
   function requestAgentHelp(topic,setup){var context={topic:topic,profile:"preview",environment:{XDG_CONFIG_HOME:"/data/config"}};if(setup){context.setup_id=setup.id;context.phase=setup.phase}return agentHelper.launch(context)}
 ''',1);service.write_text(source)
     shell=out/'shell.qml';shell.write_text(shell.read_text().replace('ShellRoot {','ShellRoot {\n AgentChecks { window:window }',1).replace('setupPane.mode="development"','setupPane.mode="agent"').replace('if(Quickshell.env("OMABIT_PREVIEW_SMOKE")==="1")Qt.quit()',''))
@@ -70,10 +91,16 @@ else:raise SystemExit(78)''')
     assert not any(s in log for s in ('WARN','ERROR','Error:','FAIL:','Binding loop')),log
     prompts=[json.loads(line) for line in (out/'data/state/agent-prompts.jsonl').read_text().splitlines()]
     assert len(prompts)==2,prompts
+    assert '/preview/next/bin/urbit-collector --format json runners' in prompts[0][2],prompts
+    assert all(hashlib.sha256((newer/'SKILLS.json').read_bytes()).hexdigest() in p[2] for p in prompts)
     assert 'remote-setup-status --id '+'1'*32 in prompts[1][2],prompts
-    assert all(p[:2]==['agent','prompt'] and len(p)==3 and '/preview/skills/omabit-operator/SKILL.md' in p[2] for p in prompts)
+    assert all(p[:2]==['agent','prompt'] and len(p)==3 and '/preview/next/skills/omabit-operator/SKILL.md' in p[2] for p in prompts)
     for name in names:
-        assert (out/'data/config/opencode/skills'/name/'SKILL.md').read_bytes()==(ROOT/'skills'/name/'SKILL.md').read_bytes()
+        destination=out/'data/config/opencode/skills'/name
+        generation=newer if name=='omabit-operator' else out
+        assert (destination/'SKILL.md').read_bytes()==(generation/'skills'/name/'SKILL.md').read_bytes()
+        assert json.loads((destination/'.omabit-skill.json').read_text())['version']==json.loads((generation/'BUILD.json').read_text())['version']
+    assert len(list((out/'data/config/opencode/.skills-omabit-history').glob('*/SKILL.md')))==1
     if args.persistent_agent:
         sessions=[json.loads(path.read_text()) for path in sorted((out/'data/state').glob('agent-session-*.json'))]
         assert len(sessions)==2,sessions

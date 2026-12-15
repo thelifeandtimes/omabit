@@ -71,6 +71,7 @@ Item {
     return "requested"
   }
   readonly property bool reloadSafe: !busy && !remoteSetupBusy && !copyingCode && !checkingSetup && !themeSync.running && !agentHelper.busy && !pendingFirstBoot
+    && !(monitor.projectWorkspacePane && monitor.projectWorkspacePane.controller.saving)
   property int reconnectAttempts: 0
   property bool desktopViewLoaded: false
   readonly property alias observationSchedule: observationSchedule
@@ -92,9 +93,20 @@ Item {
   property var connections: []
   property var ships: []
   readonly property alias agentHelp: agentHelper
-  AgentHelp {id:agentHelper;service:root}
+  readonly property bool customAgentTools: omabit!==Model.localPath(toolsDirectory)+"/omabit" || collector!==Model.localPath(toolsDirectory)+"/urbit-collector"
+  AgentHelp {
+    id:agentHelper
+    service:root
+    savedPreferences:preferences.agentSkills
+    onSavePreferences:function(value) {
+      preferences.agentSkills=value
+      preferences.setValue("agentSkills",value)
+      preferences.sync()
+    }
+  }
   function requestAgentHelp(topic,setup) {
-    var context={topic:topic || "general",profile:profileName,environment:profileEnvironment}
+    var context={topic:topic || "general",profile:profileName,environment:profileEnvironment,local_setup:localSetupAllowed}
+    if(customAgentTools)context.custom_tools=true
     if(profileName==="default" && settings.configDir)context.config_dir=settings.configDir
     if(topic==="remote-setup" && setup){context.setup_id=setup.id;context.phase=setup.phase}
     if(topic==="ship-access" && setup)context.exposure=setup
@@ -1072,6 +1084,7 @@ Item {
     property string machineUse: ""
     property string desktopPage: "overview"
     property string desktopSelection: ""
+    property string agentSkills: ""
   }
   MonitorWindow { id: monitor; service: root }
   function openApplications(pluginId) {

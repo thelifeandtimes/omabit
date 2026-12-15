@@ -159,7 +159,12 @@ Item {
  }
  readonly property var logs:find(monitor.contentItem,"runtime-pane")
  readonly property var ssh:find(remote,"remote-setup-host")
- function open() {monitor.present();return projects.controller.refresh()}
+ function open() {
+  monitor.present()
+  find(monitor.contentItem,"nav-projects-fixture-runner").clicked()
+  find(monitor.contentItem,"nav-project-fixture-runner-legacy-project-fixture").clicked()
+  return projects.controller.refresh()
+ }
  function probe() {
   logs.refresh();logs.following=false;logs.following=true
   ssh.visible=false;ssh.visible=true;ssh.refreshSuggestions()
@@ -398,6 +403,7 @@ def main():
   (out/'panel-mode').touch()
   native=Path('/usr/share/omarchy/shell');ui=out/'Ui';ui.mkdir()
   names=['Panel','PanelController','BarIconButton','WidgetButton','OpticalGlyph','PanelToolTip','BorderSurface','BorderOverlay','PanelKeyCatcher']
+  names.extend(n for n in ('BarIconContent','IconContentBounds') if (native/'Ui'/(n+'.qml')).is_file())
   for name in names:
    src=native/'Ui'/(name+'.qml');shutil.copy2(src,ui/src.name);hashes[str(src)]=sha(src)
   (ui/'KeyboardPanel.qml').write_text('import QtQuick\nItem { property Item anchorItem;property var owner;property var bar;property bool open:false;property Item focusTarget;property int contentWidth:440;property int contentHeight:720;width:contentWidth;height:contentHeight;visible:open;function fittedContentWidth(n){return n} function fittedContentHeight(n,cap){return Math.min(n,cap)} }\n')
@@ -405,6 +411,11 @@ def main():
   for name in ('Style.qml','Util.qml','Border.qml','BorderGeometry.js'):
    src=native/'Commons'/name;shutil.copy2(src,commons/name);hashes[str(src)]=sha(src)
   (commons/'qmldir').write_text('module qs.Commons\nsingleton Style 1.0 Style.qml\nsingleton Color 1.0 Color.qml\nsingleton Util 1.0 Util.qml\nsingleton Border 1.0 Border.qml\n')
+  if (native/'Commons/ShellIpc.qml').is_file():
+   for name in ('ShellIpc.qml','IpcRegistry.qml'):
+    src=native/'Commons'/name;shutil.copy2(src,commons/name);hashes[str(src)]=sha(src)
+   with (commons/'qmldir').open('a') as f:
+    f.write('ShellIpc 1.0 ShellIpc.qml\nsingleton IpcRegistry 1.0 IpcRegistry.qml\n')
   (commons/'Color.qml').write_text('pragma Singleton\nimport QtQuick\nQtObject {property color background:"#171a1e";property color foreground:"#e7e9eb";property color accent:"#8ab4f8";property color urgent:"#ed8994";property var shellValues:({});property var menu:({background:"#171a1e",text:Qt.rgba(0.9,0.9,0.9,1),border:"#8ab4f8",scrim:"#88000000"});property var tooltip:({background:"#171a1e",text:Qt.rgba(0.9,0.9,0.9,1),border:"#8ab4f8"});property var popups:({background:"#171a1e",text:Qt.rgba(0.9,0.9,0.9,1),border:"#8ab4f8"})}\n')
  for profile in ('stable','dev','edge'):
   dest=out/'artifacts'/profile;dest.mkdir();(dest/'bin').mkdir()

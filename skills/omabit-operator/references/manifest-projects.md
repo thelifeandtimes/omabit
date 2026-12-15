@@ -5,6 +5,17 @@ brass pills and project dashboards. It requires `project-workspaces-v1` and
 operator access. The legacy `project-register` family has different IDs and
 contracts. No private Azimuth chain is provisioned.
 
+## Reading a desktop deployment
+
+Use the Help prompt's exact binary and profile environment. Run `project list`
+with `--runner NAME --expected-runner-id ID` to find the saved manifest projects,
+then `project observe` with the same flags and `--project NAME` for live status.
+Verify the project ID and generation. Inventory alone cannot tell you whether a
+ship is running. The monitor groups both kinds of projects under a runner's
+**Projects** section. Legacy entries come from the collector's reservations.
+An ordinary `~zod` can coexist with several project members named `~zod`.
+Keep each selection bound to its own inventory and runner.
+
 ## Repository workflow
 
 Use the matching `omabit` binary, registry/profile and expected runner identity.

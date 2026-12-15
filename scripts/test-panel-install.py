@@ -7,6 +7,8 @@ import json
 import multiprocessing
 import os
 import pathlib
+import runpy
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -16,6 +18,7 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location("panel_install", pathlib.Path(__file__).with_name("install-panel.py"))
 installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
+REPO = installer.ROOT
 
 with tempfile.TemporaryDirectory(prefix="omabit-install-test-") as directory:
     destination = pathlib.Path(directory) / "plugin"
@@ -169,6 +172,55 @@ class SnapshotRecoveryTests(unittest.TestCase):
         self.addCleanup(patch.stopall)
         patch.object(installer, "ROOT", self.source).start()
         patch("sys.stdout", new=io.StringIO()).start()
+
+    def test_install_replaces_panel_and_matching_guides_as_one_snapshot(self):
+        panel = self.source / "plugins/omabit"
+        shutil.copy2(REPO / "plugins/omabit/agent-help.py", panel)
+        shutil.copytree(REPO / "skills", self.source / "skills")
+        shutil.copy2(REPO / "SKILLSET.json", self.source)
+        packager = runpy.run_path(str(REPO / "scripts/package-release.py"))
+        guide = pathlib.Path("skills/omabit-app-developer/references/manifest-projects.md")
+
+        def publish(version, letter):
+            build = {"version": version, "source_commit": letter * 40}
+            (panel / "manifest.json").write_text(json.dumps({"version": version}))
+            (self.source / "BUILD.json").write_text(json.dumps(build))
+            (self.source / guide).write_text("guide " + version)
+            packager["write_skill_manifest"](self.source, build)
+
+        publish("0.6.0", "a")
+        installer.install(self.destination)
+        publish("0.6.1", "b")
+        (self.source / guide).write_text("wrong release")
+        with self.assertRaises(ValueError):
+            installer.install(self.destination, replace=True)
+        self.assertEqual((self.destination / guide).read_text(), "guide 0.6.0")
+        publish("0.6.1", "b")
+        installer.install(self.destination, replace=True)
+        self.assertEqual((self.destination / guide).read_text(), "guide 0.6.1")
+        checked = runpy.run_path(str(self.destination / "agent-help.py"))["active_bundle"]()
+        self.assertEqual(checked.manifest["source_commit"], "b" * 40)
+        (self.destination / guide).write_text("personal edit")
+        with self.assertRaises(RuntimeError):
+            installer.install(self.destination, replace=True)
+        self.assertEqual((self.destination / guide).read_text(), "personal edit")
+
+    def test_source_install_labels_development_snapshot_and_provenance(self):
+        panel = self.source / "plugins/omabit"
+        for name in ("agent-help.py", "manifest.json"):
+            shutil.copy2(REPO / "plugins/omabit" / name, panel)
+        shutil.copytree(REPO / "skills", self.source / "skills")
+        shutil.copy2(REPO / "SKILLSET.json", self.source)
+        (self.source / "scripts").mkdir()
+        for name in ("package-release.py", "release_policy.py"):
+            shutil.copy2(REPO / "scripts" / name, self.source / "scripts")
+        (self.source / ".git").mkdir()
+        with patch.object(installer.subprocess, "check_output", return_value="c" * 40):
+            installer.install(self.destination)
+        checked = runpy.run_path(str(self.destination / "agent-help.py"))["active_bundle"]()
+        self.assertEqual(checked.manifest["source_commit"], "c" * 40)
+        self.assertEqual(checked.manifest["development"]["label"], "local source snapshot")
+        self.assertEqual(checked.tools, self.destination / "bin")
 
     def prepare(self, destination=None):
         destination = destination or self.destination

@@ -96,8 +96,11 @@ and execution controls. A help request does not itself authorize a repair.
 
 For example: “Explain why this ship is stopped and show me the supported recovery
 steps,” or “Help me build a shared reminders app using a fresh fake project.”
-No global skill installation is needed for the button to work. Setup also offers
-explicit skill installation while preserving custom or edited copies.
+All Help buttons use the active desktop’s verified guides. On a project dashboard,
+**Agent Help** and **Explain this project's deployment** use the same runner,
+project and read-only observation. To use the guides outside Omabit, choose
+**Install once** or **Install and keep updated** in Setup. The latter follows
+newer releases of this profile and preserves edited copies.
 
 The release includes three complete skill directories, each with a `SKILL.md`
 and supporting references:

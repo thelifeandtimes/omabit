@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Quickshell
 import qs.Commons
 import "Model.js" as Model
+import "Workspace.js" as Workspace
 
 Window {
   id: root
@@ -23,6 +24,16 @@ Window {
   readonly property alias shipRoutesPane: shipRoutes
   readonly property alias projectWorkspacePane: projects
   readonly property var fleet: service ? Model.fleet(service.connections) : []
+  readonly property string fleetCountText: {
+    var count = fleet.length, complete = true
+    service.connections.filter(Workspace.supported).forEach(function(c) {
+      var list = projects.controller.directory.lists[Workspace.runnerKey(c)]
+      if (!list || list.error) complete = false
+      else list.projects.forEach(function(p) { count += p.ships.length })
+    })
+    var n = service.connections.length
+    return count + (complete ? (count===1 ? " ship" : " ships") : "+ ships") + " · " + n + (n===1 ? " runner" : " runners")
+  }
   readonly property var selected: fleet.filter(function(s) { return s.key === root.selectedKey })[0] || (!selectedKey && fleet.length ? fleet[0] : null)
   readonly property var connection: selected ? selected.connection : null
   readonly property var instance: selected ? selected.instance : null
@@ -51,13 +62,22 @@ Window {
     targetWindow: root
     onFailed: if (root.service) root.service.lastError = "Could not focus the monitor window. Try opening it again."
   }
-  function routeProjectSelection() {
-
+  function selectManagedShip(key) {
+    selectedKey = key
+    if (!shipPage) page = "overview"
   }
-  onInstanceChanged: Qt.callLater(routeProjectSelection)
-  onVisibleChanged: {if (!visible) maintenance.clearReview();else Qt.callLater(routeProjectSelection)}
+  function showWorkspace(connection, id, member) {
+    projects.select(connection, id, member)
+    page = "projects"
+    bodyScroll.contentY = 0
+  }
+  function agentHelp() {
+    if (page === "projects" && (projects.controller.selected || projects.selection.id)) return projects.controller.help(false)
+    return service.requestAgentHelp(page==="setup" && windowSetup.mode==="development" ? "app-development" : "general")
+  }
+  onVisibleChanged: if (!visible) maintenance.clearReview()
   onSelectedKeyChanged: { technical = false; bodyScroll.contentY = 0; revealTimer.stop(); revealTarget=null;if(service && typeof service.saveDesktopView==="function")service.saveDesktopView() }
-  onPageChanged: { Qt.callLater(routeProjectSelection); bodyScroll.contentY = 0; revealTimer.stop(); revealTarget=null;if(service && typeof service.saveDesktopView==="function")service.saveDesktopView() }
+  onPageChanged: { bodyScroll.contentY = 0; revealTimer.stop(); revealTarget=null;if(service && typeof service.saveDesktopView==="function")service.saveDesktopView() }
   function revealItem(item) {
     revealTarget=item; revealTimer.restart()
   }
@@ -91,9 +111,15 @@ Window {
             Label { width:parent.width;text: "Monitor & maintenance"; font.bold: true;wrapMode:Text.NoWrap;elide:Text.ElideRight }
             Label { width:parent.width;text: "Your fleet, in focus"; caption: true; secondary: true;wrapMode:Text.NoWrap;elide:Text.ElideRight }
           }
-          ActionButton {objectName:"monitor-agent-help";compact:true;text:"Agent Help";hint:"Open your default Omarchy agent with the relevant Omabit instructions";enabled:!!root.service && !!root.service.agentHelp && !root.service.agentHelp.busy;onClicked:root.service.requestAgentHelp(root.page==="setup" && windowSetup.mode==="development" ? "app-development" : "general")}
+          ActionButton {
+            objectName:"monitor-agent-help";compact:true;text:"Agent Help"
+            readonly property bool projectHelp:root.page==="projects" && !!(projects.controller.selected || projects.selection.id)
+            hint:projectHelp ? (projects.controller.observation ? "Explain this project's deployment" : "Waiting for a current project observation") : "Open your default Omarchy agent with the relevant Omabit instructions"
+            enabled:!!root.service && !!root.service.agentHelp && !root.service.agentHelp.busy && (!projectHelp || !!projects.controller.observation)
+            onClicked:root.agentHelp()
+          }
           Loader { visible:!!root.headerAccessory;sourceComponent:root.headerAccessory }
-          ActionButton { objectName: "monitor-refresh"; text: "↻"; quiet: true; hint: "Refresh runner observations"; enabled: !root.service.busy; onClicked: root.service.refresh() }
+          ActionButton { objectName: "monitor-refresh"; text: "↻"; quiet: true; hint: "Refresh runner observations"; enabled: !root.service.busy; onClicked: { root.service.refresh(); projects.controller.directory.refreshAll() } }
           ActionButton { text: "×"; quiet: true; hint: "Close monitoring window"; onClicked: root.visible = false }
         }
       }
@@ -117,12 +143,16 @@ Window {
                   Column {
                     id: navRunner
                     required property var modelData
-                    readonly property var connection: modelData.connection
+                    // Read the original arrays. Qt converts arrays nested in a
+                    // delegate's modelData into roles on some Qt versions.
+                    readonly property var connection: root.service.connections.find(function(c) {
+                      return c.name===navRunner.modelData.connection.name && c.runner_id===navRunner.modelData.connection.runner_id
+                    }) || modelData.connection
                     width: Style.space(203); spacing: Style.space(6)
                     Label { width: parent.width; text: Model.runnerTitle(navRunner.connection,root.service.runnerPreferences).toUpperCase(); secondary: true; caption: true; elide: Text.ElideRight; wrapMode: Text.NoWrap }
                     Repeater {
                       objectName: "nav-groups-"+navRunner.connection.runner_id
-                      model: navRunner.modelData.groups
+                      model: navRunner.modelData.groups.filter(function(g) { return !g.project })
                       Column {
                         id: navGroup
                         required property var modelData
@@ -130,30 +160,22 @@ Window {
                         Label { width: parent.width; text: navGroup.modelData.type; caption: true; secondary: true }
                         Repeater {
                           model: navGroup.modelData.ships
-                      ActionButton {
-                        id: navShip
-                        required property var modelData
-                        readonly property string key: navRunner.connection.runner_id + "/" + modelData.id
-                        readonly property var state: Model.shipStatus(navRunner.connection,modelData,root.service.now,root.service.observing)
-                        readonly property bool selectedInView: root.shipPage && !!root.selected && root.selected.key === key
-                        width: parent.width; text: Model.instanceTitle(modelData); quiet: true
-                        implicitHeight: navLabels.implicitHeight + topPadding + bottomPadding
-                        hint: (modelData.ship || "") + " · " + state.detail
-                        contentItem: RowLayout {
-                          spacing: Style.space(8)
-                          StatusBadge { dotOnly: true; tone: navShip.state.tone; text: navShip.state.label }
-                          Column {
-                            id: navLabels
-                            Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: Style.space(3)
-                            ShipName { objectName: "nav-ship-" + navShip.modelData.id; width: parent.width; instance: navShip.modelData; compact: true; hintEnabled: false; font.bold: navShip.selectedInView }
-                            Label { width: parent.width; text: navShip.modelData.id; caption: true; secondary: true; elide: Text.ElideRight; wrapMode: Text.NoWrap }
+                          FleetShipButton {
+                            required property var modelData
+                            readonly property string key: navRunner.connection.runner_id + "/" + modelData.id
+                            ship: modelData
+                            statusInfo: Model.shipStatus(navRunner.connection,ship,root.service.now,root.service.observing)
+                            selectedInView: root.shipPage && !!root.selected && root.selected.key === key
+                            onClicked: root.selectManagedShip(key)
                           }
-                          Label { objectName: "fleet-marker-" + navShip.modelData.id; text: navShip.selectedInView ? "›" : ""; color: Design.accent }
-                        }
-                        onClicked: { root.selectedKey = key; if (root.page === "activity" || root.page === "setup") root.page = "overview" }
-                      }
                         }
                       }
+                    }
+                    ProjectTree {
+                      width: parent.width
+                      monitor: root
+                      connection: navRunner.connection
+                      reservations: navRunner.modelData.groups.filter(function(g) { return !!g.project })
                     }
                   }
                 }
@@ -163,7 +185,7 @@ Window {
             ActionButton { Layout.fillWidth: true; text: "Activity feed"; primary: root.page === "activity"; onClicked: { root.page = "activity"; activity.runnerFilter = ""; activity.shipFilter = "" } }
             ActionButton {objectName:"monitor-projects";Layout.fillWidth:true;text:"Projects";primary:root.page==="projects";onClicked:root.page="projects"}
             ActionButton { objectName: "monitor-setup"; Layout.fillWidth: true; text: "Setup"; primary: root.page === "setup"; onClicked: { root.page = "setup"; if(root.service.firstRun) windowSetup.mode="local" } }
-            Label { text: root.fleet.length + " ships · " + root.service.connections.length + " runners"; secondary: true; caption: true }
+            Label { objectName:"fleet-count"; text: root.fleetCountText; secondary: true; caption: true }
           }
         }
         Rectangle { Layout.fillHeight: true; width: 1; color: Design.line }
@@ -177,7 +199,7 @@ Window {
           Column {
             id: body
             x: (bodyScroll.width - width) / 2; y: Style.space(24); width: Math.min(bodyScroll.width - Style.space(48), Style.space(1150)); spacing: Style.space(20)
-            ProjectWorkspacePane {id:projects;width:parent.width;visible:root.page==="projects";active:root.watching && visible;service:root.service}
+            ProjectWorkspacePane {id:projects;width:parent.width;visible:root.page==="projects";watching:root.watching;active:root.watching && visible;service:root.service}
             Column {
               width: parent.width; spacing: Style.space(20); visible: root.shipPage && !!root.instance
               Column {
@@ -320,21 +342,21 @@ Window {
               ShipRoutesPane { id: shipRoutes; objectName: "ship-urls"; width: parent.width; service: root.service; selectedKey: root.selected ? root.selected.key : ""; visible: root.page === "urls"; active: root.watching && visible }
               MaintenancePane { id: maintenance; width: parent.width; service: root.service; connection: root.connection; instance: root.instance; visible: root.page === "maintenance"; onRevealRequested: function(item) { root.revealItem(item) } }
             }
-            Column { width: parent.width; spacing: Style.space(12); visible: root.page !== "activity" && root.page !== "setup" && Model.fleet(root.service.connections).length === 0
+            Column { width: parent.width; spacing: Style.space(12); visible: root.shipPage && Model.fleet(root.service.connections).length === 0
               Label { width: parent.width; text: root.service.firstRun ? "Set up this computer to run your first Urbit ship." : "No ships yet. Add your first ship to this fleet."; secondary: true }
               ActionButton { objectName: "empty-fleet-add-ship"; visible: windowSetup.readyRunners.length>0; text: "Add a ship →"; primary: true; onClicked: {root.page="setup";windowSetup.addShip()} }
               ActionButton { objectName: "empty-fleet-setup"; visible: root.service.firstRun; text: "Set up this computer →"; primary: true; onClicked: {root.page="setup";windowSetup.mode="local";root.service.checkLocalSetup()} }
             }
             Controls.BusyIndicator { running: root.shipPage && !root.instance && !!root.selectedKey; visible:running; anchors.horizontalCenter:parent.horizontalCenter }
-            Label { width: parent.width; visible: root.page !== "activity" && root.page !== "setup" && !root.instance && (!!root.selectedKey || Model.fleet(root.service.connections).length > 0); text: root.selectedKey ? "Loading the selected ship…" : "Select a ship from the fleet to inspect its runtime."; secondary: true }
-            Label { width:parent.width;visible:!root.instance&&text!=="";text:root.service.feedError;color:Design.warning }
+            Label { width: parent.width; visible: root.shipPage && !root.instance && (!!root.selectedKey || Model.fleet(root.service.connections).length > 0); text: root.selectedKey ? "Loading the selected ship…" : "Select a ship from the fleet to inspect its runtime."; secondary: true }
+            Label { width:parent.width;visible:root.shipPage && !root.instance && text!=="";text:root.service.feedError;color:Design.warning }
             ActivityPane { id: activity; width: parent.width; service: root.service; visible: root.page === "activity" }
             Column {
               width: parent.width; spacing: Style.space(16); visible: root.page === "setup"
               Label { text: "Setup"; font.pixelSize: Style.space(26); font.bold: true }
               SetupPane { id: windowSetup; width: parent.width; service: root.service; active: root.visible && root.page === "setup"; onShowFleet: root.page="overview" }
             }
-            Label { width: parent.width; visible: root.technical && root.service.requestIdentity !== ""; text: "Last request: " + root.service.requestIdentity; secondary: true; caption: true }
+            Label { width: parent.width; visible: root.shipPage && root.technical && root.service.requestIdentity !== ""; text: "Last request: " + root.service.requestIdentity; secondary: true; caption: true }
           }
         }
       }
