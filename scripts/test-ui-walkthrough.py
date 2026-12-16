@@ -50,7 +50,8 @@ def prepare(out, args):
     service = service.replace("property bool activationEnabled:true",
                               (SCRIPTS / "ui-walkthrough/fixture.txt").read_text())
     service = service.replace("connections:inventory()", "connections:examples()")
-    service = service.replace('applicationVersion:"0.4.0 preview"', 'applicationVersion:"0.6.1-rc.4+dev.ui.2"')
+    version = json.loads((ROOT / "plugins/omabit/manifest.json").read_text())["version"]
+    service = service.replace('applicationVersion:"0.4.0 preview"', 'applicationVersion:' + json.dumps(version))
     service = service.replace('function suggestPort(){return unavailable()}', 'function suggestPort(){return false}')
     service = re.sub(r"function unavailable\(\)\{[^\n]*\}", "function unavailable(){return false}", service)
     service = service.replace('function canConfigure(){return false}', 'function canConfigure(t){return !!t}')
