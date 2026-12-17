@@ -7,6 +7,8 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui as Ui
 import "Model.js" as Model
+import "Display.js" as Display
+import "Workspace.js" as Workspace
 
 Ui.Panel {
   id: root
@@ -15,6 +17,8 @@ Ui.Panel {
   property var service: bar && bar.shell && typeof bar.shell.serviceFor === "function" ? bar.shell.serviceFor(moduleName) : null
   property string pane: "fleet"
   readonly property var connections: service ? service.connections : []
+  readonly property int discovered: Model.discoveredPiers(connections).length
+  readonly property bool projectsAvailable: connections.some(Workspace.supported)
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
   property var observationService: null
@@ -77,19 +81,24 @@ Ui.Panel {
           RowLayout {
             width: parent.width
             Column {
-              Layout.fillWidth: true; spacing: Style.space(2)
-              Label { text: "omabit"+(root.service && root.service.profileName!=="default" ? " · "+root.service.profileName.toUpperCase() : ""); font.pixelSize: Style.space(23); font.bold: true; font.letterSpacing: -1 }
-              Label { text: root.pane === "fleet" ? "YOUR FLEET, AT A GLANCE" : "CONNECTIONS & PROVISIONING"; caption: true; secondary: true; font.letterSpacing: 1 }
+              Layout.fillWidth: true; Layout.minimumWidth:0; spacing: Style.space(2)
+              Readout { width:parent.width;wrapMode:Text.NoWrap;elide:Text.ElideRight;value: "omabit"+(root.service && root.service.profileName!=="default" ? " · "+root.service.profileName.toUpperCase() : ""); font.pixelSize: Style.space(23); font.bold: true; font.letterSpacing: -1 }
+              Label {
+                width:parent.width;caption:true;secondary:true
+                text:root.pane!=="fleet" ? "Setup" : !root.connections.length ? "Fleet" :
+                  Display.count(root.connections.length,"runner")+" · "+Display.count(Model.fleet(root.connections).length,"instance")
+              }
             }
             ActionButton { compact: true; quiet: true; text: "↻"; hint: "Refresh runner observations"; enabled: root.service && !root.service.busy; onClicked: root.service.refresh() }
             ActionButton { compact: true; text: root.pane === "fleet" ? "Setup" : "← Fleet"; onClicked: { root.pane = root.pane === "fleet" ? "setup" : "fleet"; if(root.pane==="setup" && root.service && root.service.firstRun) setup.mode="local"; scroll.contentY = 0 } }
           }
           DependencyUpdateNotice {
             objectName: "menubar-dependency-update"
+            showNotice:root.pane==="fleet" || setup.mode==="home"
             width:parent.width;service:root.service;active:root.opened
             onOpenRequested: { var s=root.service;root.close();if(s)Qt.callLater(function(){s.openSetup("local")}) }
           }
-          ActionButton { width: parent.width; visible: Model.discoveredPiers(root.connections).length>0; text: Model.discoveredPiers(root.connections).length+" discovered piers need enrollment or location review →"; onClicked: {root.pane="setup";setup.mode="storage";scroll.contentY=0} }
+          ActionButton { width: parent.width; visible: root.discovered>0 && (root.pane==="fleet" || setup.mode==="home"); text:"Review "+Display.count(root.discovered,"discovered pier")+" →"; onClicked: {root.pane="setup";setup.mode="storage";scroll.contentY=0} }
           Column {
             width: parent.width; spacing: Style.space(12); visible: root.pane === "fleet"
             Repeater {
@@ -107,8 +116,8 @@ Ui.Panel {
                   RowLayout {
                     width: parent.width; spacing: Style.space(8)
                     StatusBadge { dotOnly: true; tone: runner.online ? "good" : "warn"; text: runner.online ? "Connected" : "Unavailable"; hint: runner.connection.runner_id }
-                    CardTitle { text: Model.runnerTitle(runner.connection, root.service.runnerPreferences); Layout.maximumWidth: runner.width * 0.4; elide: Text.ElideRight; wrapMode: Text.NoWrap }
-                    Label { Layout.fillWidth: true; horizontalAlignment: Text.AlignRight; caption: true; secondary: true; elide: Text.ElideMiddle; wrapMode: Text.NoWrap; text: Model.runnerAddress(runner.connection, root.service.registrations, root.service.runnerPreferences) }
+                    Readout { value:Model.runnerTitle(runner.connection, root.service.runnerPreferences); font.bold:true; Layout.minimumWidth:0; Layout.maximumWidth:runner.width*0.48; elide: Text.ElideRight; wrapMode: Text.NoWrap }
+                    Readout { Layout.fillWidth: true; Layout.minimumWidth:0; horizontalAlignment: Text.AlignRight; caption: true; secondary: true; elide: Text.ElideMiddle; wrapMode: Text.NoWrap; value: Model.runnerAddress(runner.connection, root.service.registrations, root.service.runnerPreferences) }
                   }
                   Rectangle { width: parent.width; height: 1; color: Design.line }
                   Repeater {
@@ -117,45 +126,63 @@ Ui.Panel {
                       id: shipGroup
                       required property var modelData
                       width: runnerBody.width; spacing: Style.space(9)
-                      Label { text: shipGroup.modelData.type.toUpperCase() + " · " + shipGroup.modelData.ships.length; caption: true; secondary: true; font.letterSpacing: 1 }
+                      Readout { width:parent.width; value: shipGroup.modelData.type.toUpperCase() + " · " + shipGroup.modelData.ships.length; caption:true; secondary:true; font.letterSpacing:1 }
                       Repeater {
                         model: shipGroup.modelData.ships
-                    RowLayout {
-                      id: ship
-                      required property var modelData
-                      readonly property var status: Model.shipStatus(runner.connection, modelData, root.service.now, root.service.observing)
-                      width: runnerBody.width; spacing: Style.space(8)
-                      StatusBadge { dotOnly: true; text: ship.status.label; tone: ship.status.tone; hint: ship.status.detail }
-                      Column {
-                        Layout.fillWidth: true; Layout.minimumWidth: Style.space(100); spacing: Style.space(2)
-                        ShipName { width: parent.width; instance: ship.modelData; font.bold: true; compact: true }
-                        Label { width: parent.width; text: ship.modelData.id + " · " + ship.status.label; secondary: true; caption: true; elide: Text.ElideRight; wrapMode: Text.NoWrap }
-                      }
-                      Label { objectName: "fleet-http-port-"+ship.modelData.id; text: "HTTP\n" + ship.modelData.config.http_port; caption: true; secondary: true; horizontalAlignment: Text.AlignRight }
-                      CopyCodeButton { objectName: "fleet-copy-code-"+ship.modelData.id; compact: true; service: root.service; runnerID: runner.connection.runner_id; connectionName: runner.connection.name; instanceID: ship.modelData.id }
-                      ActionButton { objectName: "fleet-open-ship-"+ship.modelData.id; compact: true; text: "Open →"; hint: "Open this ship when startup and health checks complete"; enabled: runner.online && Model.shipLive(runner.connection,ship.modelData,root.service.now) && !!Model.shipURL(runner.connection, ship.modelData, root.service.registrations, root.service.runnerPreferences); onClicked: root.service.openShip(runner.connection, ship.modelData) }
-                      ActionButton { objectName: "start-" + ship.modelData.id; compact: true; quiet: true; text: "▶"; hint: "Start " + ship.modelData.id; enabled: runner.online && !root.service.busy && Model.canOperate(runner.connection, ship.modelData, "start", root.service.now); onClicked: root.service.operate(runner.connection, ship.modelData, "start") }
-                      ActionButton { objectName: "stop-" + ship.modelData.id; compact: true; quiet: true; text: "■"; hint: "Stop " + ship.modelData.id; enabled: runner.online && !root.service.busy && Model.canOperate(runner.connection, ship.modelData, "stop", root.service.now); onClicked: root.service.operate(runner.connection, ship.modelData, "stop") }
-                      ActionButton { objectName: "fleet-monitor-"+ship.modelData.id; compact: true; quiet: true; text: "›"; hint: "Monitor & maintain " + ship.modelData.id; onClicked: root.monitor(runner.connection, ship.modelData) }
-                    }
+                        GridLayout {
+                          id: ship
+                          required property var modelData
+                          readonly property var status: Model.shipStatus(runner.connection,modelData,root.service.now,root.service.observing)
+                          readonly property string pending: root.service.lifecycleKind(runner.connection,modelData)
+                          width:runnerBody.width;columns:width>=Style.space(444) ? 2 : 1
+                          columnSpacing:Style.space(10);rowSpacing:Style.space(4)
+                          RowLayout {
+                            Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:1
+                            spacing:Style.space(8)
+                            StatusBadge { dotOnly: true; text: ship.status.label; tone: ship.status.tone; hint: ship.status.detail }
+                            Column {
+                              Layout.fillWidth: true; Layout.minimumWidth: Style.space(100); spacing: Style.space(2)
+                              ShipName { width: parent.width; instance: ship.modelData; font.bold: true; compact: true }
+                              Readout { width: parent.width; value: ship.status.label + (ship.modelData.id===(ship.modelData.ship || "").replace(/^~/,"") ? "" : " · "+ship.modelData.id); secondary: true; caption: true; elide: Text.ElideRight; wrapMode: Text.NoWrap }
+                            }
+                            Label { objectName: "fleet-http-port-"+ship.modelData.id; text: "HTTP\n" + ship.modelData.config.http_port; caption: true; secondary: true; horizontalAlignment: Text.AlignRight }
+                          }
+                          Flow {
+                            Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:1
+                            spacing:Style.space(6)
+                            CopyCodeButton { objectName: "fleet-copy-code-"+ship.modelData.id; compact: true; service: root.service; runnerID: runner.connection.runner_id; connectionName: runner.connection.name; instanceID: ship.modelData.id }
+                            ActionButton { objectName: "fleet-open-ship-"+ship.modelData.id; compact: true; text: "Open →"; hint: "Open this ship when startup and health checks complete"; enabled: runner.online && Model.shipLive(runner.connection,ship.modelData,root.service.now) && !!Model.shipURL(runner.connection, ship.modelData, root.service.registrations, root.service.runnerPreferences); onClicked: root.service.openShip(runner.connection, ship.modelData) }
+                            ActionButton { objectName: "start-" + ship.modelData.id; compact: true; quiet: true; text: ship.pending==="start" ? "…" : "▶"; Accessible.name:hint; hint: "Start " + ship.modelData.id; enabled: runner.online && !ship.pending && !root.service.busy && Model.canOperate(runner.connection, ship.modelData, "start", root.service.now); onClicked: root.service.operate(runner.connection, ship.modelData, "start") }
+                            ActionButton { objectName: "stop-" + ship.modelData.id; compact: true; quiet: true; text: ship.pending==="stop" ? "…" : "■"; Accessible.name:hint; hint: "Stop " + ship.modelData.id; enabled: runner.online && !ship.pending && !root.service.busy && Model.canOperate(runner.connection, ship.modelData, "stop", root.service.now); onClicked: root.service.operate(runner.connection, ship.modelData, "stop") }
+                            ActionButton { objectName: "fleet-monitor-"+ship.modelData.id; compact: true; quiet: true; text: ship.columns===1 ? "Details ›" : "›"; hint: "Monitor & maintain " + ship.modelData.id; onClicked: root.monitor(runner.connection, ship.modelData) }
+                          }
+                        }
                       }
                     }
                   }
-                  Label { visible: Model.fleetInstances(runner.connection).length === 0; text: runner.online ? "No ships yet. Add your first ship in Setup." : "No cached ship inventory."; secondary: true; caption: true }
+                  Label {
+                    width:parent.width;visible:Model.fleetInstances(runner.connection).length===0
+                    text:!runner.online ? "No cached ship inventory." : Workspace.supported(runner.connection)
+                      ? "No individual ships listed. Open Projects for project fleets." : "No ships yet. Add your first ship in Setup."
+                    secondary:true;caption:true
+                  }
                 }
               }
             }
             ActionButton { objectName: "empty-fleet-add-ship"; visible: setup.readyRunners.length > 0 && Model.fleet(root.connections).length === 0; text: "Add a ship →"; primary: true; onClicked: { root.pane="setup"; setup.addShip(); scroll.contentY=0 } }
-            Label { objectName: "fleet-welcome"; width: parent.width; visible: !!root.service && root.service.firstRun; text: 'An "urbit ship" is a peer-to-peer node for running distributed applications across an end-to-end encrypted network. Omabit helps you run these nodes either on your local machine, or remote servers to which you have SSH access. Choose "Set up this computer" to get started.'; secondary: true }
-            Label { width: parent.width; visible: !!root.service && root.service.machineUse==="laptop"; text: "Manage remote Urbit runners on a VPS, workstation, or other always-on machine from your laptop."; secondary: true; caption: true }
-            RowLayout {
-              width: parent.width
-              Label { Layout.fillWidth: true; text: root.service && root.service.firstRun ? "" : root.connections.length + " runners · " + Model.fleet(root.connections).length + " instances"; secondary: true; caption: true }
-              ActionButton { objectName: "setup-remote"; visible: !!root.service && root.service.machineUse==="laptop"; text: "Set up remote server"; onClicked: root.remoteSetup() }
-              ActionButton { objectName: "open-monitor"; primary: true; text: root.service && root.service.firstRun ? "Set up this computer →" : "Monitor & maintenance  ↗"; enabled: !!root.service; onClicked: { if(root.service.firstRun){root.pane="setup";setup.mode="local";root.service.checkLocalSetup();scroll.contentY=0}else root.monitor(null,null) } }
+            Label { objectName: "fleet-welcome"; width: parent.width; visible: !!root.service && root.service.firstRun; text: 'An "urbit ship" is a peer-to-peer server for your apps. Run it here or connect a remote server over SSH.'; secondary: true }
+            Flow {
+              width:parent.width;spacing:Style.space(8)
+              ActionButton { objectName: "setup-remote"; visible: !!root.service && root.service.machineUse==="laptop"; text: "Add remote runner"; onClicked: root.remoteSetup() }
+              ActionButton { objectName: "open-monitor"; primary: true; text: root.service && root.service.firstRun ? "Set up this computer →" : "Monitor & maintenance ↗"; enabled: !!root.service; onClicked: { if(root.service.firstRun){root.pane="setup";setup.mode="local";root.service.checkLocalSetup();scroll.contentY=0}else root.monitor(null,null) } }
+              ActionButton {
+                objectName:"tray-projects";visible:root.projectsAvailable;text:"Projects ↗"
+                hint:"Open project fleets, checkpoints and usage in the monitor"
+                onClicked:{var s=root.service;root.close();if(s)Qt.callLater(function(){s.openMonitor(null,null,"projects")})}
+              }
             }
           }
-          SetupPane { id: setup; objectName: "panel-setup"; compact: true; width: parent.width; visible: root.pane === "setup"; service: root.service; active: root.opened && visible; onShowFleet: { root.pane="fleet";scroll.contentY=0 } }
+          SetupPane { id: setup; onModeChanged:if(visible)scroll.contentY=0; objectName: "panel-setup"; compact: true; width: parent.width; visible: root.pane === "setup"; service: root.service; active: root.opened && visible; onShowFleet: { root.pane="fleet";scroll.contentY=0 } }
         }
       }
     }

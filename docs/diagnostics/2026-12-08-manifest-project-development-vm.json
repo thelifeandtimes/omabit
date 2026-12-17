@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "checks": {
+    "three_fakes_shared_network_loom34_native_socket_and_hard_ship_limits": true,
+    "bidirectional_gall_acknowledgements_over_ames": true,
+    "runner_restart_retains_running_fleet": true,
+    "budgets_alert_without_stopping_or_reconfiguring": true,
+    "brass_pill_built_and_content_tracked": true,
+    "pill_export_matches_collection_hash": true,
+    "stopped_whole_fleet_checkpoint_published": true,
+    "checkpoint_restore_retains_old_copy_settings_and_ames": true,
+    "multiple_checkpoints_one_working_fleet": true,
+    "brass_boot_binnec": true,
+    "brass_boot_donryg-ribwyt": true,
+    "brass_boot_ribser-poltyc": true,
+    "brass_boot_doznec-donryg-ribwyt": true,
+    "brass_boot_doznec-ribser-poltyc": true,
+    "all_eight_conventional_fake_codes_observed": true,
+    "explicit_dispose_retains_checkpoints": true,
+    "explicit_delete_removes_owned_containers_network_and_copies": true
+  },
+  "inputs": {
+    "tools": {
+      "omabit-linux-amd64": "e2906965417469bcee57de3b8a5d2733027d985a3b275002130e109c42c8bfdd",
+      "urbit-collector-linux-amd64": "00f77780cd420ade2214f801e642eff86c9d029ac09215537d5f0445c83d6ab2",
+      "urbit-runner-linux-amd64": "83bf2b51546d274de7ace3d00014eba228a74a68fbd5ce92a0daebe747d1d01a"
+    },
+    "pinned": {
+      "runtime": "25d86c8984acdc031380a897ccbf7dd2289fc1e19c10f81ba8cbe216009938ec",
+      "pill": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62",
+      "profile": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+    },
+    "guest_sha256": "fc779ab3161770ad21ce8fcde60f17be357d9a3724b2cfab0ea24ccdcb171f9b",
+    "source_head": "9722da8ffec0bd1acff1e18be11544c9d6d504b1",
+    "source_dirty": true
+  },
+  "timings": {
+    "first_boot_seconds": 222.99852310100002,
+    "brass_seconds": 24.62621317899999,
+    "checkpoint_boot_seconds": 9.459743850999985
+  },
+  "fake_login_codes": {
+    "~zod": "lidlut-tabwed-pillex-ridrup",
+    "~nec": "ropnys-batwyd-nossyt-mapwet",
+    "~binzod": "podrym-dilhul-bontus-dabfyr",
+    "~binnec": "palfen-finrem-watryx-foslyd",
+    "~donryg-ribwyt": "lavtem-siclup-misnus-lomseb",
+    "~ribser-poltyc": "mipmyr-livnep-raltes-dathep",
+    "~doznec-donryg-ribwyt": "rivlun-nampex-lagpet-lodped",
+    "~doznec-ribser-poltyc": "tolped-sondec-mocmer-barnyl"
+  }
+}

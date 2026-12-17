@@ -1,0 +1,69 @@
+{
+  "version": "0.6.1",
+  "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+  "previous_version": "0.6.1-rc.5",
+  "previous_source_commit": "43a8ae945d9b416145e6a8b4e17b6cea64aa8582",
+  "sources": {
+    "0.6.1-rc.5": "43a8ae945d9b416145e6a8b4e17b6cea64aa8582",
+    "0.6.1": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff"
+  },
+  "passed": true,
+  "non_destructive": true,
+  "runner_schema_before": 69,
+  "runner_schema_after": 69,
+  "platform": "linux/amd64",
+  "previous_release": "local trial",
+  "previous_manager_sha256": "96683b0e18bc6a0a0fab6f61ef504fb3ad6d64467c51060d5e36dd6c19e13148",
+  "manager_sha256": "a5a134ebce89d6ba3dd00fec61f524589b521b9a1faf726f84a4c00d6a02aea7",
+  "fixture": {
+    "ships_by_intent": {
+      "stopped": 2,
+      "running": 1
+    },
+    "existing_operations": 6,
+    "application_tables": 19
+  },
+  "service_result": {
+    "guest_report_sha256": "8aa933655637b898e1cea12d9f54f5f77d1916c85adbc9ca575bcea0a7a30c50",
+    "host_receipt_sha256": "ea059b2f33c48f410f2c136b7a57c5c3583514d655a5a394c31d5e5fbb0d5e0e",
+    "pristine_base_sha256": "e778801a4d1366004bbb0700b3920c2bc9cf4d1b0c07137357adfbabb1b7ec32",
+    "screenshot_sha256": {
+      "offer": "f335a75dd5f4c50716e47e43cf712f0e818640ef188b1f0a47a0a674353013c1",
+      "retry": "0df00122d1030800e35811f9ca83d02065c6fe8e80ee4f312ce29a195c989b53",
+      "complete": "3bae112c65ad7cc73a8c27a7dbd43aea22acdfba6bdfd6bca83af621af59dab0"
+    },
+    "guest_sha256": "e5d53dcf951ecdcca7b5ce78ccb0dc498b532147f9b91234362774dac788169e",
+    "launcher": "Qualification-only copy of scripts/qualification/runtime-profiles/run.py --case upgrade --app-workflow",
+    "launcher_sha256": "3030cc13d8b5f299d0e37bd729e97d3bf7a3a6f56b2d4bbe282872a14740e81b"
+  },
+  "http_continuity": {
+    "samples": 176,
+    "during_approved_update": 30,
+    "failures": [],
+    "max_ms": 237.64,
+    "window_seconds": 45.906,
+    "endpoint": "disposable ~zod /~/host",
+    "status": 200,
+    "max_spacing_ms": 437.806
+  },
+  "checks": [
+    "Installed the starting runner with its own binary, enrolled it over SSH and verified the reconstructed desktop setup receipt.",
+    "Loaded both sealed desktop bundles. The service controls offered the exact target, preserved state on denial, retried after authorization and suppressed repeated updates.",
+    "Compared runner identity, enrollment access, ship settings, revisions, pier references, intent and original operation history across the update and manager restart.",
+    "Verified the engine invocation, running container identity, PID and start time. Preserved a selected reviewed runtime and its archive.",
+    "Checked application operations before and after the upgrade and preserved the original application table projections.",
+    "Verified a sparse large preview and a small stopped-fake import with synthetic macOS metadata. The unrelated running fake remained up. A final explicit Stop succeeded."
+  ],
+  "older_writer_check": "Same schema on both builds. No older-schema refusal expected.",
+  "isolation": "Fresh owner-user VM with no network interface or access to existing piers, engines or enrolled hosts. The HTTP samples cover the disposable VM only.",
+  "limits": [
+    "Authorization uses an exact-program fixture. No remote service update, human credential entry, active recording-worker migration or power-loss test.",
+    "The 100 GB preview file is sparse. This tests preview bounds, not a full large-pier copy or peak RAM under pack or meld.",
+    "HTTP observations sample one disposable fake and cannot rule out outages between requests."
+  ],
+  "evidence_capture": {
+    "first_attempt": "Incomplete console output during guest shutdown. No checksum footer, excluded from passing results.",
+    "repeated_in_new_vm": "The launcher reads the clean frozen tree, pauses 0.25 seconds after each report chunk and waits 12 seconds after the footer before shutdown. The original parser verifies the chunk count and SHA-256. The release binaries and all upgrade assertions were unchanged.",
+    "excluded_console_sha256": "701e1c0152669a880b8554d09eb86ebbda4b5291ecddbca19953c775b448050c"
+  }
+}

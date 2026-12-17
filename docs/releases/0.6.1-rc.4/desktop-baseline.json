@@ -1,0 +1,108 @@
+{
+  "passed": true,
+  "full_omarchy_shell": true,
+  "host_desktop_access": false,
+  "network": false,
+  "service_upgrade": false,
+  "checks": {
+    "cold_previous_full_shell": true,
+    "hot_update_same_shell_preferences_and_pin": true,
+    "rescan_preserves_paired_generation": true,
+    "cold_restart_retains_candidate_and_preferences": true
+  },
+  "before": {
+    "bootstrap": {
+      "bootstrap_api": 1,
+      "phase": "ready",
+      "error": "",
+      "profile": "review060",
+      "requested_profile": "review060",
+      "requested_version": "0.6.0",
+      "loaded_version": "0.6.0",
+      "requested_release": "845b689a0382ec82124cc069224b54e75768dc5d3b381d8794b8980d60d77e5e",
+      "loaded_release": "845b689a0382ec82124cc069224b54e75768dc5d3b381d8794b8980d60d77e5e",
+      "source_commit": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+      "development": null,
+      "busy": false,
+      "enrollments_loaded": true,
+      "observing": false,
+      "runners": 0,
+      "ships": 0
+    },
+    "session": "838f4c8da15544599047a90d1a1d66e6",
+    "profile": "review060",
+    "local_setup": false,
+    "page": "setup",
+    "selection": "review-runner/preserved-selection",
+    "visible": true,
+    "module": "thelifeandtimes.omabit.review060shell"
+  },
+  "after": {
+    "bootstrap": {
+      "bootstrap_api": 1,
+      "phase": "ready",
+      "error": "",
+      "profile": "review060",
+      "requested_profile": "review060",
+      "requested_version": "0.6.1-rc.3",
+      "loaded_version": "0.6.1-rc.3",
+      "requested_release": "aeade275edaef6b4480ab17e969b5a2519799e87c7e13434b901ecd14e78993c",
+      "loaded_release": "aeade275edaef6b4480ab17e969b5a2519799e87c7e13434b901ecd14e78993c",
+      "source_commit": "e8914e9526202e2da0ddec36b00c2b058e59ebcb",
+      "development": null,
+      "busy": false,
+      "enrollments_loaded": true,
+      "observing": false,
+      "runners": 0,
+      "ships": 0
+    },
+    "session": "838f4c8da15544599047a90d1a1d66e6",
+    "profile": "review060",
+    "local_setup": false,
+    "page": "setup",
+    "selection": "review-runner/preserved-selection",
+    "visible": true,
+    "module": "thelifeandtimes.omabit.review060shell"
+  },
+  "restarted": {
+    "bootstrap": {
+      "bootstrap_api": 1,
+      "phase": "ready",
+      "error": "",
+      "profile": "review060",
+      "requested_profile": "review060",
+      "requested_version": "0.6.1-rc.3",
+      "loaded_version": "0.6.1-rc.3",
+      "requested_release": "aeade275edaef6b4480ab17e969b5a2519799e87c7e13434b901ecd14e78993c",
+      "loaded_release": "aeade275edaef6b4480ab17e969b5a2519799e87c7e13434b901ecd14e78993c",
+      "source_commit": "e8914e9526202e2da0ddec36b00c2b058e59ebcb",
+      "development": null,
+      "busy": false,
+      "enrollments_loaded": true,
+      "observing": false,
+      "runners": 0,
+      "ships": 0
+    },
+    "session": "54f53247a8444206ad3a857294caf8c0",
+    "profile": "review060",
+    "local_setup": false,
+    "page": "setup",
+    "selection": "review-runner/preserved-selection",
+    "visible": false,
+    "module": "thelifeandtimes.omabit.review060shell"
+  },
+  "artifact_sources": {
+    "previous": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+    "candidate": "e8914e9526202e2da0ddec36b00c2b058e59ebcb"
+  },
+  "package_hashes": {
+    "previous": "4c3413910002c6130d7c01ffde62266b479a893d08e48f4ececae0939370c2a6",
+    "candidate": "a9c1121c6e8db4052471101e11de5b51a8e62bd0a7687f72f326e1c0bc74142e"
+  },
+  "namespace_adapters": {
+    "ReviewService.qml": "3512a1e3321be0583535f99eecb61ae124f6e095daa6ec62ac60dc881ff684ee",
+    "ReviewPanel.qml": "4ab0798ee9e5a2f975461c9b8965b36a1023f30e1404064eec716dc7e0c9e53e"
+  },
+  "shell_sha256": "d6d99af10ca020ca2c578bc7f67bf674d954efc206012a71af6769c662c37c37",
+  "shell_version": "Quickshell 0.3.2 (revision 2b4501a282689792b62e94f3fb30d8f512324fe6, distributed by Omarchy)"
+}

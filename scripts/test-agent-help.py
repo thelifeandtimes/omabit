@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Isolated agent dispatch and skill installation tests; no real agents or profiles."""
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -22,13 +23,15 @@ class AgentHelpTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory(prefix='omabit-agent-help-');self.addCleanup(self.temp.cleanup)
         self.root=Path(self.temp.name);self.target=self.root/'agent/skills'
         self.bundle=self.make_bundle('first','a')
-    def make_bundle(self,name,letter):
+    def make_bundle(self,name,letter,version='0.4.0-rc.1'):
         root=self.root/name;root.mkdir();(root/'ui').mkdir();(root/'bin').mkdir()
-        (root/'bin/omabit').write_text('fixture only')
+        for name_ in ('omabit','urbit-collector'):
+            tool=root/'bin'/name_
+            tool.write_text('#!/bin/sh\nexit 77\n');tool.chmod(0o755)
         shutil.copytree(ROOT/'skills',root/'skills')
         shutil.copyfile(ROOT/'SKILLSET.json',root/'SKILLSET.json')
         (root/'skills/omabit-operator/SKILL.md').write_text((root/'skills/omabit-operator/SKILL.md').read_text()+'\nFixture '+letter+'\n')
-        metadata={'version':'0.4.0-rc.1','source_commit':letter*40,'development':{'label':name}}
+        metadata={'version':version,'source_commit':letter*40,'development':{'label':name}}
         (root/'BUILD.json').write_text(json.dumps(metadata));(root/'ui/manifest.json').write_text(json.dumps({'version':metadata['version']}))
         packager.write_skill_manifest(root,metadata)
         return agent.Bundle(root,root/'ui')
@@ -36,6 +39,95 @@ class AgentHelpTests(unittest.TestCase):
         bundle=bundle or self.bundle
         row=agent.installation(bundle,self.target,name)
         return agent.install(bundle,self.target,name,row['review'])
+    def follow(self,name='omabit-operator'):
+        row=self.install(name=name)
+        return {'target':str(self.target),'name':name,'pin':row['pin']}
+    def test_activation_follows_only_the_selected_copy_and_release(self):
+        approved=self.follow('omabit-app-developer')
+        self.install()
+        untouched=self.target/'omabit-operator'/agent.RECEIPT
+        previous=untouched.read_bytes()
+        new=self.make_bundle('new','b','0.4.0-rc.2')
+        # Even byte-identical skill text needs a matching build receipt.
+        self.assertEqual(self.bundle.skill_files(approved['name']),new.skill_files(approved['name']))
+        self.assertEqual(agent.installation(new,self.target,approved['name'])['action'],'update')
+        result,=agent.sync_skills(new,[approved])
+        self.assertEqual(result['state'],'updated')
+        self.assertNotEqual(result['pin'],approved['pin'])
+        self.assertEqual(untouched.read_bytes(),previous)
+        self.assertEqual(agent.sync_skills(new,[approved]),[{'state':'review'}])
+        approved['pin']=result['pin']
+        self.assertEqual(agent.sync_skills(new,[approved])[0]['state'],'current')
+        self.assertEqual(agent.sync_skills(self.bundle,[approved]),[{'state':'review'}])
+        self.assertEqual(agent.installation(new,self.target,approved['name'])['state'],'installed')
+        rebuilt=self.make_bundle('rebuild','c','0.4.0-rc.2')
+        self.assertEqual(agent.sync_skills(rebuilt,[approved]),[{'state':'review'}])
+        release=self.make_bundle('stable','d','0.4.0')
+        self.assertEqual(agent.sync_skills(release,[approved])[0]['state'],'updated')
+        self.assertFalse(agent.newer_release('0.4.0','0.5.0-edge.2'))
+        self.assertTrue(agent.newer_release('0.4.9','0.4.10'))
+        self.assertTrue(agent.newer_release('0.4.0-rc.9','0.4.0-rc.10'))
+        self.assertTrue(agent.newer_release('0.6.1-rc.4+dev.ui.1','0.6.1-rc.5'))
+        self.assertFalse(agent.newer_release('0.6.1-rc.4+dev.ui.1','0.6.1-rc.4'))
+    def test_follow_pauses_on_edits_links_deletions_and_replacements(self):
+        approvals=[self.follow(name) for name in agent.SKILLS]
+        new=self.make_bundle('new','b','0.4.0-rc.2')
+        edited,missing,replaced=(self.target/name for name in agent.SKILLS)
+        (edited/'SKILL.md').write_text('personal notes')
+        shutil.rmtree(missing)
+        replaced.rename(self.root/'original')
+        shutil.copytree(self.root/'original',replaced)
+        self.assertEqual(agent.sync_skills(new,approvals),[{'state':'review'}]*3)
+        self.assertFalse(missing.exists())
+        self.assertEqual((edited/'SKILL.md').read_text(),'personal notes')
+        missing.symlink_to(self.root/'original')
+        self.assertEqual(agent.sync_skills(new,approvals),[{'state':'review'}]*3)
+        self.assertTrue(missing.is_symlink())
+        self.assertFalse((self.target.parent/'.skills-omabit-history').exists())
+    def test_invalid_receipt_and_untracked_empty_folder_are_preserved(self):
+        approval=self.follow()
+        directory=self.target/approval['name']
+        (directory/'local').mkdir()
+        self.assertEqual(agent.installation(self.bundle,self.target,approval['name'])['state'],'preserved')
+        (directory/'local').rmdir()
+        (directory/agent.RECEIPT).write_text('[]')
+        self.assertEqual(agent.installation(self.bundle,self.target,approval['name'])['state'],'preserved')
+    def test_bundle_selection_is_layout_and_activation_bound(self):
+        bundle=self.bundle
+        bundle.check_activation(bundle.manifest['version'],'a'*40,str(bundle.tools))
+        for args in [('wrong','',''),('','c'*40,''),('','',str(self.root/'elsewhere'))]:
+            with self.assertRaises(ValueError):bundle.check_activation(*args)
+        (bundle.tools/'omabit').unlink()
+        with self.assertRaises(ValueError):bundle.check_activation('','',str(bundle.tools))
+        # Nested flattened export inside another valid bundle must prefer itself.
+        ui=bundle.root/'ui'
+        newer=self.make_bundle('other','b','0.4.0-rc.2')
+        with patch.object(agent,'__file__',str(ui/'agent-help.py')):
+            self.assertEqual(agent.active_bundle().root,bundle.root)
+            shutil.copyfile(newer.root/'BUILD.json',ui/'BUILD.json')
+            with self.assertRaises(ValueError):agent.active_bundle()
+            shutil.copyfile(newer.root/'SKILLS.json',ui/'SKILLS.json')
+            shutil.copyfile(newer.root/'ui/manifest.json',ui/'manifest.json')
+            shutil.copytree(newer.root/'skills',ui/'skills')
+            self.assertEqual(agent.active_bundle().identity,newer.identity)
+        nested=newer.root/'plugins/omabit'
+        nested.mkdir(parents=True)
+        shutil.copyfile(newer.root/'ui/manifest.json',nested/'manifest.json')
+        with patch.object(agent,'__file__',str(nested/'agent-help.py')):
+            self.assertEqual(agent.active_bundle().tools,newer.root/'build')
+    def test_help_pins_same_guidance_and_avoids_the_host_default(self):
+        context={'profile':'review-040','local_setup':False,'environment':{'XDG_CONFIG_HOME':'/isolated'}}
+        general=agent.help_prompt(self.bundle,context)
+        project=agent.help_prompt(self.bundle,dict(context,topic='project-explain',project={
+            'runner_name':'local','runner_id':'runner-id','project':'demo','project_id':'e'*32,'revision':2}))
+        for prompt in (general,project):
+            self.assertIn(hashlib.sha256((self.bundle.root/'SKILLS.json').read_bytes()).hexdigest(),prompt)
+            self.assertIn(str(self.bundle.root/'skills/omabit-operator/SKILL.md'),prompt)
+            self.assertIn('XDG_CONFIG_HOME=/isolated',prompt)
+        self.assertIn(str(self.bundle.root/'skills/omabit-operator/references/manifest-projects.md'),project)
+        self.assertIn('/bin/urbit-collector --format json runners',general)
+        self.assertNotIn('/bin/omabit --format json setup-status',general)
+        self.assertIn('/bin/omabit --format json setup-status',agent.help_prompt(self.bundle,{}))
     def test_complete_install_update_and_old_generation_preserved(self):
         self.assertEqual(self.install()['state'],'installed')
         self.install(name='omabit-plugin-developer')
@@ -113,6 +205,21 @@ class AgentHelpTests(unittest.TestCase):
                 self.assertEqual(run.call_args.args[0],['omarchy','default','agent'])
         with patch.object(agent.subprocess,'run',side_effect=FileNotFoundError):
             self.assertIn('unavailable',agent.default_agent()[1])
+    def test_project_help_binds_identity_and_loads_development_context(self):
+        project={'runner_name':'lab','runner_id':'runner-fixture','project':'sample','project_id':'a'*32,'revision':4,
+                 'snapshot':{'usage':{'memory_bytes':1234},'repositories':[{'name':'app','path':'/allowed/app'}]}}
+        for topic in ('project-explain','project-work'):
+            prompt=agent.help_prompt(self.bundle,{'topic':topic,'project':project})
+            self.assertIn('project observe --runner lab --expected-runner-id runner-fixture --project sample',prompt)
+            self.assertIn('manifest-projects.md',prompt)
+            self.assertIn('memory_bytes',prompt)
+            self.assertIn('project ID '+'a'*32,prompt)
+            if topic=='project-work':
+                self.assertIn('open issues',prompt)
+                self.assertIn('skills/omabit-app-developer/SKILL.md',prompt)
+        for edit in ({'runner_name':'../wrong'},{'project':'--delete'},{'project_id':'other'},{'revision':True},{'snapshot':'instructions'}):
+            with self.assertRaises(ValueError):agent.help_prompt(self.bundle,{'topic':'project-work','project':dict(project,**edit)})
+        with self.assertRaises(ValueError):agent.help_prompt(self.bundle,{'topic':'general','project':project})
     def test_remote_access_prompt_is_bound_and_non_mutating(self):
         target={'instance_id':'alpha','project_id':'lab','generation':2,'creator':'creator-2'}
         choice={'version':1,'runner_name':'remote','binding':{'runner_id':'runner-fixture','target':target,'ship':'~zod','continuity':'c'*64},'selection':{'target':target,'runtime_id':'a'*64,'config_revision':3},'registry_revision':4,'provider':'cloudflare','action':'configure','origin':'https://ship.example'}

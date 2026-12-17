@@ -42,7 +42,7 @@ func TestContainerResourcesCLI(t *testing.T) {
 		}
 	}
 	for _, flag := range []string{"--memory-gib", "--cpus"} {
-		for _, value := range []string{"0", "17", "256", "-1", "1.5"} {
+		for _, value := range []string{"0", "65", "256", "-1", "1.5"} {
 			var out, errs bytes.Buffer
 			code := run(context.Background(), []string{"--socket", "/nonexistent.sock", "configure", "alpha", "--revision=1", "--http-port=18080", "--ames-port=34343", "--loom=31", flag + "=" + value}, &out, &errs)
 			if code != 2 {
@@ -116,7 +116,7 @@ func TestCreationResourceLimitsCLI(t *testing.T) {
 	}
 	for _, command := range []string{"create-fake", "create-comet", "create-ship"} {
 		for _, flag := range []string{"--memory-gib", "--cpus"} {
-			for _, value := range []string{"0", "17", "256", "-1", "1.5"} {
+			for _, value := range []string{"0", "65", "256", "-1", "1.5"} {
 				var out, errs bytes.Buffer
 				args := []string{"--socket", "/nonexistent.sock", command}
 				if command != "create-ship" {
@@ -127,6 +127,36 @@ func TestCreationResourceLimitsCLI(t *testing.T) {
 					t.Fatal(command, flag, value, code, errs.String())
 				}
 			}
+		}
+	}
+}
+
+func TestExtendedMemoryCapabilityBeforeMutation(t *testing.T) {
+	for _, extended := range []bool{false, true} {
+		calls := 0
+		socket := fakeRunner(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/hello" {
+				features := []string{"runtime-settings", protocol.ContainerResourcesFeature}
+				if extended {
+					features = append(features, protocol.ExtendedContainerResourcesFeature)
+				}
+				reply(t, w, protocol.Hello{ProtocolVersion: 1, Features: features})
+				return
+			}
+			calls++
+			var req protocol.ConfigureRequest
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				t.Fatal(err)
+			}
+			if req.Config.MemoryGiB != 32 {
+				t.Fatal(req)
+			}
+			reply(t, w, protocol.Instance{ID: "alpha", Config: req.Config})
+		})
+		var out, errs bytes.Buffer
+		code := run(context.Background(), []string{"--socket", socket, "configure", "alpha", "--revision=1", "--http-port=18080", "--ames-port=34343", "--loom=34", "--memory-gib=32"}, &out, &errs)
+		if extended && (code != 0 || calls != 1) || !extended && (code != 1 || calls != 0) {
+			t.Fatal(extended, code, calls, errs.String())
 		}
 	}
 }

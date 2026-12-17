@@ -13,6 +13,12 @@ from desktop_fixture import ROOT, NATIVE, run_qs
 FAKE = '''#!/usr/bin/env python3
 import datetime,json,os,pathlib,subprocess,sys,time
 directory=pathlib.Path(__file__).parent
+def publish(path,value):
+    # Inventory polls while helper processes are running. Publish each
+    # simulated receipt whole, outside any *.json glob until complete.
+    pending=path.with_suffix("."+str(os.getpid())+".tmp")
+    pending.write_text(json.dumps(value))
+    pending.replace(path)
 stamp=os.environ["OMABIT_FIXTURE_TIME"]
 config=json.loads((directory/"fixture-config.json").read_text()) if (directory/"fixture-config.json").exists() else {}
 names=["0i0","0i9007199254740992","0i9007199254740993","0i18446744073709551615"]
@@ -36,7 +42,7 @@ if config.get("import_recovery") and "operate" in sys.argv and sys.argv[sys.argv
         print(json.dumps(dict(error=dict(code="revision_conflict",message="Review the current selection."))),file=sys.stderr)
         sys.exit(1)
     op=dict(id="op-recovered",kind="recover-import",instance_id="alpha",request_id=sys.argv[sys.argv.index("--request-id")+1],config_revision=2,status="succeeded")
-    (directory/"recovered.json").write_text(json.dumps(op))
+    publish(directory/"recovered.json",op)
     time.sleep(.4)
     print(json.dumps(dict(op,status="queued")))
 elif "capture" in sys.argv:
@@ -60,6 +66,8 @@ elif "inventory" in sys.argv:
         if (directory/"policy.json").exists(): snapshot["instances"][0]["schedule"]=json.loads((directory/"policy.json").read_text())
         snapshot["instances"][0]["resources"].update({"cpu_usage_percent":12.5,"cpu_limit_cores":2})
         snapshot["instances"][0]["runtime_status"]={"initialized":True,"launch_loom":31,"launch_native_control":False,"snapshot_minutes":60}
+        if (directory/"last-operation.json").exists():
+            snapshot["instances"][0]["runtime_status"]["last_operation"]=json.loads((directory/"last-operation.json").read_text())
         if config.get("import_recovery"):
             recovered=(directory/"recovered.json").exists()
             ship=snapshot["instances"][0]
@@ -114,7 +122,7 @@ elif "import-pier" in sys.argv:
     assert name in ("nec","zod") and "--identify" in sys.argv and "--confirm-stopped" in sys.argv
     assert path==("fakeships/project/nec/nec" if name=="nec" else "@ssd/fakeships/zod/zod")
     op=dict(id="op-import-"+name,kind="import-pier",instance_id=name,request_id=sys.argv[sys.argv.index("--request-id")+1],status="queued",config_revision=1)
-    (directory/("imported-"+name+".json")).write_text(json.dumps(dict(started=time.time(),operation=op,source=source,path=path,ship="~"+name)))
+    publish(directory/("imported-"+name+".json"),dict(started=time.time(),operation=op,source=source,path=path,ship="~"+name))
     print(json.dumps(op))
 elif "delete-pier" in sys.argv:
     assert sys.argv[sys.argv.index("--expected-runner-id")+1]=="runner-fixture"
@@ -154,7 +162,7 @@ elif "create-comet" in sys.argv:
         assert sys.argv[sys.argv.index("--pill")+1]=="https://example.invalid/apps.pill"
         print(json.dumps({"error":{"code":"instance_exists","message":"instance ID is already registered"}}),file=sys.stderr)
         sys.exit(1)
-    (directory/("created-"+instance+".json")).write_text(json.dumps({"id":instance,"mode":"comet","ship":"~doznec-salbud-salwex-sogref--tasweb-navfun-batwet-sigfet","config_revision":1,"config":{"http_port":int(sys.argv[sys.argv.index("--http-port")+1]),"ames_port":34343,"loom":int(sys.argv[sys.argv.index("--loom")+1])}}))
+    publish(directory/("created-"+instance+".json"),{"id":instance,"mode":"comet","ship":"~doznec-salbud-salwex-sogref--tasweb-navfun-batwet-sigfet","config_revision":1,"config":{"http_port":int(sys.argv[sys.argv.index("--http-port")+1]),"ames_port":34343,"loom":int(sys.argv[sys.argv.index("--loom")+1])}})
     print(json.dumps({"id":"op-comet-fixture","status":"succeeded","instance_id":instance,"request_id":sys.argv[sys.argv.index("--request-id")+1],"kind":"register-comet","config_revision":1}))
 elif "create-fake" in sys.argv:
     assert sys.argv[sys.argv.index("--loom")+1]=="34" and not any(a.startswith("--native-control") for a in sys.argv)
@@ -167,7 +175,7 @@ elif "create-fake" in sys.argv:
     assert sys.argv[sys.argv.index("--pier-name")+1]=="bus-data"
     assert sys.argv[sys.argv.index("--pier-path")+1]=="fakeships/bus-data/bus"
     instance=sys.argv[sys.argv.index("create-fake")+1]
-    (directory/("created-"+instance+".json")).write_text(json.dumps({"id":instance,"mode":"fake","ship":"~bus","config_revision":1,"config":{"http_port":18090,"ames_port":34343,"loom":34}}))
+    publish(directory/("created-"+instance+".json"),{"id":instance,"mode":"fake","ship":"~bus","config_revision":1,"config":{"http_port":18090,"ames_port":34343,"loom":34}})
     print(json.dumps({"id":"op-named-fake","status":"succeeded","instance_id":instance,"request_id":sys.argv[sys.argv.index("--request-id")+1],"kind":"register-fake","config_revision":1}))
 elif "configure" in sys.argv:
     assert sys.argv[sys.argv.index("--loom")+1]=="34" and not any(a.startswith("--native-control") for a in sys.argv)
@@ -185,7 +193,7 @@ elif "create-ship" in sys.argv:
     assert "--http-port" not in sys.argv and "--ames-port" not in sys.argv and sys.argv[sys.argv.index("--pier-path")+1]=="livenet/planets/sampel-palnet/sampel-palnet"
     assert sys.argv[sys.argv.index("--bootstrap")+1]=="recommended"
     assert sys.argv[sys.argv.index("--pill")+1]=="https://example.invalid/apps.pill"
-    (directory/"owned-registered.json").write_text(json.dumps({"id":"sampel-palnet","ship":"~sampel-palnet","mode":"planet","config_revision":1,"applied_revision":0,"config":{"http_port":18091,"ames_port":34344,"loom":32}}))
+    publish(directory/"owned-registered.json",{"id":"sampel-palnet","ship":"~sampel-palnet","mode":"planet","config_revision":1,"applied_revision":0,"config":{"http_port":18091,"ames_port":34344,"loom":32}})
     print(json.dumps({"id":"op-key-ship","instance_id":"sampel-palnet","request_id":sys.argv[sys.argv.index("--request-id")+1],"kind":"register-ship","status":"succeeded","config_revision":1}))
 elif "operate" in sys.argv and sys.argv[sys.argv.index("operate")+2]=="start":
     instance=sys.argv[sys.argv.index("operate")+1]
@@ -206,12 +214,12 @@ elif "routine-set" in sys.argv:
     config={"enabled":enabled,"action":"pack","weekdays":[0],"hour_utc":2,"minute_utc":0,"window_minutes":15,"stop_running":True,"resume":False}
     policy={"id":"policy-fixture","instance_id":"alpha","revision":old["revision"]+1 if old else 1,"instance_revision":2,"config":config}
     if enabled: policy["next_slot"]=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(days=1)).isoformat()
-    (directory/"policy.json").write_text(json.dumps(policy))
+    publish(directory/"policy.json",policy)
     print(json.dumps(policy))
 elif "inspect-epochs" in sys.argv:
     now=datetime.datetime.now(datetime.timezone.utc).isoformat()
     op={"id":"op-inspection","instance_id":"alpha","kind":"inspect-epochs","status":"succeeded","config_revision":2,"request_id":sys.argv[sys.argv.index("--request-id")+1],"created_at":now,"finished_at":now}
-    (directory/"inspection.json").write_text(json.dumps(op))
+    publish(directory/"inspection.json",op)
     print(json.dumps(dict(op,status="queued")))
 elif "runners" in sys.argv:
     print(json.dumps([{"name":"fixture","runner_id":"runner-fixture","revision":1,"transport":"ssh","ssh":{"host":"fixture-host"}},{"name":"offline-runner","runner_id":"runner-offline","revision":3,"transport":"ssh","ssh":{"host":"offline-host"}}]))
@@ -229,6 +237,13 @@ elif "copy-code" in sys.argv:
     assert sys.argv[sys.argv.index("--container-id")+1] == "c"*64
     print(json.dumps({"status":"clipboard_handoff_started","expires_after_seconds":30}),flush=True)
     time.sleep(.05)
+elif "app-plugins" in sys.argv:
+    print(json.dumps([{"name":"Test app","status":"available","target":{
+        "plugin_id":"fixture.app","profile":"qa","artifact_sha256":"c"*64}}]))
+elif "app-connections" in sys.argv:
+    print("[]")
+elif "app-ship-approvals" in sys.argv:
+    print(json.dumps({"version":1,"revision":0,"entries":[]}))
 elif "ships" in sys.argv:
     print(json.dumps([{"id":"a"*32,"name":"app-fixture","ship":"~zod","origin":"http://127.0.0.1:18085","status":"login_required"}]))
 elif "ship-login" in sys.argv:
@@ -238,7 +253,7 @@ elif "ship-login" in sys.argv:
     print(json.dumps({"id":"a"*32,"name":"app-fixture","status":"authenticated"}))
 elif "remote-setup-start" in sys.argv:
     state={"version":1,"id":"a"*32,"options":{"host":"sourcebox","name":"sourcebox","role":"operator"},"phase":"opening_terminal","message":"Fixture setup terminal opened","busy":True,"ships":0,"at":time.time(),"revoke":"--revoke" in sys.argv}
-    (directory/"remote-setup.json").write_text(json.dumps(state))
+    publish(directory/"remote-setup.json",state)
     print(json.dumps(state))
 elif "remote-setup-status" in sys.argv:
     if (directory/"remote-setup.json").exists():
@@ -281,6 +296,16 @@ else:
     assert "--request-id" in sys.argv
     if "stop" in sys.argv:
         (directory/"stopped").touch()
+    if "operate" in sys.argv:
+        # The command receipt alone does not release the per-ship guard.
+        # Report its exact terminal request in the next inventory, including
+        # when the CLI acknowledgement was lost.
+        pos=sys.argv.index("operate")
+        now=datetime.datetime.now(datetime.timezone.utc).isoformat()
+        op=dict(id="op-"+sys.argv[pos+2],instance_id=sys.argv[pos+1],kind=sys.argv[pos+2],
+                request_id=sys.argv[sys.argv.index("--request-id")+1],config_revision=2,
+                status="succeeded",created_at=now,finished_at=now)
+        publish(directory/"last-operation.json",op)
     if "epoch-prune" in sys.argv:
         assert "--confirm-history-loss" in sys.argv
         comet=sys.argv[sys.argv.index("epoch-prune")+1]=="comet-fixture"
@@ -365,8 +390,11 @@ ShellRoot {
   Component { id: runtimeComponent; Plugin.RuntimeSettingsFields { width:600 } }
   readonly property var maintenance: service.monitorWindow.maintenancePane
   property int phase: -2
+  property int previewTicks: 0
+  property bool compactChecked: false
   onPhaseChanged: console.log("Fixture phase", phase)
   property string uncertainRequest: ""
+  property var reviewedImport:null
   property real alertHeaderY: 0
   function capture(name) {
     if (!captureDirectory || captures[name]) return false
@@ -423,6 +451,26 @@ ShellRoot {
         if (service.runnerPreferences["runner-fixture"].browserBase !== "http://127.0.0.1") throw new Error("local browser default was not applied")
         console.log("PASS: guided local setup streams progress, prevents duplicate dispatch and applies verified local connection defaults")
         phase = 0
+      } else if (phase === 0 && testWindows && !compactChecked && service.connections.length===1) {
+        // Allow the KeyboardPanel's padding inside a 360 px popup.
+        panel.open()
+        control(panel,"panel-setup").parent.width=Style.space(328)
+        phase=-10
+      } else if (phase === -10) {
+        var body=control(panel,"panel-setup").parent
+        var end=0
+        for (var id of ["fleet-copy-code-alpha","fleet-open-ship-alpha","start-alpha","stop-alpha","fleet-monitor-alpha","open-monitor"]) {
+          var action=control(panel,id),pos=action.mapToItem(body,0,0)
+          if (pos.x<0 || action.width<=0 || pos.x+action.width>body.width+1 || pos.y+action.height>body.implicitHeight+1)
+            throw new Error("Compact fleet action outside popup: "+id+" at "+pos+" size "+action.width+"x"+action.height+" in "+body.width+"x"+body.implicitHeight)
+          end=Math.max(end,pos.y+action.height)
+        }
+        if(end<=0)throw new Error("Missing compact popup layout")
+        body.width=Qt.binding(function(){return body.parent.width})
+        panel.close()
+        compactChecked=true
+        console.log("PASS: compact fleet actions fit a narrow tray popup")
+        phase=0
       } else if (phase === 0 && service.connections.length === 1) {
         if (!service.registrations.length) return
          var teardown=teardownRegistration.createObject(null,{service:service,connection:service.connections[0]})
@@ -451,9 +499,13 @@ ShellRoot {
         if (i.observed_state !== "stopped") return
          service.monitorWindow.page = "maintenance"
          var inspect = control(maintenance,"inspect-epochs")
+         if (service.lifecycleKind(c,i)) {
+           if (inspect.enabled) throw new Error("inspection offered before stop was confirmed")
+           return
+         }
          if (!inspect || !inspect.enabled) throw new Error("inspection action missing")
          inspect.clicked(); phase = 101
-       } else if (phase === 101 && service.epochInspection && service.epochInspection.status === "ready" && maintenance.retentionTarget) {
+       } else if (phase === 101 && maintenance.inspection && maintenance.inspection.status === "ready" && maintenance.retentionTarget) {
          if (!Model.currentEpochTarget(service.connections,maintenance.retentionTarget,service.now) || !control(maintenance,"history-review").visible || control(maintenance,"inspection-feedback").text.indexOf("Inspection complete")<0) throw new Error("inspection did not open its current result")
          console.log("PASS: asynchronous inspection opens a bound inventory review with clear completion feedback")
          var c=service.connections[0], i=c.snapshot.instances[0]
@@ -464,6 +516,7 @@ ShellRoot {
         if (maintenance.runMaintenance("pack")) throw new Error("duplicate maintenance dispatch")
         phase = 2
       } else if (phase === 2 && !service.busy && service.lastResult.indexOf("pack:") === 0) {
+        if (maintenance.lifecycle) return
         control(maintenance,"run-meld").clicked()
         uncertainRequest = service.requestIdentity
         phase = 3
@@ -499,9 +552,12 @@ ShellRoot {
         phase = 8
       } else if (phase === 8 && !service.busy && service.lastResult.indexOf("epoch-prune:") === 0) {
         service.monitorWindow.page="setup";service.monitorWindow.setupPane.mode="apps"
+        if (!service.applicationConnections.busy) service.applicationConnections.refresh()
         phase = 9
-      } else if (phase === 9) {
-        if (!control(service.monitorWindow.setupPane,"apps-approve") || control(service.monitorWindow.setupPane,"apps-approve").enabled) throw new Error("Application Connections must require selection and consent")
+      } else if (phase === 9 && !service.applicationConnections.busy) {
+        var permission=control(service.monitorWindow.setupPane,"apps-consent-fixture.app")
+        var connect=control(service.monitorWindow.setupPane,"apps-connect-fixture.app")
+        if (!service.applicationConnections.fresh || !permission || permission.checked || permission.enabled || !connect || connect.enabled) throw new Error("Application Connections must require sign-in and explicit consent")
         console.log("PASS: real QML one-click maintenance, immutable pruning review, error/request retention, and explicit application approval controls")
         if (!service.loadImportSources(service.connections[0])) throw new Error("import catalogue request failed")
         phase = 20
@@ -565,7 +621,15 @@ ShellRoot {
         maintenance.reviewRetention(c,comet); maintenance.selectCutoff("0i0")
         if (!service.previewEpochs(maintenance.retentionTarget)) throw new Error("qualified comet preview refused")
         phase = 27
-      } else if (phase === 27 && !service.busy && service.canConfirmPrune) {
+      } else if (phase === 27 && !service.busy) {
+        if (!service.canConfirmPrune) {
+          if (++previewTicks < 12) return
+          throw new Error("No current qualified preview. Observing="+service.observing+" target="+!!service.previewTarget+
+            " qualified="+!!(service.epochPreview && service.epochPreview.deletion_supported)+
+            " capability="+Model.hasFeature(service.connections[0],"comet-prune-prefix")+
+            " current="+Model.currentEpochTarget(service.connections,service.previewTarget,service.now)+
+            " error="+service.lastError+" result="+service.lastResult)
+        }
         var consent = control(maintenance,"confirm-history-loss"), remove = control(maintenance,"delete-prefix")
         if (!consent || consent.checked || !consent.enabled || !remove || remove.enabled || service.prunePreview(false)) throw new Error("comet pruning skipped explicit consent")
         consent.checked = true
@@ -687,7 +751,7 @@ ShellRoot {
            if (runtime.logs.instance_id!=="comet-fixture" || control(runtime,"runtime-log-text").text.indexOf("boot: alpha")>=0) throw new Error("log tail crossed a ship selection")
            if (runtime.reportedComet!=="~doznec-salbud-salwex-sogref--tasweb-navfun-batwet-sigfet") throw new Error("Public comet identity was not extracted from Vere output")
          var title=control(service.monitorWindow,"monitor-ship-name")
-         if (title.paintedWidth>title.width+1 || title.text !== service.connections[0].snapshot.instances[1].ship) throw new Error("comet title overflow")
+         if (title.paintedWidth>title.width+1 || title.text!=="~doznec…sigfet" || title.fullName!==service.connections[0].snapshot.instances[1].ship || !title.hintEnabled) throw new Error("comet title or full identity missing")
          if (capture("comet-overview")) return
           service.monitorWindow.width=Style.space(780); phase=15
        } else if (phase === 15) {
@@ -721,7 +785,7 @@ ShellRoot {
         filter.currentIndex = 1; filter.activated(1); filter.popup.close()
         if (service.monitorWindow.activityPane.runnerFilter !== "runner-fixture") throw new Error("runner activity filter failed")
          console.log("PASS: monitoring window maps and renders overview, maintenance, activity and themed filter popup")
-         console.log("PASS: full-window setup, primary @p/sidebar instance labels, stopped N/A readings, +code routing and wrapped comet titles")
+         console.log("PASS: full-window setup, primary @p/sidebar instance labels, stopped N/A readings, +code routing and compact comet titles")
           service.monitorWindow.page="maintenance"; maintenance.section="manual";maintenance.clearReview();phase=131
        } else if (phase === 131) {
           if (control(maintenance,"confirm-maintenance") || control(maintenance,"run-pack").text!=="Run pack")throw new Error("manual maintenance still uses a detached confirmation")
@@ -771,16 +835,26 @@ ShellRoot {
           if(service.busy || !review.current)return
           var consent=control(review,"import-pier-consent");consent.checked=true
           if (!control(review,"import-pier-submit").enabled) throw new Error("confirmed enrollment remained disabled")
-          control(review,"import-pier-submit").clicked();phase=301
+          control(review,"import-pier-submit").clicked()
+          reviewedImport=review.submission
+          if (!reviewedImport || review.submitImport()) throw new Error("enrollment selection or non-retry guard lost")
+          phase=301
        } else if (phase === 301 && !service.busy) {
          var storage=control(service.monitorWindow.setupPane,"pier-storage")
            var form=control(storage,"external-pier-import")
-           if (!form.submitted || service.lastResult.indexOf("import-pier:")!==0 || control(form,"import-pier-submit").enabled) throw new Error("enrollment selection or non-retry guard lost")
-           if(form.progress.active)return
-           if(form.progress.value!==1 || control(form,"import-pier-steps").text.indexOf("Import complete")<0)throw new Error("completed import missing progress/log receipt")
+           var receipt=service.importOutcomes[Model.importRequestKey(reviewedImport)]
+           if (!receipt || service.lastError) throw new Error("enrollment failed: "+service.lastError)
+           var progress=Model.importProgress(service.connections,receipt,service.now)
+           if(progress.active) {
+             if (!form.submitted || control(form,"import-pier-submit").enabled) throw new Error("duplicate import offered")
+             return
+           }
+           if(progress.value!==1 || progress.log.indexOf("Import complete")<0)throw new Error("completed import missing progress/log receipt")
+           if(form.submitted)return
+           if(service.monitorWindow.page!=="overview" || service.monitorWindow.selectedKey!=="runner-fixture/nec") throw new Error("import did not open the reviewed ship")
           if (capture("pier-storage")) return
            console.log("PASS: discovered pier enrollment requires fresh fingerprint/runner binding and explicit stopped-source confirmation")
-           service.monitorWindow.setupPane.mode="ship";service.monitorWindow.setupPane.shipKind="key"
+           service.monitorWindow.page="setup";service.monitorWindow.setupPane.mode="ship";service.monitorWindow.setupPane.shipKind="key"
            phase=3011
         } else if (phase === 3011) {
            var form=control(service.monitorWindow.setupPane,"owned-key-form")
@@ -943,6 +1017,8 @@ ShellRoot {
           service.monitorWindow.selectedKey="runner-fixture/alpha";service.monitorWindow.page="overview";phase=306
         } else if (phase === 306) {
           var pane=control(service.monitorWindow,"host-move-pane")
+          control(service.monitorWindow,"pier-actions-toggle").clicked()
+          if (!pane.visible) throw new Error("host move did not open under pier actions")
           if (!control(pane,"review-host-move").enabled) throw new Error("stopped source host move unavailable")
           control(pane,"review-host-move").clicked()
           var chooser=control(pane,"host-move-destination");chooser.currentIndex=1;chooser.activated(1)
@@ -976,16 +1052,24 @@ ShellRoot {
             if(form.plan.ship!=="~zod" || form.plan.destination!=="@ssd/fakeships/zod/zod")throw new Error("auto import plan lost identity/location")
            control(form,"import-pier-consent").checked=true
            if (!control(form,"import-pier-submit").enabled) throw new Error("reviewed external import cannot be submitted")
-           control(form,"import-pier-submit").clicked();control(form,"import-pier-submit").clicked();phase=312
+           control(form,"import-pier-submit").clicked()
+           reviewedImport=form.submission
+           control(form,"import-pier-submit").clicked()
+           if (!reviewedImport || reviewedImport!==form.submission) throw new Error("duplicate import replaced the request")
+           phase=312
         } else if (phase === 312 && !service.busy) {
-            if (service.lastError || service.storageOutcome.kind!=="import-pier" || service.storageOutcome.status!=="accepted") throw new Error("external import acknowledgement failed: "+service.lastError+" "+JSON.stringify(service.storageOutcome))
+            if (service.storageOutcome.request!==reviewedImport.request || service.storageOutcome.kind!=="import-pier" || service.storageOutcome.status!=="accepted") throw new Error("external import acknowledgement failed: "+service.lastError+" "+JSON.stringify(service.storageOutcome))
             var form=control(service.monitorWindow,"external-pier-import")
-            if(form.progress.active)return
-            if(form.progress.value!==1 || control(form,"import-pier-steps").text.indexOf("Verifying source")<0)throw new Error("verified copy steps missing")
+            var progress=Model.importProgress(service.connections,service.storageOutcome,service.now)
+            if(progress.active || form.submitted)return
+            if(progress.value!==1 || progress.log.indexOf("Verifying source")<0)throw new Error("verified copy steps missing")
+            if(service.monitorWindow.page!=="overview" || service.monitorWindow.selectedKey!=="runner-fixture/zod") throw new Error("wrong imported ship selected")
            console.log("PASS: storage location selection and reviewed host-path import dispatch once with content/runner/destination binding")
            service.monitorWindow.page="overview";service.monitorWindow.selectedKey="runner-fixture/alpha";phase=313
         } else if (phase === 313) {
            var pane=control(service.monitorWindow,"overview-delete-pier")
+           if (!pane.visible) control(service.monitorWindow,"pier-actions-toggle").clicked()
+           if (!pane.visible) throw new Error("deletion review did not open under pier actions")
            control(pane,"delete-pier-review").clicked()
            control(pane,"delete-pier-name").text="wrong-name"
            if (control(pane,"delete-pier-submit").enabled) throw new Error("deletion did not require exact instance name")

@@ -70,7 +70,7 @@ Column {
     objectName: "key-advanced"; width: parent.width; spacing: Style.space(10); visible: root.advanced
     RuntimeProfileChoice {id:runtimeChoice;width:parent.width;connection:root.connection;enabled:!root.submitted && !!root.service && !root.service.busy;onEdited:bootConsent.checked=false}
     RuntimeSettingsFields { id: runtimeSettings; width: parent.width; supported: Model.hasFeature(root.connection,"runtime-settings"); enabled: !root.submitted && !!root.service && !root.service.busy; onEdited: {bootConsent.checked=false;root.submitError=""} }
-    ContainerResourceFields { id: containerResources; width: parent.width; initialBoot: true; stopped: true; supported: Model.hasFeature(root.connection,"container-resources-v1"); enabled: !root.submitted && !!root.service && !root.service.busy; onEdited: {bootConsent.checked=false;root.submitError=""} }
+    ContainerResourceFields { id: containerResources; maxMemoryGiB: Model.maxContainerMemory(root.connection); loom: runtimeSettings.selectedLoom; width: parent.width; initialBoot: true; stopped: true; supported: Model.hasFeature(root.connection,"container-resources-v1"); enabled: !root.submitted && !!root.service && !root.service.busy; onEdited: {bootConsent.checked=false;root.submitError=""} }
     StorageLocationSelector { id: storageLocation; allowCustom: true; width: parent.width; connection: root.connection; visible: !root.registered; enabled: !root.submitted && !root.service.busy; onEdited: bootConsent.checked=false }
     Field { id: customPier; objectName: "key-pier-path"; width: parent.width; visible: storageLocation.customPath; placeholderText: Model.ownedPierPath(root.ship); enabled: !root.submitted && !root.service.busy; onTextEdited: bootConsent.checked=false }
     Label { width: parent.width; visible: root.destination!==""; text: "Pier: "+Model.absolutePierPath(root.connection,root.destination); secondary: true; caption: true }
@@ -78,13 +78,13 @@ Column {
     Field { id: amesPort; objectName: "key-ames-port"; width: parent.width; placeholderText: "Automatic"; enabled: !root.submitted && !root.service.busy; validator: IntValidator {bottom:1024;top:65535} onTextEdited: bootConsent.checked=false }
     Label { text: "HTTP port"; caption: true; secondary: true }
     Field { id: httpPort; objectName: "key-http-port"; width: parent.width; placeholderText: "Automatic"; enabled: !root.submitted && !root.service.busy; validator: IntValidator {bottom:1024;top:65535} onTextEdited: bootConsent.checked=false }
-    Label { width: parent.width; text: "Your Urbit ship will run in Docker at port 8080 and be exposed on this host at the selected HTTP port. Ames UDP is published on the selected host port."; secondary: true; caption: true }
+    Label { width: parent.width; text: "The selected HTTP port forwards to the container’s port 8080. The runner publishes Ames UDP on the selected host port."; secondary: true; caption: true }
   }
-  Label { width: parent.width; visible: root.problem!=="" && identity.text!==""; text: root.problem; secondary: true; caption: true }
+  Readout { width: parent.width; visible: root.problem!=="" && identity.text!==""; value: root.problem; secondary: true; caption: true }
   CheckField { id: bootConsent; objectName: "key-boot-consent"; width: parent.width; visible: !root.registered; enabled: !root.submitted && !root.service.busy; text: "Boot this identity now with these settings." }
   Flow {
     width: parent.width; spacing: Style.space(8)
-    ActionButton { objectName: "key-register"; text: root.registered ? "Boot submitted" : root.submitted ? "Starting…" : root.service.busy ? "Preparing boot files…" : "Boot ship"; primary: !root.registered; enabled: root.connection && root.connection.access_role==="operator" && Model.hasFeature(root.connection,"key-boot-options") && !root.submitted && !root.service.busy && root.problem==="" && bootConsent.checked; onClicked: {root.submitError="";if(!root.service.createFromKey(root.connection,root.ship,root.keyFile,httpPort.text,amesPort.text,root.selectedPill,bootstrap.kind,storageLocation.rootID,root.destination,runtimeSettings.selectedLoom,root.pasteKey ? keyInput.text.trim() : "",containerResources.memoryGiB,containerResources.cpuCores,runtimeChoice.selectedProfile))root.submitError=root.service.lastError;else keyInput.clear()} }
+    ActionButton { objectName: "key-register"; text: root.registered ? "Boot submitted" : root.submitted ? "Starting…" : root.service.busy ? "Preparing boot files…" : "Boot ship"; primary: !root.registered; enabled: !!root.connection && root.connection.access_role==="operator" && Model.hasFeature(root.connection,"key-boot-options") && !root.submitted && !root.service.busy && root.problem==="" && bootConsent.checked; onClicked: {root.submitError="";if(!root.service.createFromKey(root.connection,root.ship,root.keyFile,httpPort.text,amesPort.text,root.selectedPill,bootstrap.kind,storageLocation.rootID,root.destination,runtimeSettings.selectedLoom,root.pasteKey ? keyInput.text.trim() : "",containerResources.memoryGiB,containerResources.cpuCores,runtimeChoice.selectedProfile))root.submitError=root.service.lastError;else keyInput.clear()} }
     ActionButton {
       objectName: "key-start"
       text: "▶ Start"
@@ -99,6 +99,6 @@ Column {
       }
     }
   }
-  Label { objectName: "key-registration-feedback"; width: parent.width; visible: root.registered || !!root.outcome || root.submitError!==""; text: root.outcome ? root.outcome.message : root.registered ? "Registered “"+root.instanceName+"”. Choose Start when ready." : root.submitError; color: root.registered || root.outcome && root.outcome.status==="succeeded" ? Design.success : root.outcome && root.outcome.status==="submitting" ? Design.accent : Design.danger }
+  Readout { objectName: "key-registration-feedback"; width: parent.width; visible: root.registered || !!root.outcome || root.submitError!==""; value: root.outcome ? root.outcome.message : root.registered ? "Registered “"+root.instanceName+"”. Choose Start when ready." : root.submitError; color: root.registered || root.outcome && root.outcome.status==="succeeded" ? Design.success : root.outcome && root.outcome.status==="submitting" ? Design.accent : Design.danger }
   ActionButton { objectName: "key-register-another"; text: "Register another ship"; visible: root.registered || !!root.outcome && root.outcome.status==="succeeded"; enabled: !root.service.busy; onClicked: {root.service.editRegistration();root.submitError="";root.keyFile="";identity.text="";httpPort.text="";amesPort.text="";customPier.text="";storageLocation.reset();root.advanced=false;bootstrap.reset()} }
 }

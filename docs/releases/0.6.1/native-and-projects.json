@@ -1,0 +1,148 @@
+{
+  "passed": true,
+  "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+  "full_shell": [
+    {
+      "passed": true,
+      "previous_source": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+      "target_source": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+      "checks": {
+        "cold_previous_full_shell": true,
+        "hot_update_same_shell_preferences_and_pin": true,
+        "rescan_preserves_paired_generation": true,
+        "cold_restart_retains_candidate_and_preferences": true
+      },
+      "implementation": "Distribution bootstrap and sealed UI in an isolated stock Omarchy shell. Private names and IPC adapters keep the session separate.",
+      "shell": "Quickshell 0.3.2",
+      "shell_sha256": "d6d99af10ca020ca2c578bc7f67bf674d954efc206012a71af6769c662c37c37",
+      "receipt_sha256": "13766d4cddfaef1c6055dff32b4b8f4b71c9075ce79162689f50c8d23d36fbb0"
+    },
+    {
+      "passed": true,
+      "previous_source": "43a8ae945d9b416145e6a8b4e17b6cea64aa8582",
+      "target_source": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+      "checks": {
+        "cold_previous_full_shell": true,
+        "pin_survives_distribution_update": true,
+        "hot_update_same_shell_preferences_and_pin": true,
+        "pin_rollback_and_follow": true,
+        "rescan_preserves_paired_generation": true,
+        "cold_restart_retains_candidate_and_preferences": true
+      },
+      "implementation": "Distribution bootstrap and sealed UI in an isolated stock Omarchy shell. Private names and IPC adapters keep the session separate.",
+      "shell": "Quickshell 0.3.2",
+      "shell_sha256": "d6d99af10ca020ca2c578bc7f67bf674d954efc206012a71af6769c662c37c37",
+      "receipt_sha256": "8f67595db80f26ae62f0a41539175e94c67e1bf33f29f03a0e56699dc4d74870"
+    }
+  ],
+  "desktop_switch_observations": {
+    "reviewed": true,
+    "contexts": {
+      "0.6.0": {
+        "shell-cold.log": {
+          "invalid_context_warnings": 6,
+          "log_sha256": "58d77a64effec38e6ffa85ec4dca665daa0f72d7ae12c30a2f15807d1054752d"
+        },
+        "shell-restarted.log": {
+          "invalid_context_warnings": 0,
+          "log_sha256": "3c00f12b20234bf552a23a84785e883c40fc231c78275929192e4b23b902f828"
+        }
+      },
+      "RC5 with rollback and return to stable": {
+        "shell-cold.log": {
+          "invalid_context_warnings": 18,
+          "log_sha256": "d923316d4738aee7c17e9d572e9d10cb44b43548cee0674b338032c5410d241d"
+        },
+        "shell-restarted.log": {
+          "invalid_context_warnings": 0,
+          "log_sha256": "ddbc7aa613a05260e223369accb1a156f14fe911bb8af8a07fe40cba13546ccb"
+        }
+      }
+    },
+    "comparison": "docs/releases/0.6.1-rc.4/desktop-warnings.json",
+    "observations": [
+      "Qt logged six invalid-context warnings in the single 0.6.0 hot switch and eighteen across three switches in the pinned trial test. Neither restart emitted that warning. Previous comparisons also saw six on a single switch. No functional failure was observed, and the cause is unresolved.",
+      "Sway with isolated IPC lacks Hyprland services and audio. Shell messages about unavailable shortcuts, plugin search paths and PipeWire are expected in this environment."
+    ]
+  },
+  "desktop_bootstrap_qml": {
+    "passed": true,
+    "log_sha256": "c6b03e68b000771f7d9042343240d418c317f66f80525b49b16aa5a5ab236789"
+  },
+  "ui_checks": [
+    {
+      "test": "test-project-workspace-ui.py",
+      "log_sha256": "4bd20e06a51c7976d2bf0f4457c1b3cffa0bfce29986f10d907afcda84d0a72c",
+      "passed": true
+    },
+    {
+      "test": "test-container-resources-ui.py",
+      "log_sha256": "e59497021c86cd3f3a126cf2951f6f84df65c0709f07dd71f4a25c66738a6440",
+      "passed": true
+    },
+    {
+      "test": "test-project-networks-offscreen.py",
+      "log_sha256": "ee739db9a75ac73055205f4a2c21914cd27396e30030d00257745c3c5808c0ab",
+      "passed": true
+    },
+    {
+      "test": "test-recordings-offscreen.py",
+      "log_sha256": "1c5b8501abab628280a592325412c9572477ff4d8882498e0a2bc2a9feaa8ab0",
+      "passed": true
+    },
+    {
+      "test": "test-omabit-service-drain-offscreen.py",
+      "log_sha256": "3cf3ad46a720a3a97b08d80cc4110a80ea56967741ed47e06a522149d7fb0c9d",
+      "passed": true
+    },
+    {
+      "test": "test-ui-walkthrough.py",
+      "log_sha256": "d5316547b5487e93b02c439ac459eb5671e669941e2e2d3d8bcec2eeb4016fb7",
+      "passed": true,
+      "views": 144,
+      "palette": "dark",
+      "font_scale": 1
+    },
+    {
+      "test": "test-ui-walkthrough.py",
+      "log_sha256": "767945fdbafe87dbba2e447bea48ad326378bc5785db83c0f9685407b2fbdc61",
+      "passed": true,
+      "views": 144,
+      "palette": "light",
+      "font_scale": 1.25
+    }
+  ],
+  "manifest_projects": {
+    "passed": true,
+    "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+    "launcher": "scripts/qualification/manifest-projects/run.py",
+    "network": "none",
+    "host_sha256": "4860b88bf68d5172e2a344bd6df5baa0cb9611073ed7af632a800af0815b5565",
+    "guest_sha256": "5a2f3cdbb4dc9d419ac7200fd5c1aefab3ddec64fb3435f9591592a538c1ac51",
+    "checks": {
+      "three_fakes_shared_network_loom34_native_socket_and_hard_ship_limits": true,
+      "bidirectional_gall_acknowledgements_over_ames": true,
+      "runner_restart_retains_running_fleet": true,
+      "budgets_alert_without_stopping_or_reconfiguring": true,
+      "brass_pill_built_and_content_tracked": true,
+      "pill_export_matches_collection_hash": true,
+      "stopped_whole_fleet_checkpoint_published": true,
+      "checkpoint_restore_retains_old_copy_settings_and_ames": true,
+      "multiple_checkpoints_one_working_fleet": true,
+      "brass_boot_binnec": true,
+      "brass_boot_donryg-ribwyt": true,
+      "brass_boot_ribser-poltyc": true,
+      "brass_boot_doznec-donryg-ribwyt": true,
+      "brass_boot_doznec-ribser-poltyc": true,
+      "all_eight_conventional_fake_codes_observed": true,
+      "explicit_dispose_retains_checkpoints": true,
+      "explicit_delete_removes_owned_containers_network_and_copies": true
+    },
+    "seconds": {
+      "first_boot_seconds": 229.953,
+      "brass_seconds": 24.49,
+      "checkpoint_boot_seconds": 10.392
+    },
+    "scope": "Fresh fake fleet in one offline VM. Connected to the local native socket. No application-level exchange over that socket, private Azimuth chain or real livenet test."
+  }
+}

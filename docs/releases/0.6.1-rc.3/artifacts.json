@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "candidate": "0.6.1-rc.3",
+  "source_commit": "e8914e9526202e2da0ddec36b00c2b058e59ebcb",
+  "state_schema": 68,
+  "built_utc": "2026-12-04T07:53:58.800804+00:00",
+  "artifacts": [
+    {
+      "name": "omabit-0.6.1-rc.3-linux-amd64.tar.gz",
+      "bytes": 37122962,
+      "sha256": "a9c1121c6e8db4052471101e11de5b51a8e62bd0a7687f72f326e1c0bc74142e"
+    },
+    {
+      "name": "omabit-linux-amd64",
+      "bytes": 26891898,
+      "sha256": "b1168599d2acd3a469bf42d81ccfc34553bec28c26281d1fbd850cae50e03160"
+    },
+    {
+      "name": "omabit-recommended-apps-0.6.1-rc.3.pill",
+      "bytes": 59351751,
+      "sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62"
+    },
+    {
+      "name": "omabit-skills-0.6.1-rc.3.tar.gz",
+      "bytes": 73894,
+      "sha256": "7c0f83a466247a8e661772007985779318550a30a7a6babd18f50055e1927e9f"
+    },
+    {
+      "name": "urbit-collector-linux-amd64",
+      "bytes": 13268088,
+      "sha256": "e36b320d8fce65844e78dbc50a27ae41c4ffa35a30af444aa35ba3d3abbe6700"
+    },
+    {
+      "name": "urbit-runner-linux-amd64",
+      "bytes": 30474764,
+      "sha256": "d8b2b26c973004a35b13a48760c4736633024305d33e076eea37aaa61378a97d"
+    }
+  ],
+  "verification": [
+    "external checksums",
+    "every archived file checksum",
+    "matching archive and standalone binaries",
+    "clean VCS stamps",
+    "schema68 command",
+    "packaged timing/recovery guides",
+    "matching plugin version and wait UI"
+  ],
+  "status": "experimental local artifacts; not published, installed or stable-qualified",
+  "local_assets": "/home/thelifeandtimes/repos/omabit/build/maintenance-wait-061-review/assets/0.6.1-rc.3"
+}

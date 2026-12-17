@@ -10,6 +10,17 @@ The collector selects runners; the runner owns piers and runtime operations.
 A local desktop profile does not isolate the remote runner or its ships. Honor the
 user's excluded ships, hosts and directories without probing them.
 
+When Agent Help supplies an absolute skill path, use that bundle's guides,
+tools, profile environment and configuration together. Check the release,
+source commit and SKILLS.json digest before using any other copy or MCP
+guidance. A profile with local setup disabled uses its own collector
+`runners` registry. A host-wide `setup-status` can describe a different install.
+
+For repository infrastructure as code, `omabit.manifest`, configurable fake
+fleets, parallel starts, checkpoints, brass pills or project dashboards, read
+[manifest projects](references/manifest-projects.md). Use its matching `omabit
+project` CLI/MCP contract; legacy project commands have different IDs and limits.
+
 For container RAM/CPU changes and OOM recovery, read
 [operations](references/operations.md#container-ram-and-cpu-limits-040). Resource
 changes require a stopped ship and a capable runner; retain its pier.
@@ -80,10 +91,12 @@ ID, instance ID, current configuration revision and the intended filesystem obje
 Current managed fakes have container-local Ames: a common project directory does
 not connect them. Do not infer networking support from a path or shared identity;
 use the project capability and the project/member IDs to select a shared Docker
-namespace. Project members support start/stop, logs, code and resource observations;
-ordinary maintenance/import actions are not yet supported for project members.
+namespace. In the monitor, expand **Projects** under the runner. Manifest members
+open their own project observations. Use the project ID, generation and member ID
+to distinguish them from ordinary and legacy ships with the same name. Legacy
+members support start/stop, logs, code and resource observations.
 
-- For fake-galaxy planning, reservations, lifecycle actions or saved project status, read
+- For legacy fake-galaxy planning, reservations, lifecycle actions or saved project status, read
   [project review](references/projects.md).
 - For private local chain/genesis/contracts review, reservations or sealed input inspection, read
   [private-chain review](references/private-chains.md). Its offline plan does not

@@ -15,8 +15,8 @@ Column {
   spacing:Style.space(10)
   onActiveChanged:{code.text="";loginId="";if(active&&connections)connections.refresh()}
   Label {width:parent.width;text:"Remotely Hosted Urbits";font.pixelSize:Style.space(19);font.bold:true}
-  Label {width:parent.width;secondary:true;text:"Sign in once to a ship hosted elsewhere, then approve its plugins in Application Connections."}
-  Label {width:parent.width;visible:!!connections&&connections.message!=="";text:connections?connections.message:"";color:connections&&connections.failed?Design.danger:Design.ink}
+  Label {width:parent.width;secondary:true;text:"Sign in here, then choose plugins in Application Connections."}
+  Readout {width:parent.width;visible:!!connections&&connections.message!=="";value:connections?connections.message:"";color:connections&&connections.failed?Design.danger:Design.ink}
   Label {width:parent.width;visible:root.hosted.length===0;secondary:true;text:"No hosted ships yet."}
   Flow {
     width:parent.width;spacing:Style.space(10)

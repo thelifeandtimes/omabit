@@ -7,12 +7,13 @@ Card {
   id: root
   property var service: null
   property bool active: false
+  property bool showNotice: true
   property bool inspected: false
   readonly property var updater: service ? service.serviceUpgrade : null
   readonly property bool eligible: !!service && service.localSetupAllowed && !!service.localSetupStatus
     && (service.localSetupStatus.host_present || service.localSetupStatus.ready)
   signal openRequested()
-  visible: eligible && !!updater && (updater.busy || !!updater.error || !updater.status || updater.status.available)
+  visible: eligible && !!updater && (updater.busy || (showNotice && (!!updater.error || !updater.status || updater.status.available)))
   implicitHeight: body.implicitHeight + Style.space(24)
   function inspect() {
     if (active && eligible && !inspected && updater && updater.check()) inspected=true
@@ -31,9 +32,9 @@ Card {
     id: body
     anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top
     anchors.margins:Style.space(12);spacing:Style.space(8)
-    Label {
+    Readout {
       width:parent.width;secondary:true
-      text:root.updater && root.updater.error ? "A dependency update needs attention. Open it to check or retry."
+      value:root.updater && root.updater.error ? "A dependency update needs attention. Open it to check or retry."
         : root.updater && root.updater.busy ? root.updater.message
         : root.updater && root.updater.status && root.updater.status.available
           ? "Updated Omabit tools are ready. Finish updating this computer’s runner."

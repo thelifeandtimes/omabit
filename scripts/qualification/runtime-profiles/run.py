@@ -141,9 +141,9 @@ def main():
  for n in ('shell.qml','desktop.py','fleet_guest.py','fleet_client.py','desk_guest.py'):shutil.copy2(SUPPORT/n,payload/n)
  guest=(HERE/'guest.py').read_text() if a.case!='upgrade' else (SUPPORT/'guest.py').read_text()
  if a.case=='upgrade':
-  # rc.3 upgrades must retain an already selected reviewed runtime and its
+  # Upgrades from releases with reviewed profiles must retain an already selected reviewed runtime and its
   # installed archive, as well as the ordinary running/stopped fixture ships.
-  if previous=='0.6.0-rc.3':
+  if previous in ('0.6.0-rc.3','0.6.0','0.6.1-rc.5'):
    before=" host=install(PREVIOUS)\n"
    selected=""" host=install(PREVIOUS)
  run([tool(PREVIOUS,'urbit-runner'),'runtime-profile-install','--profile','vere-4.6-jsonfix-0774857c','--archive',I/'jsonfix.tar.gz'],True)

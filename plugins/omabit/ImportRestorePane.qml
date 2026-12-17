@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls as Controls
 import qs.Commons
 import "Model.js" as Model
+import "Display.js" as Display
 
 Column {
   id: root
@@ -37,7 +38,7 @@ Column {
     Label { width:parent.width;visible:!root.current && !root.unresolved;text:"This review is no longer current. Refresh the stopped import and review it again.";color:Design.warning }
     ActionButton { objectName:"restore-close-review";quiet:true;text:"Close review";visible:!root.unresolved;enabled:!root.service.busy;onClicked:root.controller.review=null }
   }
-  Label { objectName:"restore-error";width:parent.width;visible:root.problem!=="";text:root.problem;color:Design.warning }
+  Readout { objectName:"restore-error";width:parent.width;visible:root.problem!=="";value:root.problem;color:Design.warning }
   Repeater {
     model:root.history
     Column {
@@ -45,11 +46,21 @@ Column {
       required property var modelData
       objectName:"restore-receipt-"+modelData.request
       width:root.width;spacing:Style.space(6)
-      Label { width:parent.width;text:receipt.modelData.target.ship+" · "+receipt.modelData.target.instance+" · "+({succeeded:"Restored",queued:"Restoring",running:"Restoring",submitting:"Submitting",uncertain:"Checking result",failed:"Needs review",interrupted:"Needs review",canceled:"Canceled",rejected:"Not submitted"})[receipt.modelData.status];font.bold:true }
-      Label { objectName:"restore-receipt-message";width:parent.width;text:receipt.modelData.message; color:receipt.modelData.status==="succeeded" ? Design.success : Design.muted }
-      Label { width:parent.width;text:(receipt.modelData.status==="succeeded" ? "Restored source: " : "Reviewed source location: ")+receipt.modelData.plan.restore_to+"\nArchive destination: "+receipt.modelData.plan.retain_at;caption:true }
-      Label { width:parent.width;visible:!root.controller.terminal(receipt.modelData.status);text:"Keep this request while its result is uncertain. Refresh the runner or check Activity; another restoration will not be submitted automatically.";caption:true;secondary:true }
-      Label { objectName:"restore-request-id";width:parent.width;text:"Request: "+receipt.modelData.request;caption:true;secondary:true }
+      Readout {
+        objectName:"restore-request-id";width:parent.width;font.bold:true
+        readonly property var target:receipt.modelData.target
+        value:target.ship+(target.instance===target.ship.replace(/^~/,"") ? "" : " · "+target.instance)
+          +" · "+({succeeded:"Restored",queued:"Restoring",running:"Restoring",submitting:"Submitting",uncertain:"Checking result",failed:"Needs review",interrupted:"Needs review",canceled:"Canceled",rejected:"Not submitted"})[receipt.modelData.status]
+        hint:target.ship+" · "+target.instance+"\nRestoration request\n"+receipt.modelData.request
+      }
+      Readout { objectName:"restore-receipt-message";width:parent.width;value:receipt.modelData.message; color:receipt.modelData.status==="succeeded" ? Design.success : Design.muted }
+      Readout {
+        width:parent.width;caption:true
+        text:(receipt.modelData.status==="succeeded" ? "Restored source · " : "Reviewed source · ")+Display.path(receipt.modelData.plan.restore_to)
+          +"\nArchive · "+Display.path(receipt.modelData.plan.retain_at)
+        hint:receipt.modelData.plan.restore_to+"\n"+receipt.modelData.plan.retain_at
+      }
+      Label { width:parent.width;visible:!root.controller.terminal(receipt.modelData.status);text:"Refresh the runner or check Activity. Hover over the ship name for the request ID. Omabit won’t retry automatically.";caption:true;secondary:true }
       ActionButton { objectName:"restore-review-again";text:"Review restoration again";quiet:true;visible:root.controller.canReviewAgain(receipt.modelData);enabled:!root.service.busy;onClicked:root.controller.reviewAgain(receipt.modelData) }
       ActionButton { objectName:"restore-inspect-source";text:"Inspect restored pier…";quiet:true;visible:receipt.modelData.status==="succeeded";enabled:!root.service.busy && root.service.observing && Model.available(root.connection,root.service.now) && root.connection.access_role==="operator" && Model.hasFeature(root.connection,"guided-pier-import");onClicked:root.inspectRequested(receipt.modelData.plan.restore_to) }
     }

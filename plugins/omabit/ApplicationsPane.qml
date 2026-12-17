@@ -20,6 +20,27 @@ Column {
   readonly property var otherAttempts:connections ? connections.attempts.filter(function(a){return !connections.plugins.some(function(p){return root.attempt(p)===a})}) : []
   property var approvals: ({})
   spacing: Style.space(10)
+  // Keep authorization keyed to the original binding, including for a
+  // runner or plugin that is no longer installed on this desktop.
+  function runnerLabel(id) {
+    var entries=(service.connections || [])
+    var c=entries.find(function(r){return r.runner_id===id})
+    if (c) {
+      var alias=Model.runnerTitle(c,service.runnerPreferences)
+      return alias===c.name ? alias : alias+" ("+c.name+")"
+    }
+    var ids=[]
+    otherPermissions.forEach(function(p){
+      var key=p.binding.runner_id
+      if (!entries.some(function(r){return r.runner_id===key}) && ids.indexOf(key)<0) ids.push(key)
+    })
+    return ids.length>1 ? "Unlisted runner "+(ids.indexOf(id)+1) : "Unlisted runner"
+  }
+  function pluginLabel(target) {
+    var plugin=connections.plugins.find(function(p){return Routes.equal(p.target,target)})
+    return plugin && plugin.name ? plugin.name : target.plugin_id
+  }
+  function pluginHint(target) { return target.plugin_id+" · "+target.profile }
   function approvalKey(plugin) { return selectionKey+"|"+plugin.target.plugin_id+"|"+plugin.target.profile+"|"+plugin.target.artifact_sha256 }
   function attempt(plugin) {
     if (!selectedShip || !connections) return null
@@ -38,7 +59,7 @@ Column {
   Connections { target:root.connections; function onSnapshotRevisionChanged() {root.resetReview()} }
 
   Label { width:parent.width;text:"Application Connections";font.pixelSize:Style.space(19);font.bold:true }
-  Label { width:parent.width;secondary:true;text:"Choose a ship and the plugins that may connect to it. Each gets its own sign-in. Fleet permissions allow connection and reconnection across the ship's verified URLs." }
+  Label { width:parent.width;secondary:true;text:"Choose which plugins can sign in to this ship. Each gets a separate session." }
   RowLayout {
     width:parent.width
     Label { Layout.fillWidth:true;text:"Ship";font.bold:true }
@@ -49,9 +70,9 @@ Column {
     model:root.choices.map(function(s){return {label:(s.label||s.name)+" · "+s.ship+(s.managed ? " · "+s.managed.runner : "")}})
     textRole:"label";enabled:root.available
   }
-  Label { width:parent.width;caption:true;secondary:true;text:root.automatic ? "Omabit chooses a reachable URL for this ship. Registered addresses are in Setup → Ship URLs." : root.selectedShip?root.selectedShip.origin:"No accessible ships yet. Start a fleet ship or add a remotely hosted Urbit." }
+  Readout { width:parent.width;caption:true;secondary:true;value:root.automatic ? "Omabit signs in and reconnects over verified URLs. Select the ship in Fleet to review Ship URLs." : root.selectedShip?root.selectedShip.origin:"No accessible ships yet. Start a fleet ship or add a remotely hosted Urbit." }
   Label {width:parent.width;caption:true;secondary:true;visible:root.automatic && !!connections && connections.operation==="read-review";text:"Verifying this ship and its saved permissions…"}
-  Label { objectName:"apps-message";width:parent.width;visible:!!root.connections&&root.connections.message!=="";text:root.connections?root.connections.message:"";color:root.connections&&root.connections.failed?Design.danger:Design.ink }
+  Readout { objectName:"apps-message";width:parent.width;visible:!!root.connections&&root.connections.message!=="";value:root.connections?root.connections.message:"";color:root.connections&&root.connections.failed?Design.danger:Design.ink }
   Label { width:parent.width;caption:true;secondary:true;visible:!!root.selectedShip;text:"Approved plugins can use your ship identity across apps. Eyre sessions currently have access across desks." }
   Label { width:parent.width;secondary:true;visible:!!root.connections&&root.connections.fresh&&root.connections.plugins.length===0;text:"No installed plugins declare an Omabit connection integration yet. Plugins can also use their own direct sign-in." }
   Repeater {
@@ -74,13 +95,12 @@ Column {
         id:content;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:Style.space(10);spacing:Style.space(6)
         RowLayout {
           width:parent.width;spacing:Style.space(8)
-          Label {
+          Readout {
             objectName:"apps-title-"+row.modelData.target.plugin_id
             Layout.fillWidth:true;Layout.minimumWidth:0
-            text:(row.modelData.name||row.modelData.target.plugin_id)+(row.requested?" · requested":"")
+            value:(row.modelData.name||row.modelData.target.plugin_id)+(row.requested?" · requested":"")
             font.bold:true;wrapMode:Text.NoWrap;elide:Text.ElideRight
-            HoverHandler { id:titleHover }
-            Hint { text:parent.text;visible:titleHover.hovered }
+            hint:value+"\n"+root.pluginHint(row.modelData.target)
           }
           SwitchField {
             id:approval
@@ -123,8 +143,10 @@ Column {
       RowLayout {
         id:savedContent;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:Style.space(12);spacing:Style.space(10)
         Column {Layout.fillWidth:true;Layout.minimumWidth:0;spacing:Style.space(4)
-          Label {width:parent.width;text:modelData.binding.ship+" · "+modelData.target.plugin_id;font.bold:true;wrapMode:Text.WrapAnywhere}
-          Label {width:parent.width;text:modelData.binding.runner_id+" / "+modelData.binding.target.instance_id+" · "+modelData.target.profile;caption:true;secondary:true;wrapMode:Text.WrapAnywhere}
+          Readout {width:parent.width;value:modelData.binding.ship+" · "+root.pluginLabel(modelData.target);hint:root.pluginHint(modelData.target);font.bold:true;wrapMode:Text.WrapAnywhere}
+          Readout {width:parent.width;value:root.runnerLabel(modelData.binding.runner_id)+" / "+modelData.binding.target.instance_id+" · "+modelData.target.profile
+            hint:modelData.binding.runner_id+" / "+modelData.binding.target.instance_id+" · "+modelData.target.profile
+            caption:true;secondary:true;wrapMode:Text.WrapAnywhere}
         }
         ActionButton {objectName:"apps-revoke-"+modelData.binding.target.instance_id+"-"+modelData.target.plugin_id;text:"Revoke";compact:true;enabled:root.available;onClicked:root.connections.revoke(modelData)}
       }
@@ -140,9 +162,9 @@ Column {
       RowLayout {
         id:recoveryContent;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:Style.space(12);spacing:Style.space(10)
         Column {Layout.fillWidth:true;Layout.minimumWidth:0;spacing:Style.space(4)
-          Label {width:parent.width;text:modelData.ship+" · "+modelData.target.plugin_id;font.bold:true;wrapMode:Text.WrapAnywhere}
+          Readout {width:parent.width;value:modelData.ship+" · "+root.pluginLabel(modelData.target);hint:root.pluginHint(modelData.target);font.bold:true;wrapMode:Text.WrapAnywhere}
           Label {width:parent.width;text:modelData.origin;caption:true;secondary:true;wrapMode:Text.WrapAnywhere}
-          Label {width:parent.width;text:modelData.phase==="retiring" && modelData.replacement && modelData.replacement.successor_id ? "Previous connection; cleanup pending" : modelData.phase;caption:true;secondary:true;wrapMode:Text.WordWrap}
+          Readout {width:parent.width;value:modelData.phase==="retiring" && modelData.replacement && modelData.replacement.successor_id ? "Previous connection · cleanup pending" : String(modelData.phase || "Unknown").replace(/[_-]+/g," ");caption:true;secondary:true;wrapMode:Text.WordWrap}
         }
         ActionButton {objectName:"apps-recovery-"+modelData.request_id;text:next==="app-disconnect" ? "Disconnect" : next==="app-fleet-reconnect" ? "Reconnect" : next==="app-reconcile" ? "Finish disconnect" : next==="app-archive" ? "Archive" : "Recover";compact:true;enabled:root.available && !!next;onClicked:root.connections.act(modelData,next)}
       }

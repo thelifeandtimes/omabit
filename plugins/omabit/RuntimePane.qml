@@ -128,6 +128,7 @@ Column {
         ActionButton { objectName:"runtime-logs-refresh";text:"↻";compact:true;quiet:true;Layout.preferredWidth:Style.space(30);enabled:root.readable;hint:root.running ? "The current reader is updating output; pause for a one-shot refresh" : "Refresh logs";Accessible.name:"Refresh logs";onClicked:root.refresh() }
       }
       Flow {
+        visible:root.readable || !!root.logs
         width:parent.width;spacing:Style.space(8)
         SwitchField {
           id: priorityToggle
@@ -138,20 +139,25 @@ Column {
           Hint { text:"Priority logs match error/warning text in the available tail, with surrounding lines for context. This filter does not determine ship health.";visible:priorityToggle.hovered }
         }
       }
-      Label { objectName:"runtime-reported-comet";width:parent.width;visible:root.readable && !!root.reportedComet && !!root.instance && root.instance.mode==="comet" && !root.instance.ship;text:"Vere reported "+root.reportedComet+" · verifying startup";color:Design.accent }
-      Label { objectName:"runtime-log-error";width:parent.width;color:Design.danger;text:root.error ? "Log connection: "+root.error : "";visible:text!=="" }
-      Label { width:parent.width;caption:true;secondary:true;wrapMode:Text.NoWrap;elide:Text.ElideRight;text:!root.readable ? "Logs need an available operator connection and an updated runner." : root.blocked ? "Log updates stopped · Refresh logs after reviewing the error." : !root.logs ? (root.following ? "Waiting for runtime output…" : "Updates paused · Refresh logs to read once.") : root.logs.source==="none" ? "No runtime log is available yet." : (root.logs.source==="retained" ? "Retained output from a removed container" : "Latest container output")+" · "+Model.humanTime(root.logs.observed_at,root.service.now)+(root.logs.truncated ? " · tail truncated" : "")+(!root.following ? " · paused" : "") }
+      Readout { objectName:"runtime-reported-comet";width:parent.width;visible:root.readable && !!root.reportedComet && !!root.instance && root.instance.mode==="comet" && !root.instance.ship;value:"Vere reported "+root.reportedComet+" · verifying startup";color:Design.accent }
+      Readout { objectName:"runtime-log-error";width:parent.width;color:Design.danger;value:root.error ? "Log connection: "+root.error : "";visible:text!=="" }
+      Label {
+        width:parent.width;caption:true;secondary:true
+        text:!root.readable ? "Logs need an available operator connection and an updated runner."
+          : root.blocked ? "Log updates stopped. Review the error, then refresh."
+          : !root.logs ? (root.following ? "Waiting for runtime output…" : "Updates paused. Refresh to read once.")
+          : root.logs.source==="none" ? "No runtime log is available yet."
+          : (root.logs.source==="retained" ? "Saved output from a removed container" : "Latest container output")
+            +" · "+Model.humanTime(root.logs.observed_at,root.service.now)
+            +(root.logs.truncated ? " · tail truncated" : "")+(!root.following ? " · paused" : "")
+      }
       Label { objectName:"runtime-log-filter-status";width:parent.width;caption:true;secondary:true;visible:root.priorityOnly && !!root.logs;text:!root.logs ? "" : root.displayedLines.length ? "Priority logs with context · "+root.displayedLines.length+" of "+root.logs.lines.length+" lines" : "No priority entries in the latest "+root.logs.lines.length+" log lines. Turn off Priority logs only to see all available output." }
       Controls.ScrollView {
         width:parent.width;height:Style.space(250);visible:root.displayedLines.length>0
         contentWidth:availableWidth
-        Controls.TextArea {
+        LogTextArea {
           objectName:"runtime-log-text"
-          text:root.displayedLines.join("\n")
-          textFormat:TextEdit.PlainText;readOnly:true;selectByMouse:true;wrapMode:TextEdit.WrapAnywhere
-          color:Design.ink;selectionColor:Design.accent;selectedTextColor:Design.background
-          font.family:"monospace";font.pixelSize:Style.space(12)
-          background:Rectangle {color:Design.background;radius:Style.space(5)}
+          source:({text:root.displayedLines.join("\n"),verbatim:false})
           onTextChanged:if(root.following)cursorPosition=length
         }
       }

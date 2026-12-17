@@ -21,6 +21,7 @@ func MoveStopped(ctx context.Context, source, destination *Client, sourceRunner,
 	}
 	settingsHandoff := true
 	resourcesHandoff := true
+	extendedResourcesHandoff := true
 	profilesHandoff := true
 	for _, endpoint := range []struct {
 		c  *Client
@@ -36,6 +37,7 @@ func MoveStopped(ctx context.Context, source, destination *Client, sourceRunner,
 		profilesHandoff = profilesHandoff && slices.Contains(h.Features, protocol.RuntimeProfilesFeature)
 		settingsHandoff = settingsHandoff && slices.Contains(h.Features, protocol.RuntimeSettingsHandoffFeature)
 		resourcesHandoff = resourcesHandoff && slices.Contains(h.Features, protocol.ContainerResourcesFeature)
+		extendedResourcesHandoff = extendedResourcesHandoff && slices.Contains(h.Features, protocol.ExtendedContainerResourcesFeature)
 	}
 	// Inspect the selected revision before any mutation. Old collectors are also
 	// fenced by the source endpoint when they omit this capability acknowledgement.
@@ -69,6 +71,13 @@ func MoveStopped(ctx context.Context, source, destination *Client, sourceRunner,
 			return zero, err
 		}
 		req.DestinationRuntimeProfiles = true
+	}
+	req.DestinationExtendedContainerResources = false
+	if settings.MemoryGiB > protocol.LegacyMaxMemoryGiB {
+		if !extendedResourcesHandoff {
+			return zero, errors.New("update both runners for container-resources-v2 before moving a ship above 16 GiB")
+		}
+		req.DestinationExtendedContainerResources = true
 	}
 	req.DestinationContainerResources = false
 	if protocol.NondefaultContainerResources(settings.MemoryGiB, settings.CPUCores) {

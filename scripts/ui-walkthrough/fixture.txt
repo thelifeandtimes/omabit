@@ -1,0 +1,76 @@
+property bool activationEnabled:true
+  readonly property string digest:"3bf9ae80".repeat(8)
+  readonly property string directory:"/home/preview/.local/share/agents/skills"
+  property var agentHelp:({
+    profile:"preview", target:directory, tracked:[], error:"", message:"", busy:false,
+    refresh:function(){}, following:function(){return null},
+    value:{
+      bundle:{version:applicationVersion, source_commit:digest.slice(0,40)},
+      agent:"OpenCode", problem:"", target:directory, manifest_sha256:digest,
+      skills:["omabit-operator","omabit-app-developer","omabit-plugin-developer"].map(function(s,i){
+        return {name:s,target:root.directory+"/"+s,action:i===0?"none":i===1?"update":"install",
+          state:i===2?"available":i?"update-available":"installed", current:i===2?null:{version:i?"0.6.0":root.applicationVersion,source_commit:root.digest.slice(0,40)}}
+      })
+    }
+  })
+  function examples() {
+    var list=inventory(), local=list[0], ship=local.snapshot.instances[0], stamp=new Date().toISOString()
+    var op={kind:"pack",id:"op-"+digest.slice(0,32),instance_id:ship.id,request_id:"req-"+digest.slice(0,32),
+            actor:"operator",status:"failed",message:"Insufficient memory for image sha256:"+digest+". Raise the limit before retrying.",
+            created_at:stamp,finished_at:stamp}
+    local.runner_id="runner-"+digest.slice(0,32)
+    local.snapshot.operations=[op]
+    local.snapshot.incidents=[{id:"incident-"+digest.slice(0,32),active:true,instance_id:ship.id,code:"maintenance_failed",message:"Review the last pack.",observed_at:stamp}]
+    local.snapshot.instances[1].project_id="project-old"
+    local.snapshot.instances[1].project_label="legacy"
+    ship.config.http_port=8080
+    ship.epochs={source:"vere-4.6-epoch-v2",pier_id:digest.slice(0,32),observed_at:stamp,digest:digest,
+      entries:["0i0","0i9007199254740992","0i9007199254740993","0i18446744073709551615"].map(function(value,index){
+        return {name:value,logical_bytes:734003200+index*209715200,allocated_bytes:8192,file_count:index===0?4:5,
+          digest:root.digest,shared_files:false,snapshot_bytes:index===0?0:2048,protected:index>=2}
+      })}
+    ship.epoch_history=ship.epochs.entries.slice(1).map(function(entry){return {name:entry.name,rolled_at:stamp}})
+    ship.last_roll={kind:"roll",finished_at:stamp,before_pier_bytes:5212345600,after_pier_bytes:5900000000,
+      created_epoch:ship.epochs.entries[3].name,epochs_after:ship.epochs.entries.map(function(entry){return entry.name})}
+    ship.pruning={finished_at:stamp,cutoff:"0i83527834962349",removed_files:9,expected_files:9,
+      removed_epochs:["0i12370285473929","0i83527834962349"],retained_epochs:ship.last_roll.epochs_after}
+    ship.pier_path="fakeships/development/with-a-long-workspace-name/preview-publisher"
+    ship.schedule={instance_revision:1,config:{enabled:true,action:"pack",weekdays:[1,3,5],hour_utc:11,minute_utc:30,
+      stop_running:true,resume:true,window_minutes:90},next_slot:new Date(Date.now()+7200000).toISOString()}
+    list.forEach(function(c){c.snapshot.piers={candidates:[],error:""}})
+    ship.runtime_status={observed_image_id:"sha256:"+digest,requested_runtime:{id:"local-"+digest.slice(0,56)},launch_runtime:{id:"vere-4.6-5a7614f"},
+      native_control_socket:"/srv/urbit/piers/"+ship.pier_path+"/.urb/conn.sock",
+      container_id:digest,container_kind:"runtime",observed_at:stamp,last_operation:op,running:false,exit_code:137,oom_killed:true}
+    ship.observed_state="stopped"
+    list[1].name="preview-remote-with-an-unusually-long-connection-name-for-testing"
+    return list
+  }
+  function activeExamples() {
+    var list=examples(), c=list[0], i=c.snapshot.instances[0], stamp=new Date().toISOString()
+    i.observed_state="running";i.desired_state="running";i.health="healthy"
+    i.runtime_status={running:true,initialized:true,launch_loom:33,launch_memory_gib:4,launch_cpu_cores:2,
+      container_id:digest,container_kind:"runtime",observed_at:stamp}
+    i.config.loom=33
+    i.resources={source:"docker-stats-v1.47",status:"fresh",container_id:digest,observed_at:stamp,pids_current:20,
+      memory_current_bytes:1644167168,memory_limit_bytes:4294967296,cpu_usage_percent:45.2,cpu_limit_cores:2}
+    var k=c.runner_id+"/"+i.id, mem={}, cpu={}
+    mem[k]=[];cpu[k]=[]
+    for (var n=0;n<28;n++) {
+      var t=Date.now()-(27-n)*10000
+      mem[k].push({time:t,value:Math.round(1200000000+400000000*n/28+150000000*Math.sin(n/3)),limit:4294967296,container:digest})
+      cpu[k].push({time:t,value:20+10*Math.sin(n/3)+n*0.9,limit:200,container:digest})
+    }
+    memoryHistory=mem;cpuHistory=cpu
+    return list
+  }
+  function appExamples() {
+    var a=applicationConnections
+    var target={plugin_id:"thelifeandtimes.example",profile:"development",artifact_sha256:digest}
+    a.message=""
+    a.ships=[{id:"hosted-"+digest,ship:"~bus",name:"Remote",origin:"https://bus.example.invalid",status:"session_stored"}]
+    a.plugins=[{target:target,name:"Example integration",status:"available"}]
+    a.permissions={entries:[{allowed:true,binding:{runner_id:connections[0].runner_id,
+      ship:"~zod",target:{instance_id:"preview-publisher"}},target:target}]}
+    a.attempts=[{target:target,request_id:"req-"+digest,origin:"https://old.example.invalid",ship:"~nec",
+      phase:"recovery_required",next_actions:["app-archive"]}]
+  }

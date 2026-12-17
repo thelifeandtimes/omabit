@@ -19,6 +19,6 @@ Column {
     currentIndex: root.loomChoices.indexOf(root.selectedLoom)
     onActivated: { root.selectedLoom=root.loomChoices[currentIndex]; root.edited() }
   }
-  Label { width: parent.width; text: "Address space is not resident memory (RSS). Container RAM has a separate limit (4 GiB by default). Check host capacity and container usage separately."; caption: true; secondary: true }
-  Label { width: parent.width; visible: !root.supported; text: "Update this runner for configurable loom (runtime-settings). Existing settings are preserved."; caption: true; color: Design.warning }
+  Label { width:parent.width;text:"Loom sets the address space. Container RAM is capped separately at 4 GiB by default.";caption:true;secondary:true }
+  Label { width:parent.width;visible:!root.supported;text:"Update this runner to change loom. Existing settings are preserved.";caption:true;color:Design.warning }
 }

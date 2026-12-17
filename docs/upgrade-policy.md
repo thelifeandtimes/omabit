@@ -1,5 +1,85 @@
 # Stable-release upgrade requirement
 
+## 0.6.1 local owner-user upgrades
+
+The direct stable support window is **0.6.0 (schema 67) → 0.6.1 (schema 69)**
+on Linux/amd64. The local 0.6.1-rc.5 trial also uses schema 69. Earlier stable
+releases follow the documented steps through 0.6.0. Use matching desktop,
+CLI, collector and runner artifacts. Update the desktop first, then explicitly
+authorize the management service update. This keeps the engine running and
+leaves ship runtime pins and the network driver alone.
+
+Preserve the management database, installed runtime profiles, any `workspaces/`
+tree and separate pier backups. The workspace tree includes its own piers and
+checkpoint data. Keep compatible binaries after migration. Selecting an older
+desktop cannot reverse it. Retry an interrupted update with the same verified
+target. Never lower the schema, erase state or re-enroll to complete an update.
+See the [release notes](releases/0.6.1/notes.md) and
+[qualification record](releases/0.6.1/qualification.json) for scope and limits.
+The candidate sections below describe earlier stages of this work.
+
+## Desktop project navigation and followed skills
+
+This desktop change keeps runner schema 69 and its existing compatibility
+window. The optional `agentSkills` value in the profile's `panel.ini` records
+explicit follow choices. An absent value authorizes no agent-directory writes.
+Earlier panels can ignore it. Reverting a panel leaves installed agent copies
+in place. Recheck them in **Setup → Agent Help and skills** before a manual
+downgrade. Standalone panel replacements include verified guides in their
+existing atomic installation transaction. See [skill updates](agent-skills.md).
+
+## Experimental 0.6.1-rc.4: manifest projects, schema69
+
+The [manifest-project guide](manifest-projects.md) describes a new opt-in fake-only
+workspace API alongside existing managed ships and legacy projects. Schema69 is
+an older-writer fence; historical instance/operation bodies are preserved.
+Workspace journals, piers, checkpoints and the shared artifact collection live
+under the runner state's `workspaces/` directory. Back up that complete directory
+alongside `runner.sqlite` and runtime profiles; a database-only backup does not
+contain project copies or artifacts.
+
+This candidate's experimentation window is Linux/amd64 owner-user runners with
+matching CLI, collector, runner and UI artifacts. Source migration/recovery tests
+cover historical readers and schema68→69 preservation. Fresh disposable runtime
+qualification is recorded with the candidate; this is not an assertion of a
+qualified stable installed-service upgrade. Existing0.6.0 production and manual
+DEV installations remain untouched. Older writers must refuse schema69; never
+lower markers or swap back an old binary alone.
+
+
+## Experimental 0.6.1-rc.2: maintenance recovery and resource admission
+
+The [recovery design](maintenance-recovery-design.md) and
+[owner procedure](maintenance-recovery.md) target local owner-user
+0.6.0/schema67 → 0.6.1-rc.2/schema68 experiments. Schema68 preserves existing rows
+and adds an older-writer fence for recovery journals and RAM ceilings above16GiB.
+Historical omitted limits remain4GiB/two CPUs/no swap. Matching runner, collector
+and UI artifacts are required; an old client cannot authorize a >16GiB handoff.
+
+This is a source-tested candidate window, not a qualified installed-upgrade or
+stable release. Current source tests preserve schema67 maintenance quarantine,
+original operation/runtime bytes, replay and identity. The full installed0.6.0
+upgrade, native desktop activation and real large-pier Vere resource measurements
+remain separate gates. Never lower schema markers, replace a live database, reset
+an enrollment, or downgrade binaries alone. The previous Ames opt-in remains
+available with its existing project limitation; no default driver change occurs.
+
+## Proposed 0.6.1-rc.1: explicit standalone-ship Ames network selection
+
+The [candidate proposal](releases/0.6.1-rc.1/proposal.md) targets published
+0.6.0/schema67 owner-user installations. Persistent formats remain unchanged.
+The new local command stages a recognized engine-unit port-driver choice; normal
+repairs/upgrades preserve it and never restart the engine to activate it. Exact
+unit selection, reversal and interrupted publication have source fixture coverage.
+The independent offline packet probe verifies the UDP mechanism and demonstrates
+that slirp4netns cannot deliver incremental project HTTP forwards. Project runners
+must retain builtin; the opt-in requires acknowledging this limitation.
+
+This is a proposed RC window, not installed-upgrade qualification. Final matching
+artifacts, preserved-state 0.6.0 upgrade, native plugin, CI and real Ames acceptance
+remain gates. No older binary/database rollback, reset, re-enrollment, automatic
+hairpin rule or live service operation is part of this change.
+
 ## 0.6.0: qualified local 0.4.0/0.5.0 → 0.6.0 support window
 
 The exact frozen stable artifacts qualify direct published0.4.0/schema59 and

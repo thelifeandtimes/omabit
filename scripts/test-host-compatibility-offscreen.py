@@ -11,8 +11,8 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = (
-    "ObservationSchedule.qml", "ReaderLifecycle.qml", "Model.js", "HostCompatibility.qml", "HostSetupPane.qml", "ServiceUpgradePane.qml", "RuntimePane.qml", "RuntimeDetails.qml", "ConnectivityStatus.qml", "CardTitle.qml",
-    "MachineUsePane.qml", "SwitchField.qml", "CheckField.qml", "Label.qml",
+    "ObservationSchedule.qml", "ReaderLifecycle.qml", "Model.js", "HostCompatibility.qml", "HostSetupPane.qml", "ServiceUpgradePane.qml", "RuntimePane.qml", "LogTextArea.qml", "RuntimeDetails.qml", "ConnectivityStatus.qml", "CardTitle.qml",
+    "MachineUsePane.qml", "SwitchField.qml", "CheckField.qml", "Label.qml","Readout.qml","Display.js",
     "Design.qml", "ActionButton.qml", "Hint.qml", "StatusBadge.qml", "Card.qml",
 )
 

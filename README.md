@@ -7,8 +7,12 @@ local or remote ships, start and stop them, inspect their health, and manage
 maintenance from a fleet panel. When you need help, **Agent Help opens your
 default Omarchy coding agent with the relevant Omabit instructions and context**.
 
-The current stable release is [0.6.0](https://github.com/thelifeandtimes/omabit/releases/tag/v0.6.0).
-See its [features, upgrade path and tested limits](docs/releases/0.6.0/notes.md).
+The current stable release is [0.6.1](https://github.com/thelifeandtimes/omabit/releases/tag/v0.6.1).
+It adds [repository-defined fake projects](docs/manifest-projects.md), a project
+tree in the fleet panel and [recovery for interrupted maintenance](docs/maintenance-recovery.md).
+See the [release notes and tested limits](docs/releases/0.6.1/notes.md) or
+[try a project on a disposable runner](docs/release-install.md).
+
 Choose an installed Vere runtime for a fresh ship, a stopped-pier import, or an
 explicit stopped-ship runtime change. The CLI also packages owner-provided local
 builds. Runtime pins stay fixed until you explicitly change them; see
@@ -73,11 +77,12 @@ omarchy plugin update thelifeandtimes.omabit
 
 Let the verified desktop bundle load, then review any separate **service update
 in Setup**. Updating the desktop alone does not update a local or remote runner.
-The tested direct 0.6.0 upgrades are from 0.4.0 or 0.5.0 on Linux/AMD64; older installations
-follow their documented intermediate upgrades. Existing enrollments, piers,
+The direct stable path is 0.6.0 → 0.6.1 on Linux/AMD64 local owner-user runners.
+From 0.4.0 or 0.5.0, upgrade to 0.6.0 first. Earlier installations follow their
+documented intermediate upgrades. Existing enrollments, piers,
 settings, history and running/stopped intent must be preserved. Do not reset or
 re-create ships to perform an update. See [upgrade guidance](docs/guided-service-upgrades.md)
-and the [0.6.0 qualification record](docs/releases/0.6.0/qualification.json).
+and the [0.6.1 qualification record](docs/releases/0.6.1/qualification.json).
 
 ## Ask your agent for help
 
@@ -90,8 +95,11 @@ and execution controls. A help request does not itself authorize a repair.
 
 For example: “Explain why this ship is stopped and show me the supported recovery
 steps,” or “Help me build a shared reminders app using a fresh fake project.”
-No global skill installation is needed for the button to work. Setup also offers
-explicit skill installation while preserving custom or edited copies.
+All Help buttons use the active desktop’s verified guides. On a project dashboard,
+**Agent Help** and **Explain this project's deployment** use the same runner,
+project and read-only observation. To use the guides outside Omabit, choose
+**Install once** or **Install and keep updated** in Setup. The latter follows
+newer releases of this profile and preserves edited copies.
 
 The release includes three complete skill directories, each with a `SKILL.md`
 and supporting references:

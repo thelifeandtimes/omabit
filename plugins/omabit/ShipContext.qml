@@ -11,6 +11,6 @@ Flow {
   property string hint: ""
   readonly property real naturalWidth: pathLabel.implicitWidth + spacing + badge.implicitWidth
   spacing: Style.space(7)
-  Label { id: pathLabel; width: Math.min(implicitWidth,root.width); text: root.host + " / " + root.instanceName + " /"; caption: true; secondary: true }
+  Readout { id: pathLabel; width: Math.min(implicitWidth,root.width); value: root.host + "  /  " + root.instanceName; caption: true; secondary: true }
   StatusBadge { id: badge; objectName: "ship-context-status"; text: root.status.toLowerCase()+(root.annotation ? " ("+root.annotation+")" : ""); tone: root.tone; hint: root.hint; flat: true }
 }

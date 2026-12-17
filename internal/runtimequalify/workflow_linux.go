@@ -352,9 +352,14 @@ func (q *qualifier) offlineUtility(ctx context.Context, kind string) error {
 	if _, err := q.control(ctx, i, q.d.times.command, "start"); err != nil {
 		return err
 	}
-	out, err := q.control(ctx, i, q.d.times.pack, "wait")
+	var out string
+	if q.d.managed && (kind == "pack" || kind == "meld" || kind == "comet-pack" || kind == "comet-meld") {
+		out, err = q.waitManagedMaintenance(ctx, i)
+	} else {
+		out, err = q.control(ctx, i, q.d.times.pack, "wait")
+	}
 	if err != nil {
-		return fmt.Errorf("offline %s interrupted or failed; retain for review without retry", kind)
+		return fmt.Errorf("offline %s interrupted or failed; retain for review without retry: %w", kind, err)
 	}
 	c, err := q.inspect(ctx, i)
 	if err != nil {

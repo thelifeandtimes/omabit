@@ -25,6 +25,8 @@ import (
 
 type timings struct{ command, pull, download, ready, poll, stop, cleanup, pack, cleanupCommand time.Duration }
 type dependencies struct {
+	maintenanceWaitPolicy *maintenanceWaitPolicy
+
 	fleetObservation bool // display only; never lifecycle or effect authority
 	runtimeProfile   string
 	memoryGiB        uint8
@@ -68,6 +70,7 @@ type dependencies struct {
 }
 
 type qualifier struct {
+	maintenanceWaitReport       func(protocol.MaintenanceWaitReport) error
 	d                           dependencies
 	r                           Result
 	uid, gid                    int

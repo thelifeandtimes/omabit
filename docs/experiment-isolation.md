@@ -55,6 +55,19 @@ Classify and manifest redundant generated build outputs before reclaiming space;
 retain source, compact evidence and required immutable qualification inputs.
 All production exclusions and other isolation/retention requirements remain.
 
+## Manifest-project RC budget exception — 2026-12-08
+
+The user authorized all four manifest-project stages and a complete experimental
+release candidate without intermediate review, with an aggregate **80 GiB** disk
+cap if needed. The focused offline VM declares at most16 GiB of additional scratch,
+runs a6 GiB guest in a10 GiB/no-swap/three-CPU scope, and uses fresh
+disposable fakes only. Its disks live under the repository's Btrfs
+`build/manifest-labs/`, counted by the aggregate budget; `/tmp` is RAM-backed
+on this host and must not hold the growing VM disk.
+Keep one runtime lab active at a time. This changes no installed service, existing
+ship, manual DEV root, protected identity or ordinary40 GiB default. Retain compact
+evidence and classify generated disks before reclaiming them.
+
 ## Experimental desktop contract
 
 Use separate experimental plugin IDs and visible labels; also isolate every state,

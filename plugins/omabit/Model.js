@@ -416,7 +416,7 @@ function shipGroups(connection) {
     })}
   }).filter(function(group){return group.ships.length > 0}).concat(fleetInstances(connection).filter(function(i){return !!i.project_id}).reduce(function(groups,i){
     var group=groups.filter(function(g){return g.project===i.project_id})[0]
-    if(!group){group={type:"Project · "+i.project_label,project:i.project_id,ships:[]};groups.push(group)}
+    if(!group){group={type:"Project · "+(i.project_label || "Network "+(groups.length+1)),project:i.project_id,ships:[]};groups.push(group)}
     group.ships.push(i);return groups
   },[]))
 }
@@ -441,6 +441,7 @@ function runnerAddress(connection, registrations, preferences) {
 
 function shipStatus(connection, instance, now, observing) {
   if (!observing || !available(connection, now)) return {label: "Unknown", tone: "muted", detail: "Runner unavailable; showing last known ship."}
+  if (instance.project_id && !instance.observed_at) return {label:"Project",tone:"muted",detail:"Reserved project member. Runtime status is unavailable."}
   if (handoffFenced(instance)) return {label:instance.handoff.state==="moved" ? "Moved" : instance.handoff.error ? "Move paused" : "Moving",tone:instance.handoff.error ? "warn" : "muted",detail:instance.handoff.error || instance.handoff.message || "Stopped host move; Start is fenced."}
   if (instance.observed_state === "missing") return {label:"Missing pier",tone:"warn",detail:"The registered directory is missing or replaced. Review discovered piers in Setup → Pier storage; storage will not be recreated automatically."}
   if (instance.recovery_required) return {label: "Recovery", tone: "bad", detail: runtimeDetail(instance)}
@@ -558,14 +559,18 @@ function activity(connections, runner, ship, filter, preferences) {
       out.push({key: c.runner_id + "/" + o.id, runner: runnerTitle(c,preferences), instance: o.instance_id, subject:subject(o.instance_id),
         kind: o.kind, status: o.status, time: o.finished_at || o.created_at, message: o.message || "",
         tone: o.status === "succeeded" ? "good" : o.status === "skipped" ? "muted" : ["failed", "interrupted"].indexOf(o.status) >= 0 ? "bad" : "accent",
-        detail: "Runner: " + c.runner_id + "\nOperation: " + o.id + "\nRequest: " + o.request_id + "\nActor: " + o.actor + "\nCreated: " + o.created_at + (o.finished_at ? "\nFinished: " + o.finished_at : "") + importRestorationDetail(o)})
+        operationID:o.id, detail:(o.actor ? "By "+o.actor+" · " : "")+"Started "+shortTime(o.created_at)
+          +(o.finished_at ? "\nFinished "+shortTime(o.finished_at) : "")+importRestorationDetail(o),
+        references:"Runner: "+c.runner_id+"\nOperation: "+o.id+(o.request_id ? "\nRequest: "+o.request_id : "")
+          +"\nCreated: "+o.created_at+(o.finished_at ? "\nFinished: "+o.finished_at : "")})
     })
     ;(snapshot.incidents || []).forEach(function(i) {
       if (ship && c.runner_id + "/" + i.instance_id !== ship) return
       if (filter === "operations" || (filter === "attention" && !i.active)) return
       out.push({key: c.runner_id + "/" + i.id, runner: runnerTitle(c,preferences), instance: i.instance_id, subject:subject(i.instance_id),
         kind: i.code, status: i.active ? "incident" : "resolved", time: i.observed_at, message: i.message || "",
-        tone: i.active ? "bad" : "muted", detail: "Runner: " + c.runner_id + "\nIncident: " + i.id})
+        tone: i.active ? "bad" : "muted", detail:"Observed "+shortTime(i.observed_at),
+        references:"Runner: "+c.runner_id+"\nIncident: "+i.id+"\nObserved: "+i.observed_at})
     })
   })
   return out.sort(function(a, b) { return Date.parse(b.time) - Date.parse(a.time) || a.key.localeCompare(b.key) }).slice(0, 300)
@@ -662,6 +667,12 @@ function epochDate(instance,name,now) {
 function epochBoundary(name) {
   return name === "0i0" ? "Initial event history" : "Event boundary "+String(name).slice(2).replace(/\B(?=(\d{3})+(?!\d))/g,",")
 }
+function epochLabel(index, count) {
+  return "Epoch "+(index+1)+" of "+count
+}
+function epochHint(instance, name, now) {
+  return name+"\n"+epochBoundary(name)+"\n"+epochDate(instance,name,now)
+}
 function resourceView(connection,instance,now,observing) {
   var current=observing && available(connection,now) && instance && fresh(instance.observed_at,now,30000)
   if (current && !instance.active_operation_id && !instance.recovery_required && instance.desired_state === "stopped" && ["stopped","uninitialized"].indexOf(instance.observed_state)>=0)
@@ -709,7 +720,7 @@ function humanTime(value, now) {
 function operationTitle(kind) {
   return {"inspect-epochs":"Inspect epochs","prune-epochs":"Prune old epochs","roll":"Roll epoch","pack":"Pack","meld":"Meld",
     "start":"Start","stop":"Stop","startup-resume":"Resume after host startup","register-fake":"Register fake ship","register-comet":"Register comet",
-    "configure-routine":"Update maintenance policy","routine-pack":"Scheduled pack","routine-meld":"Scheduled meld","login-code":"Get +code","restore-import":"Restore original source","recover-import":"Finish pier enrollment"}[kind] || String(kind || "Event").replace(/-/g," ")
+    "configure-routine":"Update maintenance policy","routine-pack":"Scheduled pack","routine-meld":"Scheduled meld","login-code":"Get +code","restore-import":"Restore original source","recover-import":"Finish pier enrollment"}[kind] || String(kind || "Event").replace(/[-_]/g," ")
 }
 
 function runtimeActionKey(connection,instance) { return connection && instance ? JSON.stringify([connection.runner_id,connection.name,instance.id,instance.config_revision]) : "" }
@@ -731,18 +742,41 @@ function lifecycleTarget(args) {
   return {key:runner+"/"+instance,runner:runner,connection:name,instance:instance,kind:kind,request:request}
 }
 
+// Keep catalogue order. Display names may coincide, but identity always comes
+// from the selected row (including on a runner with old reservations).
+function projectChoices(projects) {
+  var labels=projects.map(function(p){return p.label.toLowerCase()})
+  return projects.map(function(p,i) {
+    var label=p.label
+    if (labels.indexOf(labels[i])!==labels.lastIndexOf(labels[i]))
+      label+=" · "+(1+labels.slice(0,i).filter(function(s){return s===labels[i]}).length)
+    return {label:label,hint:p.label+"\n"+p.id}
+  })
+}
+
 function runtimeChoices(connection, selected) {
-  var values=[{id:"",label:"Official · Vere 4.6"}],profiles=connection && connection.runtime_profiles || []
+  var official="vere-4.6-5a7614f",profiles=connection && connection.runtime_profiles || []
+  var values=[{id:selected===official ? official : "",label:"Official · Vere 4.6",hint:official}]
   profiles.forEach(function(p) {
-    if(p.id==="vere-4.6-5a7614f")return
+    var hint=[p.vere_version,p.id,p.binary_sha256].filter(Boolean).join("\n")
+    if(p.id===official){values[0].hint=hint;return}
     if(p.channel && connection.runtime_channels && connection.runtime_channels[p.channel]!==p.id && selected!==p.id)return
     if(typeof p.id!=="string" || !/^(vere-[a-zA-Z0-9.-]+|local-[a-f0-9]{56})$/.test(p.id))return
-    var label=p.channel ? p.channel.charAt(0).toUpperCase()+p.channel.slice(1)+" · Vere "+p.vere_version : p.kind==="reviewed" ? "Reviewed · Vere "+p.vere_version : "Local build · Vere "+p.vere_version+" · "+String(p.binary_sha256 || "").slice(0,8)
-    values.push({id:p.id,label:label})
+    var label=p.channel ? p.channel.charAt(0).toUpperCase()+p.channel.slice(1) : p.kind==="reviewed" ? "Reviewed" : "Local build"
+    var version=String(p.vere_version || "").replace(/-[a-f0-9]{7,}$/i,"")
+    var title=p.id==="vere-4.6-jsonfix-0774857c" ? "Reviewed · Vere 4.6 JSON fix" : label+(version ? " · Vere "+version : "")
+    values.push({id:p.id,label:title,hint:hint})
   })
   // Older profiles-v1 runners did not include the catalogue in collection rows.
-  if(!profiles.length && hasFeature(connection,"runtime-profiles-v1"))values.push({id:"vere-4.6-jsonfix-0774857c",label:"Reviewed · Vere 4.6 JSON fix"})
-  if(selected && !values.some(function(p){return p.id===selected}))values.push({id:selected,label:"Selected · "+selected})
+  if(!profiles.length && hasFeature(connection,"runtime-profiles-v1"))values.push({id:"vere-4.6-jsonfix-0774857c",label:"Reviewed · Vere 4.6 JSON fix",hint:"vere-4.6-jsonfix-0774857c"})
+  if(selected && !values.some(function(p){return p.id===selected}))values.push({id:selected,label:"Selected build · unavailable in catalogue",hint:selected})
+  // Two user builds can share a version. Dropdown positions distinguish them
+  // within this catalogue. Selection and review still use the immutable ID.
+  var labels=values.map(function(v){return v.label})
+  values.forEach(function(v,i) {
+    if (labels.indexOf(v.label)!==labels.lastIndexOf(v.label))
+      v.label+=" · build "+(1+labels.slice(0,i).filter(function(s){return s===v.label}).length)
+  })
   return values
 }
 function lifecycleKind(requests,connection,instance) {
@@ -810,6 +844,8 @@ function runtimeDetail(instance) {
   if (instance.recovery_required) parts.push(laterExit && d.initialized && instance.observed_state==="failed"
     ? "Recovery needs review. After reviewing the logs, use Stop to reconcile the exited container without deleting its pier, then Start when recovery clears."
     : "Recovery needs review. Check the operation and runtime logs. Stop reconciles retained containers; interrupted provisioning or maintenance may need further review.")
+  if (maintenanceRecoveryGuidance(instance)) parts.push(maintenanceRecoveryGuidance(instance))
+  if (instance.config && loomMemoryWarning(instance.config.loom,instance.config.memory_gib)) parts.push(loomMemoryWarning(instance.config.loom,instance.config.memory_gib))
   return parts.join("\n") || "No lifecycle operation recorded yet."
 }
 function runtimeNarration(lines) {
@@ -1111,7 +1147,13 @@ function epochPruneArgs(target, id) {
     "--expected-digest", target.inventory.digest, "--request-id", id, "--confirm-history-loss"]
 }
 
-function bytesText(value) { return byteCount(value) ? (value / 1048576).toFixed(2) + " MiB" : "unknown" }
+function bytesText(value) {
+  if (!byteCount(value)) return "unknown"
+  if (value >= 1073741824) return Number((value/1073741824).toFixed(2))+" GiB"
+  if (value > 0 && value < 1024) return value+" B"
+  if (value > 0 && value < 1048576) return Number((value/1024).toFixed(2))+" KiB"
+  return (value / 1048576).toFixed(2) + " MiB"
+}
 
 function resourceText(instance, now) {
   var r = instance.resources
@@ -1122,16 +1164,34 @@ function resourceText(instance, now) {
     return "Container resources: unavailable"
   var status = r.status === "fresh" && fresh(r.observed_at, now, 30000) ? "fresh" : "stale"
   return "Container RAM (cache included): " + bytesText(r.memory_current_bytes) + " / " + bytesText(r.memory_limit_bytes)
-    + " · tasks: " + r.pids_current + " · " + status + "\nSample: " + r.observed_at + " · " + r.source
+    + " · tasks: " + r.pids_current + " · " + status + "\nSample: " + humanTime(r.observed_at,now) + " · " + r.source
     + (typeof r.cpu_usage_percent === "number" && isFinite(r.cpu_usage_percent) ? "\nContainer CPU: "+r.cpu_usage_percent.toFixed(2)+"% (100% = one CPU)" : "")
-    + "\nContainer: " + r.container_id
 }
 
-function maintenanceText(report) {
+function maintenanceWaitText(wait, now) {
+  if (!wait) return ""
+  var states = {"initial-window":"initial wait", "extended-active":"extended wait: recent CPU or disk activity",
+    "extended-observing":"extended wait: collecting activity observations", "extended-unknown":"extended wait: activity unknown",
+    "completed":"utility exited cleanly", "inactive":"wait ended: inactivity", "deadline":"wait ended: maximum reached",
+    "canceled":"wait interrupted", "observation-failed":"wait ended: observation failed", "failed":"utility failed"}
+  if (wait.version !== 1 || !states[wait.status] || !isFinite(Date.parse(wait.observed_at))
+      || [wait.elapsed_seconds,wait.initial_seconds,wait.idle_seconds,wait.hard_seconds].some(function(v){return typeof v!=="number" || !isFinite(v) || v<0}))
+    return "Maintenance wait: observation unavailable"
+  var stale = !fresh(wait.observed_at,now || Date.now(),90000)
+  return "Last utility observation: " + states[wait.status] + (stale ? " · stale" : "")
+    + "\nElapsed at observation: " + (wait.elapsed_seconds/60).toFixed(1) + " min · maximum wait: " + Math.round(wait.hard_seconds/60) + " min"
+    + "\nInitial window: " + Math.round(wait.initial_seconds/60) + " min · inactivity window: " + Math.round(wait.idle_seconds/60) + " min"
+    + "\nObserved: " + wait.observed_at
+    + (wait.last_activity_at && isFinite(Date.parse(wait.last_activity_at)) ? " · last CPU/disk activity: " + wait.last_activity_at : "")
+    + "\nActivity is not a completion estimate. Ending the wait does not stop or rerun the utility."
+}
+
+function maintenanceText(report, now) {
   if (!report) return ""
   return "Last " + report.kind + ": " + (report.finished_at || "unfinished")
     + "\nPier logical size: " + bytesText(report.before_pier_bytes) + " → " + (report.finished_at ? bytesText(report.after_pier_bytes) : "pending")
     + (report.created_epoch ? " · created " + report.created_epoch : "")
+    + (report.wait ? "\n" + maintenanceWaitText(report.wait,now) : "")
 }
 
 function pruningText(report) {
@@ -1162,6 +1222,7 @@ function edit(connection, instance) {
     ames: instance.config.ames_port, loom: instance.config.loom, runtimeProfile:instance.config.runtime_profile || "", nativeControl: instance.config.native_control === true,
     memoryGiB: instance.config.memory_gib || 4, cpuCores: instance.config.cpu_cores || 2,
     containerResources: hasFeature(connection,"container-resources-v1"),
+    maxMemoryGiB: maxContainerMemory(connection),
     resourcesEditable: instance.desired_state==="stopped" && ["stopped","uninitialized"].indexOf(instance.observed_state)>=0 && !instance.recovery_required && !instance.active_operation_id,
     mode: instance.mode, runtimeSettings: hasFeature(connection,"runtime-settings"), nativeAllShips: hasFeature(connection,"native-control-all-ships") }
 }
@@ -1179,7 +1240,7 @@ function configure(target, port, loom, memory, cpus) {
   if (memory !== undefined || cpus !== undefined) {
     memory=memory===undefined ? target.memoryGiB : Number(memory)
     cpus=cpus===undefined ? target.cpuCores : Number(cpus)
-    if (!Number.isInteger(memory) || memory<1 || memory>16 || !Number.isInteger(cpus) || cpus<1 || cpus>16) throw new Error("RAM and CPU limits must be whole numbers in 1–16")
+    if (!Number.isInteger(memory) || memory<1 || memory>(target.maxMemoryGiB || 16) || !Number.isInteger(cpus) || cpus<1 || cpus>16) throw new Error("RAM must be whole GiB in 1–"+(target.maxMemoryGiB || 16)+" GiB; CPU must be 1–16 cores")
     if (memory!==target.memoryGiB || cpus!==target.cpuCores) {
       if (!target.containerResources) throw new Error("Update this runner for container-resources-v1")
       if (!target.resourcesEditable) throw new Error("Stop the ship before changing RAM or CPU limits")
@@ -1197,11 +1258,21 @@ function loomLabel(exponent) {
   if (!Number.isInteger(n) || n<20 || n>40) return "Unsupported loom"
   return n+" · "+Math.pow(2,n-(n<30 ? 20 : 30))+(n<30 ? " MiB" : " GiB")
 }
+function maxContainerMemory(connection) { return hasFeature(connection,"container-resources-v2") ? 64 : 16 }
+function loomMemoryWarning(loom,memory) {
+  memory=Number(memory || 4); loom=Number(loom)
+  return loom>=30 && Math.pow(2,loom-30)>memory ? "Loom reserves "+Math.pow(2,loom-30)+" GiB of address space; container RAM stays capped at "+memory+" GiB with no swap. A large checkpoint may need more RAM, especially for pack/meld. Increasing loom does not raise RAM." : ""
+}
+function maintenanceRecoveryGuidance(instance) {
+  var m=instance && instance.maintenance
+  if (!instance || !instance.recovery_required || !m || m.finished_at || ["pack","meld"].indexOf(m.kind)<0) return ""
+  return "Failed "+m.kind+" needs explicit review. Stop removes its container but does not certify the pier. On the runner, the owner can use urbit-runner recover-maintenance --review after stopping management. Review and acknowledge the unverified pier, then configure RAM and Start. Keep the failed operation ID from Activity; see maintenance-recovery.md. Update older runners to obtain this helper."
+}
 function creationResourceArgs(connection,memory,cpus) {
   memory=memory===undefined ? 4 : Number(memory)
   cpus=cpus===undefined ? 2 : Number(cpus)
-  if (!Number.isInteger(memory) || memory<1 || memory>16 || !Number.isInteger(cpus) || cpus<1 || cpus>16)
-    throw new Error("RAM and CPU limits must be whole numbers in 1–16")
+  if (!Number.isInteger(memory) || memory<1 || memory>maxContainerMemory(connection) || !Number.isInteger(cpus) || cpus<1 || cpus>16)
+    throw new Error("RAM must be whole GiB in 1–"+maxContainerMemory(connection)+" GiB; CPU must be 1–16 cores")
   if (!hasFeature(connection,"container-resources-v1")) {
     if (memory!==4 || cpus!==2) throw new Error("Update this runner to configure RAM and CPU limits")
     return []

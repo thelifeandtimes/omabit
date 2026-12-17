@@ -56,7 +56,7 @@ func readBootKeyFile(path string, secure bool) (string, error) {
 	return readBootKeyInput(f)
 }
 
-func runKeyBoot(ctx context.Context, args []string, dir, socket, runner, expected, format string, out io.Writer, fail func(error, int) int) int {
+func runKeyBoot(ctx context.Context, args []string, dir, socket, runner, expected, format string, out, stderr io.Writer, fail func(error, int) int) int {
 	var req protocol.CreateShipRequest
 	var file, pillSource, bootstrap string
 	var pillSHA string
@@ -79,7 +79,7 @@ func runKeyBoot(ctx context.Context, args []string, dir, socket, runner, expecte
 	f.BoolVar(&secureKeyFile, "secure-key-file", false, "make the selected owned regular key file private before reading it")
 	f.UintVar(&port, "http-port", 0, "host loopback HTTP port")
 	f.UintVar(&ames, "ames-port", 0, "host Ames UDP port; zero/omitted chooses automatically")
-	f.UintVar(&memoryGiB, "memory-gib", 0, "container RAM ceiling in GiB (1..16); omitted=4")
+	f.UintVar(&memoryGiB, "memory-gib", 0, "container RAM ceiling in GiB (1..64); omitted=4")
 	f.UintVar(&cpuCores, "cpus", 0, "container CPU quota in whole cores (1..16); omitted=2")
 	f.UintVar(&loom, "loom", protocol.DefaultLoom, "loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default). Installed local runtimes may declare a larger maximum, up to40")
 	f.BoolVar(&native, "native-control", false, "enable local-owner native control (default off)\n\n"+protocol.NativeControlWarning)
@@ -109,7 +109,7 @@ func runKeyBoot(ctx context.Context, args []string, dir, socket, runner, expecte
 		}
 	})
 	if (memorySet && (memoryGiB < 1 || memoryGiB > uint(protocol.MaxMemoryGiB))) || (cpuSet && (cpuCores < 1 || cpuCores > uint(protocol.MaxCPUCores))) {
-		return fail(errors.New("--memory-gib and --cpus must be whole numbers in 1..16"), 2)
+		return fail(errors.New("--memory-gib must be 1..64 GiB; --cpus must be 1..16 cores"), 2)
 	}
 	if !validCreationLoom(loom, req.Config.RuntimeProfile) {
 		return fail(errors.New("--loom must be in 30..34 (1–16 GiB), or within the selected local runtime maximum (at most40)"), 2)
@@ -183,6 +183,9 @@ func runKeyBoot(ctx context.Context, args []string, dir, socket, runner, expecte
 	if h.AccessRole != "operator" || !slices.Contains(h.Features, "key-boot-options") {
 		return fail(errors.New("runner requires operator key-boot capability"), 1)
 	}
+	if memoryGiB > uint(protocol.LegacyMaxMemoryGiB) && !slices.Contains(h.Features, protocol.ExtendedContainerResourcesFeature) {
+		return fail(errors.New("update this runner for container-resources-v2 before requesting more than 16 GiB"), 1)
+	}
 	if (memorySet || cpuSet) && !slices.Contains(h.Features, protocol.ContainerResourcesFeature) {
 		return fail(errors.New("update this runner for container-resources-v1 before changing resource limits"), 1)
 	}
@@ -196,6 +199,7 @@ func runKeyBoot(ctx context.Context, args []string, dir, socket, runner, expecte
 	if native && !slices.Contains(h.Features, protocol.NativeControlAllShipsFeature) {
 		return fail(errors.New("update this runner for native-control-all-ships capability before enabling native control"), 1)
 	}
+	warnLoomMemory(stderr, uint8(loom), uint8(memoryGiB))
 	if keyStdin {
 		req.Key, err = readBootKeyInput(os.Stdin)
 	} else {

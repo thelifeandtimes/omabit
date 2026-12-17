@@ -4,7 +4,7 @@ import argparse, json, os, re, shutil, subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-COMPONENTS = ('AppDevelopment.qml', 'AppDevelopmentPane.qml', 'AppPolicyTree.qml', 'AppPolicy.js', 'AppWorkflow.qml', 'AppWorkflowPane.qml', 'AppWorkflow.js', 'NotesField.qml', 'AppSource.qml', 'AppSourcePane.qml', 'AppSource.js', 'ReaderLifecycle.qml', 'Field.qml', 'ActionButton.qml', 'SelectField.qml', 'Label.qml', 'Hint.qml', 'Design.qml', 'Card.qml', 'CardTitle.qml', 'StatusBadge.qml')
+COMPONENTS = ('AppDevelopment.qml', 'AppDevelopmentPane.qml', 'AppPolicyTree.qml', 'AppPolicy.js', 'AppWorkflow.qml', 'AppWorkflowPane.qml', 'AppWorkflow.js', 'NotesField.qml', 'AppSource.qml', 'AppSourcePane.qml', 'AppSource.js', 'ReaderLifecycle.qml', 'Field.qml', 'ActionButton.qml', 'SelectField.qml', 'Label.qml','Readout.qml','Display.js', 'Hint.qml', 'Design.qml', 'Card.qml', 'CardTitle.qml', 'StatusBadge.qml')
 HELPER = r'''
 import json, signal, sys, time
 from pathlib import Path

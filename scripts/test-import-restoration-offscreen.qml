@@ -70,6 +70,8 @@ ApplicationWindow {
         var c=copy(connection);c.snapshot.instances=[];c.snapshot.operations=[receipt(saved,"succeeded")];svc.connections=[c]
         check(controller.outcomes[savedKey].status==="succeeded" && pane.visible && svc.lastError==="","retirement removed the receipt or left a stale global error")
         check(control(pane,"restore-receipt-message").text.indexOf("Source restored")>=0,"success not visible outside the ship card")
+        var heading=control(pane,"restore-request-id")
+        check(heading.hint.indexOf(saved.request)>=0 && heading.text.indexOf(saved.request)<0,"restoration ID escaped the tooltip or was lost")
         capture("restored");phase=6
       }else if(phase===6 && captured){
         var c=runner();c.snapshot.instances[0].config_revision=3;c.snapshot.instances[0].runtime_status.import_restore_stage="restoring-source";c.snapshot.operations=[receipt(saved,"succeeded")];svc.connections=[c];phase=7

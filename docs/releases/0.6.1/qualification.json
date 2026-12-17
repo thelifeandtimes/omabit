@@ -1,0 +1,190 @@
+{
+  "version": "0.6.1",
+  "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+  "source_tree": "50fbc0ec2cab74f2b0064dc4a7f9da9f6a8b4b2e",
+  "backend_source_sha256": "5c76c4bfdc6b383c5441459b3a62bba6147d156d36bed6ceba1481634666f0a5",
+  "platform": "linux/amd64",
+  "channel": "stable",
+  "pill_sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62",
+  "runner_schema": 69,
+  "desktop_state_format": 1,
+  "bootstrap_api": 1,
+  "passed": true,
+  "stable_upgrade": {
+    "passed": true,
+    "non_destructive": true,
+    "paths": [
+      {
+        "versions": [
+          "0.6.0",
+          "0.6.1"
+        ],
+        "evidence": "docs/releases/0.6.1/rehearsal.json",
+        "evidence_sha256": "3cbe4bee521a4ebedd8c1bd4e71e3d1da5cec56b85b3497e79f94e86c4edec40"
+      }
+    ],
+    "evidence": "docs/releases/0.6.1/rehearsal.json",
+    "evidence_sha256": "3cbe4bee521a4ebedd8c1bd4e71e3d1da5cec56b85b3497e79f94e86c4edec40"
+  },
+  "additional_upgrade": {
+    "versions": [
+      "0.6.1-rc.5",
+      "0.6.1"
+    ],
+    "passed": true,
+    "non_destructive": true,
+    "evidence": "docs/releases/0.6.1/rehearsal-rc5.json",
+    "evidence_sha256": "5e2b04af0477f43dd144ca110fe8b38675ce4ab2e0e12e6cb047a8cdd6506c5c"
+  },
+  "support_window": "Linux/amd64 local owner-user installations from stable 0.6.0 (schema 67), or the local RC5 trial (schema 69). Earlier releases use the documented intermediate path through 0.6.0.",
+  "validation": {
+    "passed": true,
+    "source": {
+      "go_and_vet": {
+        "test_pass": 11409,
+        "test_skip": 73,
+        "package_pass": 53,
+        "package_skip": 16,
+        "commands": 2,
+        "log_set_sha256": "ddcf74f9ca4878b2cd45654705b03244c2f928642992b1253cfa5531b1cb76f1"
+      },
+      "stateful_race": {
+        "test_pass": 6626,
+        "package_pass": 18,
+        "test_skip": 14,
+        "commands": 1,
+        "log_set_sha256": "0e7fb5ad95b543029db8d5a9a5f656e4a0b8ae03a10ab3535599669e6d9fa0ca"
+      },
+      "managed_race": [
+        {
+          "test_pass": 589,
+          "test_skip": 11,
+          "package_pass": 1,
+          "commands": 1,
+          "log_set_sha256": "29abcdcaaf49096b1a5b6b42cbdfee0008b662246ea239bacbac7b7401119c76",
+          "inventory": "Managed race shard 1/4: 155/642 tests"
+        },
+        {
+          "test_pass": 533,
+          "test_skip": 7,
+          "package_pass": 1,
+          "commands": 1,
+          "log_set_sha256": "5ffe532f61ff1c26893be95a6de480fb4301af0c019b20647f7d9fc82e915764",
+          "inventory": "Managed race shard 2/4: 163/642 tests"
+        },
+        {
+          "test_pass": 660,
+          "test_skip": 12,
+          "package_pass": 1,
+          "commands": 1,
+          "log_set_sha256": "63662d60e2a7bfbe4ad52c000a031aeb759a6b5a1f13691bce52c751915ae621",
+          "inventory": "Managed race shard 3/4: 161/642 tests"
+        },
+        {
+          "test_pass": 578,
+          "test_skip": 14,
+          "package_pass": 1,
+          "commands": 1,
+          "log_set_sha256": "5d1ff3c860efe90eba7f0182bd031baac4ec129b01da583e62216b4202525836",
+          "inventory": "Managed race shard 4/4: 163/642 tests"
+        }
+      ],
+      "cli_mcp_race": {
+        "test_pass": 191,
+        "package_pass": 5,
+        "test_skip": 1,
+        "commands": 2,
+        "log_set_sha256": "6059d9da3dbf20c54f10b298f2cf457690151a89fb6bb5cf517eab333c4bb91c"
+      },
+      "reviewed_archive_and_lost_reply_race": {
+        "test_pass": 9,
+        "package_pass": 2,
+        "commands": 2,
+        "log_set_sha256": "2d3452ef3d7a9af53d2e0c7da6d8260f0c83c4aaf065f1fb54842bafa58ff89a"
+      },
+      "safety_fixtures_and_tagged_vet": {
+        "test_pass": 18,
+        "package_pass": 2,
+        "test_skip": 1,
+        "commands": 8,
+        "log_set_sha256": "9c41c6e81415b17942033149ae84976370f2cd123a7a13ddd667a9a8f90e46e4"
+      },
+      "desktop_and_offscreen": {
+        "commands": 23,
+        "log_set_sha256": "debd985225385d96e5a758227d87a41ce3f2580d46567ddc23c657de4d9082c2"
+      },
+      "bundle": {
+        "commands": 1,
+        "log_set_sha256": "65f49ec8e9befbbdbd2c380780bb45d742d4c8a290b6ac6d21c481484b78d213"
+      },
+      "provenance": {
+        "commands": 1,
+        "log_set_sha256": "cedd076dbc144769bed51a4e7a1f7fbf434b4d1945a0bd958e07309f768cbf8b"
+      }
+    },
+    "installed_and_native": {
+      "evidence": "docs/releases/0.6.1/native-and-projects.json",
+      "evidence_sha256": "d0bb0b2f7bfcdf55deabb2d0c1af0e5fc12cbaa4833b8c2e888ca809b6d3ade3"
+    },
+    "archive_checksums_and_provenance": true,
+    "stable_060_http_samples": 178,
+    "rc5_http_samples": 176,
+    "application_history_tables": 19,
+    "required_merge_checks": [
+      "source",
+      "qml-offscreen",
+      "release-policy"
+    ],
+    "merge_gate": "Protected pull request checks, publication and public downloads are separate subsequent steps."
+  },
+  "frozen_artifacts": {
+    "go_version": "go version go1.27.4 linux/amd64",
+    "image": "docker.io/tloncorp/vere@sha256:47fbcf0710ded939931ce3c6408864cee5e8848c5765da0b51a90ca0b1ab1afd",
+    "runtime": "4.6-5a7614f",
+    "assets": [
+      {
+        "name": "omabit-0.6.1-linux-amd64.tar.gz",
+        "bytes": 37535929,
+        "sha256": "e1a02aa4ea291af441b93ec5d1c70abfd65b7dc903ce851f8bdec8ae4ec53401"
+      },
+      {
+        "name": "omabit-linux-amd64",
+        "bytes": 27290454,
+        "sha256": "9a1ecf7d4e173f5a8f538f938c3e0b518f81c7789bd2de9637a8e7de5432a0f5"
+      },
+      {
+        "name": "omabit-recommended-apps-0.6.1.pill",
+        "bytes": 59351751,
+        "sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62"
+      },
+      {
+        "name": "omabit-skills-0.6.1.tar.gz",
+        "bytes": 83057,
+        "sha256": "2cc703c5a5c0881642008eee95440723590d6d1da4af161ecb5d34d4d2647376"
+      },
+      {
+        "name": "urbit-collector-linux-amd64",
+        "bytes": 13270733,
+        "sha256": "ab361142e209db8b5ece65a89a0a04a3a0360ba9737e865bf5cab18b32339c35"
+      },
+      {
+        "name": "urbit-runner-linux-amd64",
+        "bytes": 30926501,
+        "sha256": "a5a134ebce89d6ba3dd00fec61f524589b521b9a1faf726f84a4c00d6a02aea7"
+      },
+      {
+        "name": "vere-4.6-jsonfix-0774857c.tar.gz",
+        "bytes": 54750277,
+        "sha256": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+      }
+    ]
+  },
+  "scope_limits": [
+    "Separate desktop and service updates. The upgrade preserves the engine, selected runtime and existing port driver. Older writers cannot reopen schema 69. No in-place schema downgrade is supported.",
+    "Disposable offline upgrade VMs, simulated OS authorization and a private desktop compositor. Remote service updates, active recording workers and power-loss durability were not exercised.",
+    "HTTP sampling covers one disposable fake per VM during upgrade. Observations cannot exclude an interruption between requests.",
+    "Project Ames traffic was exercised on a shared fake network. Standalone slirp4netns evidence is from packet probes only. No public WAN, router hairpin or livenet Ames claim. Keep builtin for incremental project HTTP.",
+    "Maintenance fault, resource and waiting tests use controlled fixtures. RAM floors are conservative estimates. No large live-pier memory benchmark, OOM experiment on personal data or production recovery was performed.",
+    "Arbitrary runtime combinations, full native socket protocol exchanges and private Azimuth chain workflows are outside this release qualification."
+  ]
+}

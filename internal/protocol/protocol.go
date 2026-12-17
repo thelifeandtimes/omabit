@@ -113,17 +113,18 @@ type ResourceMetrics struct {
 }
 
 type MaintenanceReport struct {
-	RuntimeProfile     string     `json:"runtime_profile,omitempty"`
-	Kind               string     `json:"kind"`
-	BeforePierBytes    int64      `json:"before_pier_bytes"`
-	AfterPierBytes     int64      `json:"after_pier_bytes"`
-	StartedAt          time.Time  `json:"started_at"`
-	FinishedAt         *time.Time `json:"finished_at,omitempty"`
-	MemAvailableBytes  uint64     `json:"mem_available_bytes,omitempty"`
-	DiskAvailableBytes uint64     `json:"disk_available_bytes,omitempty"`
-	EpochsBefore       []string   `json:"epochs_before,omitempty"`
-	EpochsAfter        []string   `json:"epochs_after,omitempty"`
-	CreatedEpoch       string     `json:"created_epoch,omitempty"`
+	Wait               *MaintenanceWaitReport `json:"wait,omitempty"`
+	RuntimeProfile     string                 `json:"runtime_profile,omitempty"`
+	Kind               string                 `json:"kind"`
+	BeforePierBytes    int64                  `json:"before_pier_bytes"`
+	AfterPierBytes     int64                  `json:"after_pier_bytes"`
+	StartedAt          time.Time              `json:"started_at"`
+	FinishedAt         *time.Time             `json:"finished_at,omitempty"`
+	MemAvailableBytes  uint64                 `json:"mem_available_bytes,omitempty"`
+	DiskAvailableBytes uint64                 `json:"disk_available_bytes,omitempty"`
+	EpochsBefore       []string               `json:"epochs_before,omitempty"`
+	EpochsAfter        []string               `json:"epochs_after,omitempty"`
+	CreatedEpoch       string                 `json:"created_epoch,omitempty"`
 }
 
 type Operation struct {

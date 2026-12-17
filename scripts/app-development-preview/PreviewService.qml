@@ -5,6 +5,7 @@ Item {
   id:root
   property bool activationEnabled:true
   property bool transportStopping:false
+  function lifecycleKind(connection,instance){return ""}
   property bool busy:false
   property bool observing:true
   property bool firstRun:false

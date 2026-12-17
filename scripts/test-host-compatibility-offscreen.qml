@@ -121,6 +121,10 @@ ApplicationWindow {
       } else if(phase===1) {
         if(control(setup,"local-setup-primary").text!=="Add a ship →")throw new Error("Package drift lost connected setup")
         if(!control(setup,"setup-progress-checklist").visible || control(setup,"setup-progress-state-6").text!=="✓")throw new Error("Completed setup lost its completed checklist")
+        setup.visible=false;setup.detailsOpen=false;setup.visible=true
+        if(control(setup,"setup-progress-checklist").visible)throw new Error("Returning to a connected runner repeated onboarding")
+        control(setup,"setup-view-details").clicked()
+        if(!control(setup,"setup-progress-checklist").visible)throw new Error("Missing completed setup steps in details")
         if(control(runtimeDetails,"host-compatibility-summary").text.indexOf("Update this runner")<0 || Model.instances(connection).length!==1)throw new Error("Older runner lost inventory or technical upgrade hint")
         root.transportStopping=true
         root.refresh()

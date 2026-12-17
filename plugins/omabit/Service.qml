@@ -7,7 +7,7 @@ import "Model.js" as Model
 Item {
   id: root
   readonly property int bootstrapAPI: 1
-  readonly property string applicationVersion: "0.6.0"
+  readonly property string applicationVersion: "0.6.1"
   readonly property string distributionChannel: bootstrap && bootstrap.manifest && bootstrap.manifest.releaseChannel || manifest && manifest.releaseChannel || "stable"
   readonly property string releaseLabel: bootstrap && bootstrap.active && bootstrap.active.development ? "DEVELOPMENT" : distributionChannel === "develop" ? "UNQUALIFIED DEVELOPMENT" : distributionChannel === "edge" || applicationVersion.indexOf("-edge.") >= 0 ? "EDGE · NOT STABLE" : applicationVersion.indexOf("-") >= 0 ? "PRERELEASE" : "STABLE"
   property var shell: null
@@ -71,6 +71,7 @@ Item {
     return "requested"
   }
   readonly property bool reloadSafe: !busy && !remoteSetupBusy && !copyingCode && !checkingSetup && !themeSync.running && !agentHelper.busy && !pendingFirstBoot
+    && !(monitor.projectWorkspacePane && monitor.projectWorkspacePane.controller.saving)
   property int reconnectAttempts: 0
   property bool desktopViewLoaded: false
   readonly property alias observationSchedule: observationSchedule
@@ -92,12 +93,24 @@ Item {
   property var connections: []
   property var ships: []
   readonly property alias agentHelp: agentHelper
-  AgentHelp {id:agentHelper;service:root}
+  readonly property bool customAgentTools: omabit!==Model.localPath(toolsDirectory)+"/omabit" || collector!==Model.localPath(toolsDirectory)+"/urbit-collector"
+  AgentHelp {
+    id:agentHelper
+    service:root
+    savedPreferences:preferences.agentSkills
+    onSavePreferences:function(value) {
+      preferences.agentSkills=value
+      preferences.setValue("agentSkills",value)
+      preferences.sync()
+    }
+  }
   function requestAgentHelp(topic,setup) {
-    var context={topic:topic || "general",profile:profileName,environment:profileEnvironment}
+    var context={topic:topic || "general",profile:profileName,environment:profileEnvironment,local_setup:localSetupAllowed}
+    if(customAgentTools)context.custom_tools=true
     if(profileName==="default" && settings.configDir)context.config_dir=settings.configDir
     if(topic==="remote-setup" && setup){context.setup_id=setup.id;context.phase=setup.phase}
     if(topic==="ship-access" && setup)context.exposure=setup
+    if((topic==="project-explain" || topic==="project-work") && setup)context.project=setup
     return agentHelper.launch(context)
   }
   readonly property alias serviceUpgrade: serviceUpdater
@@ -904,7 +917,7 @@ Item {
     preferences.sync()
   }
   Component.onCompleted: {
-    if (["overview","maintenance","urls","activity","setup"].indexOf(preferences.desktopPage)>=0) monitor.page=preferences.desktopPage
+    if (["overview","maintenance","urls","activity","setup","projects"].indexOf(preferences.desktopPage)>=0) monitor.page=preferences.desktopPage
     if (preferences.desktopSelection.length<=512) monitor.selectedKey=preferences.desktopSelection
     desktopViewLoaded=true
     Qt.callLater(refresh)
@@ -1071,6 +1084,7 @@ Item {
     property string machineUse: ""
     property string desktopPage: "overview"
     property string desktopSelection: ""
+    property string agentSkills: ""
   }
   MonitorWindow { id: monitor; service: root }
   function openApplications(pluginId) {

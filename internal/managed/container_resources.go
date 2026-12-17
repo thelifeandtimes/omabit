@@ -15,7 +15,7 @@ func validStoredResources(v storedInstance) bool {
 }
 func validateContainerResources(c protocol.Configuration) error {
 	if !protocol.ValidContainerResources(c.MemoryGiB, c.CPUCores) {
-		return bad("container RAM must be 1..16 GiB and CPU limit 1..16 cores; omitted values preserve defaults/settings")
+		return bad("container RAM must be 1..64 GiB and CPU limit 1..16 cores; omitted values preserve defaults/settings")
 	}
 	return nil
 }

@@ -159,7 +159,7 @@ Commands:
                [--bootstrap bare|recommended --pill URL_OR_FILE]
               Register a new comet; first explicit Start generates its identity.
   configure INSTANCE --revision N --http-port PORT --ames-port PORT --loom EXPONENT
-              [--memory-gib 1..16] [--cpus 1..16] (stopped ship only; omitted=preserve)
+              [--memory-gib 1..64] [--cpus 1..16] (stopped ship only; omitted=preserve)
               Replace HTTP/Ames/loom configuration; loom must be 30..34 (1–16 GiB).
               Native control is CLI-only; omit --native-control to preserve it.
   publish-ames INSTANCE --revision N --ames-port PORT --request-id ID --confirm-network
@@ -272,7 +272,7 @@ Use COMMAND --help for command flags and constraints.
 		return runProjectPlan(args, *socket != "" || *runnerName != "" || *expectedRunner != "", format, stdout, fail)
 	}
 	if slices.Contains([]string{"storage-root-add", "preview-pier", "import-pier", "delete-pier", "preview-import-restore", "restore-import"}, command) {
-		return runStorage(ctx, command, args, *configDir, *socket, *runnerName, *expectedRunner, format, stdout, fail)
+		return runStorage(ctx, command, args, *configDir, *socket, *runnerName, *expectedRunner, format, stdout, stderr, fail)
 	}
 	if *expectedRunner != "" && (*runnerName == "" || !validID(*expectedRunner)) {
 		return fail(errors.New("--expected-runner-id requires --runner and a valid runner ID"), 2)
@@ -296,7 +296,7 @@ Use COMMAND --help for command flags and constraints.
 		return runPiers(ctx, command, args, *configDir, *socket, *runnerName, *expectedRunner, format, stdout, fail)
 	}
 	if command == "create-ship" {
-		return runKeyBoot(ctx, args, *configDir, *socket, *runnerName, *expectedRunner, format, stdout, fail)
+		return runKeyBoot(ctx, args, *configDir, *socket, *runnerName, *expectedRunner, format, stdout, stderr, fail)
 	}
 	if command == "routine" || command == "routine-set" {
 		return runRoutine(ctx, command, args, *configDir, *socket, *runnerName, *expectedRunner, format, stdout, fail)
@@ -358,7 +358,7 @@ Use COMMAND --help for command flags and constraints.
 		usage += "\n\nRead saved project identities and port reservations only; no live runtime probe or resource changes. Requires project-reservations-v1."
 	case "create-fake", "create-comet":
 		flags.StringVar(&runtimeProfile, "runtime-profile", "", "immutable reviewed runtime; omission retains official Vere 4.6")
-		flags.UintVar(&memoryGiB, "memory-gib", 0, "container RAM ceiling in GiB (1..16); omitted=4")
+		flags.UintVar(&memoryGiB, "memory-gib", 0, "container RAM ceiling in GiB (1..64); omitted=4")
 		flags.UintVar(&cpuCores, "cpus", 0, "container CPU quota in whole cores (1..16); omitted=2")
 		flags.UintVar(&loom, "loom", protocol.DefaultLoom, "loom byte exponent 30..34: 30=1 GiB, 31=2 GiB, 34=16 GiB address space; not resident memory or the separate container RAM limit (4 GiB by default). Installed local runtimes may declare a larger maximum, up to40")
 		flags.BoolVar(&nativeControl, "native-control", false, "enable local-owner native control (default off)\n\n"+protocol.NativeControlWarning)
@@ -383,10 +383,10 @@ Use COMMAND --help for command flags and constraints.
 			usage += " --confirm-network [--loom N] [--native-control]"
 		}
 	case "configure":
-		usage += " INSTANCE --revision N --http-port PORT --ames-port PORT --loom EXPONENT [--memory-gib 1..16] [--cpus 1..16]"
+		usage += " INSTANCE --revision N --http-port PORT --ames-port PORT --loom EXPONENT [--memory-gib 1..64] [--cpus 1..16]"
 		flags.StringVar(&runtimeProfile, "runtime-profile", "", "immutable runtime ID; omitted=preserve")
 		flags.BoolVar(&confirmRuntimeChange, "confirm-runtime-change", false, "explicit stopped-ship runtime transition; preserve a pier backup before starting an untested build")
-		flags.UintVar(&memoryGiB, "memory-gib", 0, "container RAM ceiling in GiB (1..16); stopped ship only; omitted=preserve, default=4")
+		flags.UintVar(&memoryGiB, "memory-gib", 0, "container RAM ceiling in GiB (1..64); stopped ship only; omitted=preserve, default=4")
 		flags.UintVar(&cpuCores, "cpus", 0, "container CPU quota in whole cores (1..16); stopped ship only; omitted=preserve, default=2")
 		flags.Uint64Var(&revision, "revision", 0, "required positive expected configuration revision")
 		flags.UintVar(&httpPort, "http-port", 0, "required HTTP port, 1..65535")
@@ -483,7 +483,7 @@ Use COMMAND --help for command flags and constraints.
 	switch command {
 	case "create-fake", "create-comet":
 		if (memorySet && (memoryGiB < 1 || memoryGiB > uint(protocol.MaxMemoryGiB))) || (cpuSet && (cpuCores < 1 || cpuCores > uint(protocol.MaxCPUCores))) {
-			return fail(errors.New("--memory-gib and --cpus must be whole numbers in 1..16"), 2)
+			return fail(errors.New("--memory-gib must be 1..64 GiB; --cpus must be 1..16 cores"), 2)
 		}
 		if !validCreationLoom(loom, runtimeProfile) {
 			return fail(errors.New("--loom must be in 30..34 (1–16 GiB), or within the selected local runtime maximum (at most40)"), 2)
@@ -505,7 +505,7 @@ Use COMMAND --help for command flags and constraints.
 		}
 	case "configure":
 		if (memorySet && (memoryGiB < 1 || memoryGiB > uint(protocol.MaxMemoryGiB))) || (cpuSet && (cpuCores < 1 || cpuCores > uint(protocol.MaxCPUCores))) {
-			return fail(errors.New("--memory-gib and --cpus must be whole numbers in 1..16"), 2)
+			return fail(errors.New("--memory-gib must be 1..64 GiB; --cpus must be 1..16 cores"), 2)
 		}
 		if httpPort == 0 || httpPort > 65535 || amesPort == 0 || amesPort > 65535 {
 			return fail(errors.New("--http-port and --ames-port are required and must be in 1..65535"), 2)
@@ -573,6 +573,9 @@ Use COMMAND --help for command flags and constraints.
 			return 0
 		}
 		return fail(err, 1)
+	}
+	if memoryGiB > uint(protocol.LegacyMaxMemoryGiB) && !slices.Contains(hello.Features, protocol.ExtendedContainerResourcesFeature) {
+		return fail(errors.New("update this runner for container-resources-v2 before requesting more than 16 GiB"), 1)
 	}
 	if (memorySet || cpuSet) && !slices.Contains(hello.Features, protocol.ContainerResourcesFeature) {
 		return fail(errors.New("update this runner for container-resources-v1 before changing resource limits"), 1)
@@ -796,6 +799,12 @@ Use COMMAND --help for command flags and constraints.
 	}
 	if err != nil {
 		return fail(err, 1)
+	}
+	if configured, ok := result.(protocol.Instance); ok && command == "configure" {
+		warnLoomMemory(stderr, configured.Config.Loom, configured.Config.MemoryGiB)
+	}
+	if command == "create-fake" || command == "create-comet" {
+		warnLoomMemory(stderr, uint8(loom), uint8(memoryGiB))
 	}
 	if err := encoder.Encode(result); err != nil {
 		return fail(err, 1)

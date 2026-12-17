@@ -38,11 +38,11 @@ Card {
     spacing:Style.space(12)
     RowLayout {
       width:parent.width
-      CardTitle {Layout.fillWidth:true;Layout.minimumWidth:0;text:root.isDesk ? "%"+root.target.desk+" · Development workflow" : "Ship purpose"}
+      CardTitle {Layout.fillWidth:true;Layout.minimumWidth:0;value:root.isDesk ? "%"+root.target.desk+" · Development workflow" : "Ship purpose";wrapMode:Text.NoWrap;elide:Text.ElideMiddle}
       Label {visible:root.dirty;text:"Unsaved";caption:true;color:Design.warning}
       ActionButton {objectName:"app-workflow-refresh";compact:true;quiet:true;text:"↻";hint:"Refresh workflow settings";enabled:controller.available && !controller.busy;onClicked:controller.refresh()}
     }
-    Label {width:parent.width;secondary:true;text:"Shared by collectors connected to this runner. These settings describe the workflow; agent permissions are configured above."}
+    Label {width:parent.width;secondary:true;text:"These instructions are shared on this runner. Set agent permissions above."}
     Column {
       width:parent.width;spacing:Style.space(12);visible:!!root.draft
       GridLayout {
@@ -86,12 +86,12 @@ Card {
       }
       Label {width:parent.width;text:root.isDesk ? "Release instructions for agents" : "Development instructions for agents";caption:true;secondary:true}
       NotesField {objectName:"app-workflow-instructions";width:parent.width;enabled:root.canSave;placeholderText:"Describe how this ship or desk should be used";text:root.config ? root.config.instructions : "";onEdited:function(value){if(root.config && root.config.instructions!==value)root.setField("instructions",value)}}
-      Label {width:parent.width;visible:!!root.validationError;text:root.validationError;color:Design.danger;caption:true}
+      Readout {width:parent.width;visible:!!root.validationError;value:root.validationError;color:Design.danger;caption:true}
       ActionButton {objectName:"app-workflow-save";text:"Save workflow";primary:true;enabled:root.canSave && root.dirty && !root.validationError;onClicked:root.save()}
     }
     Label {width:parent.width;visible:!root.draft && !controller.error;text:controller.busy ? "Loading workflow…" : "Select a resolved ship or desk to read its workflow.";caption:true;secondary:true}
-    Label {width:parent.width;visible:!!controller.error;text:controller.error;color:Design.danger;caption:true}
-    Label {width:parent.width;visible:!!controller.message;text:controller.message;color:Design.success;caption:true}
+    Readout {width:parent.width;visible:!!controller.error;value:controller.error;color:Design.danger;caption:true}
+    Readout {width:parent.width;visible:!!controller.message;value:controller.message;color:Design.success;caption:true}
     AppSourcePane {
       objectName:"app-source-pane";width:parent.width
       visible:root.isDesk && !!controller.value && !!controller.value.desk && controller.value.desk.workflow==="mounted"

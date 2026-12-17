@@ -163,13 +163,20 @@ console.log("PASS: local checks retain core setup eligibility and tolerate absen
 // rules. A queued click cannot use a former runner, config revision or report.
 const source=fs.readFileSync(path.join(root,"plugins/omabit/Service.qml"),"utf8");
 const method=source.match(/^  function operate\(connection, instance, kind\) \{[\s\S]*?^  \}/m);
+const lifecycle=source.match(/^  function lifecycleKind\(connection, instance\) .*$/m);
 assert.ok(method);
+assert.ok(lifecycle);
 const dispatch=vm.createContext({Model:model,now,busy:false,observing:true,connections:[current],inspections:{},lastError:"",requestIdentity:"",submissions:[],submit(args,kind){this.submissions.push({args,kind});return true;}});
 // Function calls from QML resolve properties on the service root.
 dispatch.submit=(args,kind)=>{dispatch.submissions.push({args,kind});return true;};
 dispatch.root=dispatch;
+dispatch.lifecycleRequests={};
+vm.runInContext(lifecycle[0],dispatch);
 vm.runInContext(method[0],dispatch);
 assert.equal(dispatch.operate(current,ship,"stop"),true);
+dispatch.lifecycleRequests[current.runner_id+"/"+ship.id]={connection:current.name,kind:"stop"};
+assert.equal(dispatch.operate(current,ship,"stop"),false);
+dispatch.lifecycleRequests={};
 dispatch.connections=[fixture("rootful")];
 assert.equal(dispatch.operate(current,ship,"stop"),false);
 dispatch.connections=[replaced];

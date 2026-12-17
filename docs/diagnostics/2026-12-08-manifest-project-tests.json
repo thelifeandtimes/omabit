@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "date": "2026-12-08T23:24:54.176453+00:00",
+  "candidate": "0.6.1-rc.4",
+  "scope": "source and fixture checks; frozen artifact runtime evidence recorded separately",
+  "checks": [
+    {
+      "name": "go-full",
+      "command": "go test ./...; full suite, then targeted checks after final changes",
+      "passed": true,
+      "log": "/tmp/omabit-project-source-tests-final2.log",
+      "log_sha256": "f51b5f52784e8ae1ebc3d5fc8a0d955ae56cc56d0d64b9bd9eb0452693d4beba"
+    },
+    {
+      "name": "race-contracts",
+      "command": "go test -race ./internal/client ./internal/service ./internal/projectmanifest ./internal/workspace",
+      "passed": true,
+      "log": "/tmp/omabit-project-final-contracts.log",
+      "log_sha256": "fa2d839806786329c60826ea3d4d88980c4139134a0d605b05a5c4d4594e4cf4"
+    },
+    {
+      "name": "durability",
+      "command": "go test -race ./internal/workspace",
+      "passed": true,
+      "log": "/tmp/omabit-project-workspace-durability.log",
+      "log_sha256": "891c80fc68b673f5fb7fbb3ca664469d71fa293f007096a5dc6ca5f5961332eb"
+    },
+    {
+      "name": "artifact-http",
+      "command": "go test -race ./internal/managed -run ^TestWorkspace -count=1",
+      "passed": true,
+      "log": "/tmp/omabit-project-artifact-http-tests.log",
+      "log_sha256": "056da70ebe5e4803f3d9d7d65d53c751710f343065340a6272c6b23c775b582b"
+    },
+    {
+      "name": "historical-migrations",
+      "command": "historical fixture and schema69 older-writer tests",
+      "passed": true,
+      "log": "/tmp/omabit-project-migration-tests-verified.log",
+      "log_sha256": "1ddd8c305088839dda5ed30f06e0d356aacd02fcaa25d9c26a36d9d56cdad78b"
+    },
+    {
+      "name": "qml-dashboard",
+      "command": "private offscreen actual QML dashboard, budgets, Agent Help and drain isolation",
+      "passed": true,
+      "log": "/tmp/omabit-project-ui-freeze.log",
+      "log_sha256": "561eaed744ec0b4ae65e0407bfd266742d8bfa6cc9b4203e79438bf89eb21fea"
+    },
+    {
+      "name": "agent-help",
+      "command": "python3 -B scripts/test-agent-help.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-agent-help-final.log",
+      "log_sha256": "fb655b16e391e5b71fb844d2ecbf65cae7f2e474c68c6392049257109452dd1b"
+    },
+    {
+      "name": "release-source",
+      "command": "python3 -B scripts/test-release-source.py --build",
+      "passed": true,
+      "log": "/tmp/omabit-project-release-source-build.log",
+      "log_sha256": "a2eeba1b20f36450feede721122fba3fdeeee175f47050125b1f949f31f997b7",
+      "note": "8 passed; one non-release-channel case skipped because the committed base is publishable and covered by full reproduction."
+    },
+    {
+      "name": "release-policy",
+      "command": "python3 -B scripts/test-release-policy.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-release-policy-final.log",
+      "log_sha256": "eb18d57e2e47f9564ed9def8144dca7dcaff9f05aa6576cda5f139efdc113536"
+    },
+    {
+      "name": "storage",
+      "command": "python3 -B -m unittest discover -s scripts/qualification/app-development -p test_storage.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-storage-tests.log",
+      "log_sha256": "d8788fb668ab485288228ba408880db88f6bc1e91fecb5466716ec0bebc051a5"
+    },
+    {
+      "name": "skills",
+      "command": "python3 -B scripts/test-skill-package.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-skill-package-final.log",
+      "log_sha256": "62f4decbacb2e031de4e76f2bc96caa7cf3ec498967ced4083e0885df723cc1e"
+    },
+    {
+      "name": "large-record",
+      "command": "go test -race ./internal/client -run ^TestWorkspaceCheckpointRecord -count=1",
+      "passed": true,
+      "log": "/tmp/omabit-project-large-record-test.log",
+      "log_sha256": "f2140e688c39430a2f25b5a2e270437cd7df076a569850f25f0bf868895dc35f"
+    },
+    {
+      "name": "vet",
+      "command": "go vet ./...",
+      "passed": true,
+      "log": "/tmp/omabit-project-vet-final.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "vet-tagged",
+      "command": "go vet -tags=omabit_disposable_qualification ./internal/runtimequalify ./internal/managed",
+      "passed": true,
+      "log": "/tmp/omabit-project-vet-tagged.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fake-convention",
+      "command": "go test ./internal/projectmanifest ./internal/workspace ./internal/service",
+      "passed": true,
+      "log": "/tmp/omabit-project-convention-tests.log",
+      "log_sha256": "0e6173a88a4c4f5078ab6e58d830c4575efa17e44d798ac4af9a827478a27caf"
+    }
+  ]
+}

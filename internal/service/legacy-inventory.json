@@ -976,6 +976,13 @@
       "exclusion_reason": "Offline local-owner planning remains on urbit-runner until a typed named-plan handler is qualified."
     },
     {
+      "cli": "urbit-runner configure-engine-network",
+      "effects": [
+        "local-owner-contract"
+      ],
+      "exclusion_reason": "Local-owner host setup, repair, service or bridge authority is excluded from ordinary fleet MCP tools."
+    },
+    {
       "cli": "urbit-runner demo",
       "effects": [
         "disposable-test-execution"
@@ -1151,6 +1158,13 @@
       "exclusion_reason": "Local-owner host setup, repair, service or bridge authority is excluded from ordinary fleet MCP tools."
     },
     {
+      "cli": "urbit-runner recover-maintenance",
+      "effects": [
+        "local-owner-contract"
+      ],
+      "exclusion_reason": "Local-owner offline evidence-bound recovery is excluded from ordinary fleet MCP tools."
+    },
+    {
       "cli": "urbit-runner repair-boot-identity",
       "effects": [
         "local-owner-contract"
@@ -1315,6 +1329,34 @@
         "local-metadata-read"
       ],
       "exclusion_reason": "Offline immutable runtime catalogue; selected-runner artifact checks use runtime.profile-preflight.v1."
+    },
+    {
+      "cli": "omabit project",
+      "effects": []
+    },
+    {
+      "cli": "omabit project artifacts",
+      "effects": []
+    },
+    {
+      "cli": "omabit project plan",
+      "effects": []
+    },
+    {
+      "cli": "omabit project list",
+      "effects": []
+    },
+    {
+      "cli": "omabit project status",
+      "effects": []
+    },
+    {
+      "cli": "omabit project observe",
+      "effects": []
+    },
+    {
+      "cli": "omabit project operation",
+      "effects": []
     }
   ]
 }

@@ -8,6 +8,7 @@ Column {
   property var service
   property bool active:false
   property bool detailsOpen:false
+  property bool mapOpen:true
   property alias controller:controller
   property string scope:"global"
   property string selectedRunner:""
@@ -24,7 +25,6 @@ Column {
   readonly property var ships:runner && runner.status ? runner.status.targets : []
   readonly property var ship:ships.filter(function(s){return s.target.instance_id===root.selectedShip})[0] || null
   readonly property var inventory:ship ? controller.inventory(selectedRunner,ship.target) : null
-  function discoveryTime(stamp){return Qt.formatTime(new Date(stamp),"hh:mm:ss")}
   readonly property var target: {
     var t=(scope==="ship" || scope==="desk") && ship ? JSON.parse(JSON.stringify(ship.target)) : {}
     if(scope==="desk")t.desk=selectedDesk
@@ -74,11 +74,17 @@ Column {
     Label { Layout.fillWidth:true;Layout.minimumWidth:0;text:"App development and publishing";font.pixelSize:Style.space(19);font.bold:true }
     ActionButton { objectName:"app-policy-refresh";compact:true;quiet:true;text:controller.busy ? "…" : "↻";hint:"Refresh policy";enabled:controller.available && !controller.busy;onClicked:controller.refresh() }
   }
-  Label { width:parent.width;text:"Select a branch or desk to set agent permissions. More specific settings override inherited ones.";secondary:true }
+  Label { width:parent.width;visible:!!root.policyView;text:"Choose a runner, ship or desk to override inherited agent permissions.";secondary:true }
+  Readout {
+    objectName:"app-permissions-unavailable";width:parent.width;visible:!root.policyView
+    color:controller.busy ? Design.muted : Design.warning
+    value:controller.busy ? "Loading permissions…" : controller.error || "Permissions unavailable. Refresh to try again."
+  }
 
   GridLayout {
     id:editorLayout
-    width:parent.width;columns:width>=Style.space(1000) ? 2 : 1;columnSpacing:Style.space(12);rowSpacing:Style.space(12)
+    visible:!!root.policyView
+    width:parent.width;columns:root.mapOpen && width>=Style.space(1000) ? 2 : 1;columnSpacing:Style.space(12);rowSpacing:Style.space(12)
   Card {
     objectName:"app-policy-map-card"
     Layout.fillWidth:true;Layout.minimumWidth:0;Layout.preferredWidth:740;Layout.alignment:Qt.AlignTop
@@ -90,10 +96,15 @@ Column {
       RowLayout {
         width:parent.width
         CardTitle { Layout.fillWidth:true;text:"Permission map" }
-        Label { caption:true;secondary:true;text:tree.filtering ? tree.graph.matches+(tree.graph.matches===1 ? " matching node" : " matching nodes") : "Saved permissions" }
+        Label { visible:root.mapOpen && tree.filtering;caption:true;secondary:true;text:tree.graph.matches+(tree.graph.matches===1 ? " match" : " matches") }
+        ActionButton {
+          objectName:"app-policy-map-toggle";compact:true;quiet:true
+          text:root.mapOpen ? "Hide map" : "Show map"
+          onClicked:root.mapOpen=!root.mapOpen
+        }
       }
       GridLayout {
-        width:parent.width;columns:width>Style.space(590) ? 3 : 2;columnSpacing:Style.space(10);rowSpacing:Style.space(10)
+        visible:root.mapOpen;width:parent.width;columns:width>Style.space(590) ? 3 : 2;columnSpacing:Style.space(10);rowSpacing:Style.space(10)
         Column {
           Layout.fillWidth:true;Layout.preferredWidth:1;Layout.minimumWidth:0;spacing:Style.space(6)
           Label { width:parent.width;text:"Permission";caption:true;secondary:true }
@@ -111,15 +122,14 @@ Column {
         }
       }
       AppPolicyTree {
-        id:tree;objectName:"app-policy-tree";width:parent.width
+        id:tree;objectName:"app-policy-tree";visible:root.mapOpen;width:parent.width
         model:Policy.tree(root.policyView,{runner:root.selectedRunner,target:root.target},controller.inventories)
         gate:root.filterGate;filter:root.filterValue;query:search.text;selectedKey:root.selectionKey
         onSelected:function(node){root.selectNode(node)}
       }
-      Label { width:parent.width;caption:true;secondary:true;text:tree.filtering ? "Highlighted paths lead to matches. Each node shows its own effective permission; unrelated branches stay dimmed." : "Permissions shown here are saved values. Select any node to edit its permissions." }
-      Label { width:parent.width;caption:true;secondary:true;text:"Ctrl+scroll to zoom. Scroll or drag to explore the tree. ✓ marks a discovered installed desk." }
+      Label { width:parent.width;visible:root.mapOpen && tree.filtering;caption:true;secondary:true;text:"Highlighted paths lead to matches. Each item shows its own saved permission." }
+      Label { width:parent.width;visible:root.mapOpen;caption:true;secondary:true;text:"Select to edit · Drag to pan · Ctrl+scroll to zoom · ✓ Installed desk" }
       Label { width:parent.width;visible:!!root.policyView && root.runners.length===0;text:"No runners enrolled. Add a runner, then review and apply your global settings.";caption:true;secondary:true }
-      Label { width:parent.width;visible:!root.policyView;text:controller.busy ? "Loading permissions…" : "Permissions unavailable. Refresh to try again.";caption:true;secondary:true }
     }
   }
 
@@ -133,10 +143,10 @@ Column {
       spacing:Style.space(12)
       RowLayout {
         width:parent.width
-        Label { Layout.fillWidth:true;Layout.minimumWidth:0;text:root.selectionTitle;font.bold:true;font.pixelSize:Style.space(16) }
+        Readout { Layout.fillWidth:true;Layout.minimumWidth:0;value:root.selectionTitle;font.bold:true;font.pixelSize:Style.space(16) }
         StatusBadge { text:root.scope[0].toUpperCase()+root.scope.slice(1);tone:"muted" }
       }
-      Label { width:parent.width;caption:true;secondary:true;text:root.breadcrumb }
+      Readout { width:parent.width;caption:true;secondary:true;visible:root.scope!=="global";value:root.breadcrumb }
       GridLayout {
         width:parent.width;columns:width>=Style.space(670) ? (root.scope==="desk" ? 2 : 3) : width>=Style.space(430) ? 2 : 1
         columnSpacing:Style.space(16);rowSpacing:Style.space(12)
@@ -148,18 +158,18 @@ Column {
             Layout.fillWidth:true;Layout.preferredWidth:1;Layout.minimumWidth:0;spacing:Style.space(6)
             Label { width:parent.width;text:gate.modelData.label;caption:true;secondary:true }
             SelectField { objectName:"app-policy-"+gate.modelData.key;width:parent.width;model:root.choices.map(function(v){return v[0].toUpperCase()+v.slice(1)});currentIndex:root.choices.indexOf(root.valueFor(gate.modelData.key));enabled:root.canSave;onActivated:root.setValue(gate.modelData.key,root.choices[currentIndex]) }
-            Label { width:parent.width;caption:true;secondary:true;text:"Saved: "+root.effective[gate.modelData.key].value+" · "+root.effective[gate.modelData.key].source }
+            Label { width:parent.width;caption:true;secondary:true;text:"Saved · "+root.effective[gate.modelData.key].value+" · "+root.effective[gate.modelData.key].source }
           }
         }
       }
       Label { width:parent.width;visible:root.scope!=="global";text:"Inherit uses the nearest explicit setting above this scope.";caption:true;secondary:true }
-      Label { width:parent.width;text:root.scope==="desk" ? "Desk creation is controlled by the ship's policy. This desk inherits commit and publishing permissions until you set an override." : "New desks inherit commit and publishing permissions. Allowing desk creation does not grant either permission.";caption:true;secondary:true }
+      Label { width:parent.width;text:root.scope==="desk" ? "The ship controls desk creation. Override commit and publishing permissions here." : "New desks inherit commit and publishing permissions independently of desk creation.";caption:true;secondary:true }
       Label { width:parent.width;text:"Updating a published desk requires both commit and publishing permission.";caption:true;secondary:true }
-      Label { width:parent.width;visible:root.scope!=="global" && !!root.runner && !root.runner.can_edit;text:root.runner && root.runner.error ? root.runner.error : "An available operator connection is required to edit this runner.";color:Design.warning;caption:true }
+      Readout { width:parent.width;visible:root.scope!=="global" && !!root.runner && !root.runner.can_edit;value:root.runner && root.runner.error ? root.runner.error : "An available operator connection is required to edit this runner.";color:Design.warning;caption:true }
       Label { width:parent.width;visible:root.scope==="global";text:"Applies to currently enrolled runners. Ship and desk overrides are preserved.";caption:true;secondary:true }
       ActionButton { objectName:"app-policy-save";text:root.scope==="global" ? "Save and apply" : "Save permissions";primary:true;enabled:root.canSave;onClicked:root.save() }
-      Label { width:parent.width;visible:!!controller.error;text:controller.error;color:Design.danger;caption:true }
-      Label { width:parent.width;visible:!!controller.message;text:controller.message;color:Design.success;caption:true }
+      Readout { width:parent.width;visible:!!controller.error;value:controller.error;color:Design.danger;caption:true }
+      Readout { width:parent.width;visible:!!controller.message;value:controller.message;color:Design.success;caption:true }
       Column {
         width:parent.width;spacing:Style.space(8);visible:root.scope==="ship" || root.scope==="desk"
         Rectangle { width:parent.width;height:1;color:Design.line }
@@ -169,11 +179,11 @@ Column {
           Field { id:deskName;objectName:"app-policy-desk";Layout.fillWidth:true;Layout.minimumWidth:0;placeholderText:"Desk name, without %" }
           ActionButton { text:"Review desk";enabled:!!root.ship && !controller.busy && /^[a-z][a-z0-9-]{0,63}$/.test(deskName.text.trim());onClicked:root.reviewDesk(deskName.text.trim()) }
         }
-        Label { width:parent.width;text:"Adds a name to this policy view. It does not create or install a desk.";caption:true;secondary:true }
+        Label { width:parent.width;text:"Review only. No desk is created or installed.";caption:true;secondary:true }
         RowLayout {
           width:parent.width;spacing:Style.space(8)
           ActionButton { objectName:"app-policy-discover";compact:true;quiet:true;text:"Discover desks";enabled:controller.available && !controller.busy && !!root.runner && root.runner.can_edit && !!root.ship && root.ship.ready;onClicked:controller.discover(root.runner.name,root.runner.runner_id,root.ship.target) }
-          Label { Layout.fillWidth:true;Layout.minimumWidth:0;caption:true;secondary:true;text:root.inventory ? root.inventory.desks.length+" installed · "+root.discoveryTime(root.inventory.read_at) : "Read installed desks from this ship" }
+          Readout { Layout.fillWidth:true;Layout.minimumWidth:0;caption:true;secondary:true;value:root.inventory ? root.inventory.desks.length+" installed · "+root.inventory.read_at : "Read installed desks from this ship" }
         }
 
       }
@@ -182,7 +192,7 @@ Column {
   }
   AppWorkflowPane {
     objectName:"app-workflow-pane";width:parent.width
-    visible:root.scope==="ship" || root.scope==="desk"
+    visible:!!root.policyView && (root.scope==="ship" || root.scope==="desk")
     service:root.service;active:root.active && visible;runner:root.runner;target:root.target;ready:!!root.ship && root.ship.ready
   }
   Card {
@@ -205,22 +215,21 @@ Column {
           width:rolloutContent.width;spacing:Style.space(6)
           RowLayout {
             width:parent.width;spacing:Style.space(8)
-            Label { Layout.fillWidth:true;Layout.minimumWidth:0;text:parent.parent.modelData.name;wrapMode:Text.NoWrap;elide:Text.ElideRight }
+            Readout { Layout.fillWidth:true;Layout.minimumWidth:0;value:parent.parent.modelData.name;wrapMode:Text.NoWrap;elide:Text.ElideRight }
             StatusBadge { readonly property string rollout:parent.parent.modelData.rollout;text:rollout==="applied" ? "Applied" : rollout==="not enrolled in global rollout" ? "Not applied" : "Pending";tone:rollout==="applied" ? "good" : rollout==="not enrolled in global rollout" ? "muted" : "warn" }
           }
-          Label { width:parent.width;visible:!!parent.modelData.error;text:parent.modelData.error || "";caption:true;color:Design.warning }
-          Label { width:parent.width;visible:root.detailsOpen;text:parent.modelData.rollout;caption:true;secondary:true }
+          Readout { width:parent.width;visible:!!parent.modelData.error;value:parent.modelData.error || "";caption:true;color:Design.warning }
+          Readout { width:parent.width;visible:root.detailsOpen;value:parent.modelData.rollout;caption:true;secondary:true }
           Label { width:parent.width;visible:!!parent.modelData.acknowledged;text:parent.modelData.acknowledged ? "Last acknowledged: create desks "+parent.modelData.acknowledged.global.create_desk+", commit "+parent.modelData.acknowledged.global.commit+", publish "+parent.modelData.acknowledged.global.publish+" · revision "+parent.modelData.acknowledged.revision : "";caption:true;secondary:true }
         }
       }
     }
   }
-  ActionButton { objectName:"app-policy-details";compact:true;quiet:true;text:root.detailsOpen ? "Hide details" : "Policy details";onClicked:root.detailsOpen=!root.detailsOpen }
+  ActionButton { objectName:"app-policy-details";visible:!!root.policyView;compact:true;quiet:true;text:root.detailsOpen ? "Hide details" : "Policy details";onClicked:root.detailsOpen=!root.detailsOpen }
   Column {
-    width:parent.width;visible:root.detailsOpen;spacing:Style.space(8)
+    width:parent.width;visible:!!root.policyView && root.detailsOpen;spacing:Style.space(8)
     Label { width:parent.width;visible:!!root.runner && !!root.runner.status;text:"Runner policy revision "+(root.runner && root.runner.status ? root.runner.status.policy.revision : "");caption:true;secondary:true }
-    Label { width:parent.width;text:"Discover desks reads the selected running ship. Installed desks are marked in the tree; saved permissions and manually entered names remain visible too. Refresh clears discovered names until you read the ship again.";caption:true;secondary:true }
+    Label { width:parent.width;text:"Discover desks reads the running ship. Refresh clears discovered names and keeps saved permissions.";caption:true;secondary:true }
     Label { width:parent.width;text:"Permissions govern Omabit-managed agent operations. Human Dojo commands and independent Urgit clients keep their own authority.";caption:true;secondary:true }
   }
-  Label { width:parent.width;text:"Compatible runners support gated desk creation through the Omabit CLI. Commit and publishing commands are still being implemented.";caption:true;secondary:true }
 }

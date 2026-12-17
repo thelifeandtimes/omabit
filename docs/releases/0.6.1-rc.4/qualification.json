@@ -1,0 +1,383 @@
+{
+  "format": 1,
+  "version": "0.6.1-rc.4",
+  "source_commit": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+  "pill_sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62",
+  "completed_at": "2026-12-08T23:53:08.939394+00:00",
+  "passed": true,
+  "scope": "experimental fake-project RC; not stable installed-runner upgrade qualification",
+  "state_schema": 69,
+  "assets": [
+    {
+      "name": "omabit-0.6.1-rc.4-linux-amd64.tar.gz",
+      "bytes": 37509082,
+      "sha256": "9fc6f69e3194e517aeb97b8aff61d0fd169138c6eab4741b1d5c95dea362e664"
+    },
+    {
+      "name": "omabit-linux-amd64",
+      "bytes": 27290454,
+      "sha256": "1a569d3dba84ae5e905d1712890bc10d58cec6f16bde398a602347a4b9b1e522"
+    },
+    {
+      "name": "omabit-recommended-apps-0.6.1-rc.4.pill",
+      "bytes": 59351751,
+      "sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62"
+    },
+    {
+      "name": "omabit-skills-0.6.1-rc.4.tar.gz",
+      "bytes": 78287,
+      "sha256": "c62bc3c7828796897f0fe58b4407e43e33fde60623d5fdb54cf652d91789c1c5"
+    },
+    {
+      "name": "urbit-collector-linux-amd64",
+      "bytes": 13270733,
+      "sha256": "7017364cc29b329269b798d72469188c58ab3a5be470b3f900fba715f9dcead1"
+    },
+    {
+      "name": "urbit-runner-linux-amd64",
+      "bytes": 30926501,
+      "sha256": "6b2abc2ff6c34ade5502509419599801499b6cb8369f25c87c9ce83883888ef2"
+    },
+    {
+      "name": "vere-4.6-jsonfix-0774857c.tar.gz",
+      "bytes": 54750277,
+      "sha256": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+    }
+  ],
+  "source_checks": [
+    {
+      "name": "go-full",
+      "command": "go test ./...; full suite, then targeted checks after final changes",
+      "passed": true,
+      "log": "/tmp/omabit-project-source-tests-final2.log",
+      "log_sha256": "f51b5f52784e8ae1ebc3d5fc8a0d955ae56cc56d0d64b9bd9eb0452693d4beba"
+    },
+    {
+      "name": "race-contracts",
+      "command": "go test -race ./internal/client ./internal/service ./internal/projectmanifest ./internal/workspace",
+      "passed": true,
+      "log": "/tmp/omabit-project-final-contracts.log",
+      "log_sha256": "fa2d839806786329c60826ea3d4d88980c4139134a0d605b05a5c4d4594e4cf4"
+    },
+    {
+      "name": "durability",
+      "command": "go test -race ./internal/workspace",
+      "passed": true,
+      "log": "/tmp/omabit-project-workspace-durability.log",
+      "log_sha256": "891c80fc68b673f5fb7fbb3ca664469d71fa293f007096a5dc6ca5f5961332eb"
+    },
+    {
+      "name": "artifact-http",
+      "command": "go test -race ./internal/managed -run ^TestWorkspace -count=1",
+      "passed": true,
+      "log": "/tmp/omabit-project-artifact-http-tests.log",
+      "log_sha256": "056da70ebe5e4803f3d9d7d65d53c751710f343065340a6272c6b23c775b582b"
+    },
+    {
+      "name": "historical-migrations",
+      "command": "historical fixture and schema69 older-writer tests",
+      "passed": true,
+      "log": "/tmp/omabit-project-migration-tests-verified.log",
+      "log_sha256": "1ddd8c305088839dda5ed30f06e0d356aacd02fcaa25d9c26a36d9d56cdad78b"
+    },
+    {
+      "name": "qml-dashboard",
+      "command": "private offscreen actual QML dashboard, budgets, Agent Help and drain isolation",
+      "passed": true,
+      "log": "/tmp/omabit-project-ui-freeze.log",
+      "log_sha256": "561eaed744ec0b4ae65e0407bfd266742d8bfa6cc9b4203e79438bf89eb21fea"
+    },
+    {
+      "name": "agent-help",
+      "command": "python3 -B scripts/test-agent-help.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-agent-help-final.log",
+      "log_sha256": "fb655b16e391e5b71fb844d2ecbf65cae7f2e474c68c6392049257109452dd1b"
+    },
+    {
+      "name": "release-source",
+      "command": "python3 -B scripts/test-release-source.py --build",
+      "passed": true,
+      "log": "/tmp/omabit-project-release-source-build.log",
+      "log_sha256": "a2eeba1b20f36450feede721122fba3fdeeee175f47050125b1f949f31f997b7",
+      "note": "8 passed; one non-release-channel case skipped because the committed base is publishable and covered by full reproduction."
+    },
+    {
+      "name": "release-policy",
+      "command": "python3 -B scripts/test-release-policy.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-release-policy-final.log",
+      "log_sha256": "eb18d57e2e47f9564ed9def8144dca7dcaff9f05aa6576cda5f139efdc113536"
+    },
+    {
+      "name": "storage",
+      "command": "python3 -B -m unittest discover -s scripts/qualification/app-development -p test_storage.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-storage-tests.log",
+      "log_sha256": "d8788fb668ab485288228ba408880db88f6bc1e91fecb5466716ec0bebc051a5"
+    },
+    {
+      "name": "skills",
+      "command": "python3 -B scripts/test-skill-package.py",
+      "passed": true,
+      "log": "/tmp/omabit-project-skill-package-final.log",
+      "log_sha256": "62f4decbacb2e031de4e76f2bc96caa7cf3ec498967ced4083e0885df723cc1e"
+    },
+    {
+      "name": "large-record",
+      "command": "go test -race ./internal/client -run ^TestWorkspaceCheckpointRecord -count=1",
+      "passed": true,
+      "log": "/tmp/omabit-project-large-record-test.log",
+      "log_sha256": "f2140e688c39430a2f25b5a2e270437cd7df076a569850f25f0bf868895dc35f"
+    },
+    {
+      "name": "vet",
+      "command": "go vet ./...",
+      "passed": true,
+      "log": "/tmp/omabit-project-vet-final.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "vet-tagged",
+      "command": "go vet -tags=omabit_disposable_qualification ./internal/runtimequalify ./internal/managed",
+      "passed": true,
+      "log": "/tmp/omabit-project-vet-tagged.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "fake-convention",
+      "command": "go test ./internal/projectmanifest ./internal/workspace ./internal/service",
+      "passed": true,
+      "log": "/tmp/omabit-project-convention-tests.log",
+      "log_sha256": "0e6173a88a4c4f5078ab6e58d830c4575efa17e44d798ac4af9a827478a27caf"
+    }
+  ],
+  "additional_checks": [
+    {
+      "name": "native-pins",
+      "passed": true,
+      "tests": 9,
+      "log_sha256": "12f20a2c92f773d673f1a1a05fc92cbe40896449f123025728d3b8b7f9194c00"
+    },
+    {
+      "name": "desktop-bootstrap",
+      "passed": true,
+      "tests": 15,
+      "log_sha256": "6455b179f44d14b9cf1dc61a427d679594e6c9e6e5cdda84ff6ec5d7f1965b0b"
+    }
+  ],
+  "artifact_verification": [
+    "all external asset lengths and SHA256",
+    "143 archived file checksums",
+    "identical archived and standalone binaries",
+    "clean matching VCS stamps",
+    "state-schema 69",
+    "matching UI version and project QML files",
+    "packaged manifest guide, desktop guide and all three skills"
+  ],
+  "runtime": {
+    "passed": true,
+    "checks": {
+      "three_fakes_shared_network_loom34_native_socket_and_hard_ship_limits": true,
+      "bidirectional_gall_acknowledgements_over_ames": true,
+      "runner_restart_retains_running_fleet": true,
+      "budgets_alert_without_stopping_or_reconfiguring": true,
+      "brass_pill_built_and_content_tracked": true,
+      "pill_export_matches_collection_hash": true,
+      "stopped_whole_fleet_checkpoint_published": true,
+      "checkpoint_restore_retains_old_copy_settings_and_ames": true,
+      "multiple_checkpoints_one_working_fleet": true,
+      "brass_boot_binnec": true,
+      "brass_boot_donryg-ribwyt": true,
+      "brass_boot_ribser-poltyc": true,
+      "brass_boot_doznec-donryg-ribwyt": true,
+      "brass_boot_doznec-ribser-poltyc": true,
+      "all_eight_conventional_fake_codes_observed": true,
+      "explicit_dispose_retains_checkpoints": true,
+      "explicit_delete_removes_owned_containers_network_and_copies": true
+    },
+    "inputs": {
+      "tools": {
+        "omabit-linux-amd64": "1a569d3dba84ae5e905d1712890bc10d58cec6f16bde398a602347a4b9b1e522",
+        "urbit-collector-linux-amd64": "7017364cc29b329269b798d72469188c58ab3a5be470b3f900fba715f9dcead1",
+        "urbit-runner-linux-amd64": "6b2abc2ff6c34ade5502509419599801499b6cb8369f25c87c9ce83883888ef2"
+      },
+      "pinned": {
+        "runtime": "25d86c8984acdc031380a897ccbf7dd2289fc1e19c10f81ba8cbe216009938ec",
+        "pill": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62",
+        "profile": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+      },
+      "guest_sha256": "f040d94291d36184223c2a7f1419a184391b2103439784ac76a8d08acfe1049b",
+      "source_head": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+      "source_dirty": true
+    },
+    "timings": {
+      "first_boot_seconds": 222.039573737,
+      "brass_seconds": 24.75440693600001,
+      "checkpoint_boot_seconds": 9.378450669000017
+    },
+    "fake_login_codes": {
+      "~zod": "lidlut-tabwed-pillex-ridrup",
+      "~nec": "ropnys-batwyd-nossyt-mapwet",
+      "~binzod": "podrym-dilhul-bontus-dabfyr",
+      "~binnec": "palfen-finrem-watryx-foslyd",
+      "~donryg-ribwyt": "lavtem-siclup-misnus-lomseb",
+      "~ribser-poltyc": "mipmyr-livnep-raltes-dathep",
+      "~doznec-donryg-ribwyt": "rivlun-nampex-lagpet-lodped",
+      "~doznec-ribser-poltyc": "tolped-sondec-mocmer-barnyl"
+    }
+  },
+  "desktop": {
+    "passed": true,
+    "full_omarchy_shell": true,
+    "host_desktop_access": false,
+    "network": false,
+    "service_upgrade": false,
+    "checks": {
+      "cold_previous_full_shell": true,
+      "hot_update_same_shell_preferences_and_pin": true,
+      "rescan_preserves_paired_generation": true,
+      "cold_restart_retains_candidate_and_preferences": true
+    },
+    "before": {
+      "bootstrap": {
+        "bootstrap_api": 1,
+        "phase": "ready",
+        "error": "",
+        "profile": "review060",
+        "requested_profile": "review060",
+        "requested_version": "0.6.0",
+        "loaded_version": "0.6.0",
+        "requested_release": "845b689a0382ec82124cc069224b54e75768dc5d3b381d8794b8980d60d77e5e",
+        "loaded_release": "845b689a0382ec82124cc069224b54e75768dc5d3b381d8794b8980d60d77e5e",
+        "source_commit": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+        "development": null,
+        "busy": false,
+        "enrollments_loaded": true,
+        "observing": false,
+        "runners": 0,
+        "ships": 0
+      },
+      "session": "01033e8b95474c438eb5168a69530ff8",
+      "profile": "review060",
+      "local_setup": false,
+      "page": "setup",
+      "selection": "review-runner/preserved-selection",
+      "visible": true,
+      "module": "thelifeandtimes.omabit.review060shell"
+    },
+    "after": {
+      "bootstrap": {
+        "bootstrap_api": 1,
+        "phase": "ready",
+        "error": "",
+        "profile": "review060",
+        "requested_profile": "review060",
+        "requested_version": "0.6.1-rc.4",
+        "loaded_version": "0.6.1-rc.4",
+        "requested_release": "5976c4d4792267054e263d9e9447c20ff94f2971875d250b2b3c72cf35d75c60",
+        "loaded_release": "5976c4d4792267054e263d9e9447c20ff94f2971875d250b2b3c72cf35d75c60",
+        "source_commit": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+        "development": null,
+        "busy": false,
+        "enrollments_loaded": true,
+        "observing": false,
+        "runners": 0,
+        "ships": 0
+      },
+      "session": "01033e8b95474c438eb5168a69530ff8",
+      "profile": "review060",
+      "local_setup": false,
+      "page": "setup",
+      "selection": "review-runner/preserved-selection",
+      "visible": true,
+      "module": "thelifeandtimes.omabit.review060shell"
+    },
+    "restarted": {
+      "bootstrap": {
+        "bootstrap_api": 1,
+        "phase": "ready",
+        "error": "",
+        "profile": "review060",
+        "requested_profile": "review060",
+        "requested_version": "0.6.1-rc.4",
+        "loaded_version": "0.6.1-rc.4",
+        "requested_release": "5976c4d4792267054e263d9e9447c20ff94f2971875d250b2b3c72cf35d75c60",
+        "loaded_release": "5976c4d4792267054e263d9e9447c20ff94f2971875d250b2b3c72cf35d75c60",
+        "source_commit": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95",
+        "development": null,
+        "busy": false,
+        "enrollments_loaded": true,
+        "observing": false,
+        "runners": 0,
+        "ships": 0
+      },
+      "session": "c09be182ef53453080e684121fd060dc",
+      "profile": "review060",
+      "local_setup": false,
+      "page": "setup",
+      "selection": "review-runner/preserved-selection",
+      "visible": false,
+      "module": "thelifeandtimes.omabit.review060shell"
+    },
+    "artifact_sources": {
+      "previous": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+      "candidate": "1bb582c89bb7f5d164e54c52b53525ead7fc0b95"
+    },
+    "package_hashes": {
+      "previous": "4c3413910002c6130d7c01ffde62266b479a893d08e48f4ececae0939370c2a6",
+      "candidate": "9fc6f69e3194e517aeb97b8aff61d0fd169138c6eab4741b1d5c95dea362e664"
+    },
+    "namespace_adapters": {
+      "ReviewService.qml": "3512a1e3321be0583535f99eecb61ae124f6e095daa6ec62ac60dc881ff684ee",
+      "ReviewPanel.qml": "4ab0798ee9e5a2f975461c9b8965b36a1023f30e1404064eec716dc7e0c9e53e"
+    },
+    "shell_sha256": "d6d99af10ca020ca2c578bc7f67bf674d954efc206012a71af6769c662c37c37",
+    "shell_version": "Quickshell 0.3.2 (revision 2b4501a282689792b62e94f3fb30d8f512324fe6, distributed by Omarchy)"
+  },
+  "desktop_warning_comparison": {
+    "comparison": "same isolated full-shell harness, stable0.6.0 to rc.3 versus stable0.6.0 to rc.4",
+    "warnings": {
+      "rc4": {
+        "shell-cold.log": 6,
+        "shell-restarted.log": 0,
+        "log_sha256": {
+          "shell-cold.log": "7f1f90c34eae0a1ad58eb5e26ae827bf69ee67d98fd7cea166a1da48a1df3989",
+          "shell-restarted.log": "99644a60697dba5a586bfdf305f0dafc2b37b26a5d8e7c322d2ee9d47eb2b722"
+        }
+      },
+      "baseline": {
+        "shell-cold.log": 6,
+        "shell-restarted.log": 0,
+        "log_sha256": {
+          "shell-cold.log": "645a4b88e0e530a76fc1229e32f72408e9313f08d693b1f306cfa9371ffafba8",
+          "shell-restarted.log": "936dce84c7630b346e51645036cadb408fb063dc0bfdae537dcca33140ac90a5"
+        }
+      }
+    },
+    "interpretation": "The same Qt invalid-context reload warnings occur with the prior candidate. All activation, preference, rescan and cold-restart assertions pass; neither cold restart emits these warnings. Root cause is not established. Headless Sway also lacks Hyprland/audio/power integrations."
+  },
+  "harness_sha256": {
+    "scripts/qualification/manifest-projects/run.py": "277432d3abddb130297f8f1e417fe6f5a315570dada3b4da96348ced679f3c1a",
+    "scripts/qualification/manifest-projects/guest.py": "f040d94291d36184223c2a7f1419a184391b2103439784ac76a8d08acfe1049b",
+    "scripts/qualification/fake-networks/network_case.py": "02cfef2893029e9e7c612a6294835889dde68034c06b9c19a41000d7d0505bef",
+    "scripts/qualification/runtime-profiles/full_shell.py": "f4aa3b3861e9210be5ef88b8a52f5cd4a98787441f6d18c16e3affbd1790e2ee"
+  },
+  "harness_worktree_note": "The harness ran from the frozen-source checkout while two unrelated user documentation changes were retained. All executable harness bytes match the frozen commit; tested binaries were built from a separate clean export with vcs.modified=false. Subsequent edits are documentation and distribution pins only.",
+  "storage": {
+    "approved_cap_bytes": 85899345920,
+    "declared_runtime_scratch_bytes": 17179869184,
+    "runtime_peak_charged_bytes": 54619578368,
+    "retained_after_lab_retirement_bytes": 41280499712,
+    "pristine_inputs_and_manual_dev_preserved": true
+  },
+  "stable_upgrade_qualified": false,
+  "support_window": "Experimental Linux/amd64 owner-user fake projects on disposable runners with the matching rc.4 CLI, collector, runner and UI. Schema69 fences older writers. No automatic downgrade or production-service installation.",
+  "limits": [
+    "No arbitrary personal-runtime compatibility certification.",
+    "No real large-pier pack/meld pressure benchmark or installed stable-runner upgrade rehearsal in this candidate.",
+    "Runtime timings are single-run observations, not a controlled benchmark.",
+    "Native control socket connectivity was checked; an application-level conn.sock exchange was not.",
+    "Full-shell test uses private headless Sway, not host Hyprland, and preserves the recorded baseline reload warnings."
+  ]
+}

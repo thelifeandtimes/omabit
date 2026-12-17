@@ -86,7 +86,7 @@ func TestContainerResourcesRefusesUncertainOrInvalidConfiguration(t *testing.T) 
 			}
 		})
 	}
-	for _, pair := range [][2]uint8{{17, 2}, {4, 17}, {255, 255}} {
+	for _, pair := range [][2]uint8{{65, 2}, {4, 17}, {255, 255}} {
 		s := testStore(t)
 		req := registration("alpha", "register", 18080)
 		req.Config.MemoryGiB, req.Config.CPUCores = pair[0], pair[1]
@@ -102,7 +102,7 @@ func TestContainerResourcesCorruptStoreRefusesWithoutMigration(t *testing.T) {
 	g02Check(t, err)
 	v, err := loadInstance(s.db, "alpha")
 	g02Check(t, err)
-	v.Runtime.MemoryGiB = 17
+	v.Runtime.MemoryGiB = 65
 	saveRecoveryFixture(t, s, v)
 	omitEmptyAppSuccessorForSyntheticFixture(t, s)
 	_, err = s.db.Exec("PRAGMA user_version=58")

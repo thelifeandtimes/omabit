@@ -87,6 +87,7 @@ type installer struct {
 	run                            func(context.Context, string, []string, []string) ([]byte, error)
 	mutated                        bool
 	installPrerequisites           bool
+	enginePortDriver               string // explicit local configuration only; empty preserves the installed selection
 	publishFile                    func(string, string) error
 	syncDirectory                  func(string) error
 	activationEvidence             func(context.Context, string) (serviceEvidence, error)

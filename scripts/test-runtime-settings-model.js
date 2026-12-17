@@ -58,3 +58,15 @@ assert.deepEqual(Array.from(model.creationResourceArgs(c)),[]);
 assert.throws(()=>model.creationResourceArgs(c,16,4),/Update/);
 assert.deepEqual(Array.from(model.creationResourceArgs({...c,features:['container-resources-v1']},16,8)),['--memory-gib','16','--cpus','8']);
 for(const bad of [0,17,1.5,NaN])assert.throws(()=>model.creationResourceArgs(c,bad,2),/whole/);
+
+const extendedConnection={name:"new",runner_id:"runner-new",features:["runtime-settings","container-resources-v1","container-resources-v2"]}
+assert.equal(model.maxContainerMemory(extendedConnection),64)
+assert.equal(model.maxContainerMemory({features:["container-resources-v1"]}),16)
+assert.match(model.loomMemoryWarning(34,4),/16 GiB.*4 GiB.*no swap/)
+assert.equal(model.loomMemoryWarning(34,16),"")
+assert.deepEqual(Array.from(model.creationResourceArgs(extendedConnection,32,4)),["--memory-gib","32","--cpus","4"])
+assert.throws(()=>model.creationResourceArgs({features:["container-resources-v1"]},32,4))
+assert.throws(()=>model.creationResourceArgs(extendedConnection,65,4))
+assert.match(model.maintenanceRecoveryGuidance({recovery_required:true,maintenance:{kind:"pack"}}),/recover-maintenance --review/)
+assert.equal(model.maintenanceRecoveryGuidance({recovery_required:true,maintenance:{kind:"roll"}}),"")
+console.log("PASS: extended RAM is capability-gated, loom warning is independent, and failed pack/meld has a review path")

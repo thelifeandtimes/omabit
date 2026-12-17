@@ -186,11 +186,11 @@ func removedBootContainer(ctx context.Context, socket, id, name string) error {
 		}
 		resp, err := client.Do(req)
 		if err != nil {
-			return errors.New("cannot confirm removed boot container")
+			return errors.New("cannot confirm removed container")
 		}
 		resp.Body.Close()
 		if resp.StatusCode != http.StatusNotFound {
-			return errors.New("boot container ID/name not proven absent")
+			return errors.New("container ID/name not proven absent")
 		}
 	}
 	return nil

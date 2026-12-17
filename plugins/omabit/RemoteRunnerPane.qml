@@ -48,8 +48,8 @@ Column {
     width:parent.width;visible:!!root.setup&&root.setup.phase!=="idle";implicitHeight:progress.implicitHeight+Style.space(28)
     Column {
       id:progress;anchors.left:parent.left;anchors.right:parent.right;anchors.top:parent.top;anchors.margins:Style.space(14);spacing:Style.space(8)
-      CardTitle { width:parent.width;text:root.setup ? "Remote setup · "+root.setup.options.host : "" }
-      Label { objectName:"remote-setup-progress";width:parent.width;text:root.setup ? root.setup.message : "";color:root.setup&&["failed","interrupted"].indexOf(root.setup.phase)>=0 ? Design.warning : Design.ink }
+      CardTitle { width:parent.width;value:root.setup ? "Remote setup · "+root.setup.options.host : "";wrapMode:Text.NoWrap;elide:Text.ElideMiddle }
+      Readout { objectName:"remote-setup-progress";width:parent.width;value:root.setup ? root.setup.message : "";color:root.setup&&["failed","interrupted"].indexOf(root.setup.phase)>=0 ? Design.warning : Design.ink }
       Label { width:parent.width;caption:true;secondary:true;visible:!!root.setup&&root.setup.busy;text:"Follow the setup terminal to authenticate and approve the detected action. Closing that terminal preserves the attempt for Resume." }
       Flow {
         width:parent.width;spacing:Style.space(8)
@@ -60,7 +60,7 @@ Column {
       }
     }
   }
-  Label { objectName:"remote-setup-error";width:parent.width;color:Design.danger;visible:text!=="";text:root.service ? root.service.remoteSetupError : "" }
+  Readout { objectName:"remote-setup-error";width:parent.width;color:Design.danger;visible:text!=="";value:root.service ? root.service.remoteSetupError : "" }
   Column {
     width:parent.width;spacing:Style.space(8);visible:root.advanced&&root.preparedConnection
     Label { width:parent.width;text:"For a restricted runner endpoint already provisioned with keys and host trust, including an existing port-22222 connection.";secondary:true }

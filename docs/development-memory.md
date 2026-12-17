@@ -15349,3 +15349,117 @@ read-only extraction of each stopped guest's saved report matches its original
 complete-report checksum. Their original failure logs remain. No incomplete report
 is counted as a pass. Full artifacts, inputs, reader sources and detailed retirement
 manifests are retained under build/release060-stable across reboots.
+
+## M809 — Propose opt-in Ames forwarding for0.6.1 (2026-12-02)
+
+Status: source and isolated transport checked; RC proposal, not a qualified stable
+release or deployment. Michael (~dinnyt-divsud) supplied the Ames NAT report through
+the owner. [The review](releases/0.6.1-rc.1/proposal.md) distinguishes reporter evidence,
+upstream source, reproduced behavior and remaining real-ship/upgrade gates.
+
+A fresh no-NIC VM with Docker29.9.1, RootlessKit3.2.0 and libslirp4.9.5 reproduces
+builtin ephemeral UDP sources and proves published source ports and incoming
+source preservation with slirp4netns. Ordinary HTTP succeeds. Crucially, the exact
+incremental project bridge-IP publication returns success but cannot deliver HTTP
+with slirp4netns; builtin works. [Packet evidence](diagnostics/2026-12-02-ames-network-probe.json).
+M466's builtin requirement remains correct and is not superseded. Global driver
+replacement is rejected for this candidate; router hairpin and real Vere remain
+separate acceptance requirements. Dynamic NAT hairpin is possible in general.
+
+The proposed0.6.1-rc.1 adds local owner-authorized configure-engine-network, with
+explicit project-limit acknowledgement for standalone-runner slirp opt-in. It stages
+only exact generated units, preserves admin edits, and never restarts services,
+changes a pier or installs a firewall rule. Repairs/upgrades retain the choice;
+builtin reversal and interrupted publication are covered. Defaults and schema67
+remain unchanged. [Source/race/help checks](diagnostics/2026-12-02-ames-source-tests.json)
+pass; final sealed artifacts, installed0.6.0 upgrade and real Ames tests remain gates.
+
+The owner declined extending48GiB and authorized disposing obsolete evidence.
+[Seven classified disk/payload removals](diagnostics/2026-12-02-ames-evidence-retirement.json)
+reclaimed6.80GiB after dependency/open-file checks; both portable human-review
+sessions/bases, native DEV, original migration fixtures, release inputs and compact
+results remain. The last measured charge is38.71GiB under the renewed40GiB cap.
+No production or manual DEV operation was performed.
+
+## M810 — Register the Ames configuration command's local-only boundary (2026-12-02)
+
+Status: source correction to M809; release qualification remains pending.
+[PR26 core CI](https://github.com/thelifeandtimes/omabit/actions/runs/46926783140/job/143623766955)
+failed `TestCatalogAccountsForEveryDocumentedCLI` because the new
+`urbit-runner configure-engine-network` help entry had no CLI/MCP inventory binding.
+The exact failure reproduced locally. Register the existing local-owner-contract
+exclusion used by host setup and engine repair; do not expose this privileged
+configuration command as a fleet MCP operation. The catalog coverage gate remains
+unchanged. Service, MCP, guidance and CLI adapter race tests and vet pass.
+
+QML CI passed for43a29a6. The separate stable release-policy check correctly rejects
+the prerelease proposal targeting master; it must remain enforced. Full source CI
+and the release/real-ship gates in M809 remain pending. This correction changes no
+installed engine, plugin, service or ship.
+
+## M811 — Typed failed-maintenance recovery and container-aware admission (2026-12-03)
+
+Status: implemented experimental0.6.1-rc.2; not installed or qualified stable.
+Michael (~dinnyt-divsud) supplied the second report (dated2026-12-04) through the
+owner. Confirmed that4GiB/no-swap defaults remain independent of loom and that
+Stop cleans a dispatched failed utility without resolving its data quarantine.
+[Design/audit](maintenance-recovery-design.md) compares automatic cleanup-based
+clearing, force reset and typed review; the third is selected. This supersedes the
+absence of a supported pack/meld acknowledgement, not the conservative Stop rule.
+
+The owner-local offline helper holds the manager lock, binds runner/instance/
+revision/failed operation/review digest/request, verifies exact daemon absence and
+exclusive pier metadata, and uses Vere-compatible kernel locking before retaining
+an eligible stale lock by rename. The original failure stays failed. A durable
+intent precedes rename; an immutable review receipt and quarantine release commit
+atomically. Identical retry survives commit failure; changed evidence refuses.
+No automatic Start, utility retry, data repair, generic reset or host PID signal.
+
+Admission checks checkpoint plus max(1GiB,25%) against the effective RAM ceiling,
+available host RAM plus headroom, and work/pier filesystems before intent and at
+dispatch. Scheduled work checks before Stop. Typed pre-dispatch refusal preserves
+safe observability/configurability instead of creating quarantine. Default4GiB/
+two CPU/no swap remains; explicit RAM extends to64GiB with v2 negotiation and a
+schema68 older-writer fence. The panel explains recovery and independent loom/RAM.
+
+Full Go regressions, targeted race tests,20 repeated recovery/admission fault runs,
+source migration preservation and isolated real Qt controls pass. Sparse12GiB
+metadata and injected OOM137 are not real large-pier peak-RSS measurements. The
+[owner procedure](maintenance-recovery.md) and [candidate scope](releases/0.6.1-rc.2/proposal.md)
+retain native installed-upgrade, real-pier and stable-release gates. M809's Ames
+opt-in/project restriction remains; defaults and installed services are untouched.
+The renewed40GiB experiment cap applies; preserve production and human-review DEV.
+
+## M812 — Bounded activity-aware standalone maintenance waiting (2026-12-03)
+
+Status: implemented and source-tested experimental0.6.1-rc.3, with matching
+clean artifacts; not installed or stable-qualified. Supersedes the prior10-minute pack/meld wait and
+30-minute scheduled workflow cap; retains M811's admission/recovery guarantees.
+
+The owner reports a meld taking nearly13 minutes. The old wait canceled its CLI,
+not the container. Select initial30 minutes, continuous inactivity15 minutes and
+absolute maximum2 hours, observing exact-container CPU/disk counters between
+30-second wait intervals. Missing/incomplete/stale metrics mean unknown; counter
+resets and gaps break inactivity evidence. CPU activity is not proof of progress,
+so a hard maximum remains. Scheduled workflow budget is2 hours45 minutes including
+Stop/preparation/optional resume; the original dispatch-window gate remains.
+
+No slice expiry dispatches a second utility or fails the operation. Actual timeout,
+identity/generation change, cancellation or lost observation retains quarantine and
+the original writer for review. No automatic termination, resume or utility retry.
+Optional durable wait telemetry is observation only, projected live into snapshots
+and aged by the UI; schema68 and immutable prior receipts retain their contracts.
+
+Tests use virtual long timelines and fake Docker context-expiry/fault injection,
+plus actual private Qt bindings. This is control-flow evidence, not a real large-pier
+benchmark. See docs/maintenance-recovery-design.md and the rc.3 proposal. Preserve
+production/DEV installations and the40GiB cap; no deployment is authorized here.
+
+M812 qualification: source e8914e9526202e2da0ddec36b00c2b058e59ebcb passed full
+runtimequalify/managed/protocol packages, targeted race, ten wait-fault repetitions,
+model/native static and offscreen Qt checks. All three clean-stamped binaries,
+plugin, schema68 and packaged timing/recovery guides verified in the rc.3 bundle.
+[Tests](diagnostics/2026-12-03-maintenance-wait-tests.json) and
+[artifacts](releases/0.6.1-rc.3/artifacts.json) retain exact identities and limits.
+Regenerable cache/export copies retired with a manifest; final charged storage
+including rc.2 and rc.3 candidates is36.430GiB of40. No live/DEV service changed.

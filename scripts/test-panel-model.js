@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 const assert = require("node:assert/strict");
 const path = require("node:path");
+require("./test-display.js");
 const model = vm.createContext({Date, Math, Number, JSON, isFinite});
 vm.runInContext(fs.readFileSync(path.join(__dirname, "../plugins/omabit/Model.js"), "utf8"), model);
 assert.equal(model.validRemoteHost("sourcebox"),true);
@@ -593,3 +594,18 @@ console.log('PASS: lifecycle pending state survives acceptance/polling and isola
  assert(model.runtimeChoices(c,old).some(p=>p.id===old),'existing channel selection must stay visible');
 }
 console.log('PASS: runtime choices show reviewed and latest channel builds while preserving older selected pins');
+
+{
+ const wait={version:1,status:'extended-unknown',observed_at:new Date(now).toISOString(),elapsed_seconds:2400,initial_seconds:1800,idle_seconds:900,hard_seconds:7200};
+ const text=model.maintenanceWaitText(wait,now);
+ assert(text.includes('activity unknown') && text.includes('40.0 min') && text.includes('120 min'));
+ assert(text.includes('not a completion estimate') && text.includes('does not stop or rerun'));
+ assert(!text.includes('stale'));
+ assert(model.maintenanceWaitText(wait,now+91000).includes('stale'));
+ assert(model.maintenanceWaitText({...wait,version:2},now).includes('unavailable'));
+ assert(model.maintenanceWaitText({...wait,elapsed_seconds:'2400'},now).includes('unavailable'));
+ assert(model.maintenanceWaitText({...wait,status:'inactive'},now).includes('wait ended: inactivity'));
+ assert(model.maintenanceText({kind:'meld',wait},now).includes('activity unknown'));
+ assert.equal(model.maintenanceWaitText(null,now),'');
+}
+console.log('PASS: maintenance wait reports elapsed/unknown/stale observations without claiming completion or rerunning');

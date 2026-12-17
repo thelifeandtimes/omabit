@@ -172,6 +172,28 @@ def main():
   original_apps=app_projection()
   if not any(value['rows'] for name,value in original_apps.items() if name=='desk_operations'):raise RuntimeError('original stable app history was not populated')
   report['original_app_tables']=original_apps
+ # Only in the guarded offline QEMU guest. One new HTTP connection for each observation.
+ import http.client,threading
+ observations=[];end_probe=threading.Event();first=time.monotonic()
+ def request_identity():
+  c=http.client.HTTPConnection("127.0.0.1",19180,timeout=3)
+  try:
+   c.request("GET","/~/host",headers={"Accept":"text/plain","Accept-Encoding":"identity","Connection":"close"})
+   response=c.getresponse()
+   host=response.read(129).strip()
+   assert response.status==200 and 0<len(host)<=128 and b"zod" in host
+   return host
+  finally:c.close()
+ origin=request_identity()
+ def sample():
+  while not end_probe.is_set():
+   start=time.monotonic()
+   try:outcome="ok" if request_identity()==origin else "identity_changed"
+   except Exception as exc:outcome=type(exc).__name__
+   observations.append((start-first,time.monotonic()-start,outcome))
+   end_probe.wait(0.2)
+ watcher=threading.Thread(target=sample,daemon=True);watcher.start()
+ wait(lambda:len(observations)>=3,10)
  before=project(PREVIOUS); runtime_before=runtime(PREVIOUS)
  report['baseline']=before;report['runtime_before']=runtime_before;report['schema_before']=db_projection()['schema']
  # Import and verify actual release bundles with the native desktop loader.
@@ -199,8 +221,11 @@ def main():
  proc=subprocess.Popen(['runuser','-u','review','--','env','HOME=/home/review','PATH=/usr/bin:/bin','XDG_RUNTIME_DIR=/run/user/1000','DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus','QT_QPA_PLATFORM=offscreen','QT_QUICK_BACKEND=software','QSG_RHI_BACKEND=software','QT_QUICK_CONTROLS_STYLE=Basic','QML_DISABLE_DISK_CACHE=1','quickshell','--no-color','-p',str(ui/'shell.qml')],stdout=qlog,stderr=subprocess.STDOUT)
  def capture(name):
   path=ui/'review.png';path.unlink(missing_ok=True)
-  control('capture');wait(lambda:path.exists(),10)
-  data=path.read_bytes();assert len(data)<200000
+  control('capture')
+  def finished():
+   b=path.read_bytes() if path.is_file() else b''
+   return b if b.startswith(b'\x89PNG\r\n\x1a\n') and b.endswith(b'IEND\xaeB\x60\x82') else None
+  data=wait(finished,10);assert 0<len(data)<200000
   print('OMABIT_GUIDED_IMAGE '+json.dumps({'name':name,'png':base64.b64encode(data).decode()}),flush=True)
  def settled(need='status'):
   x=control('state')
@@ -222,11 +247,13 @@ def main():
   assert state['apply_text']=='Retry service update' and state['status']['pending'] and state['status']['target_sha256']==target
   capture('retry')
   authorize('YES')
+  approved_at=time.monotonic()-first
   control('pressUpdate')
   state=wait(lambda:settled(''),660)
   if state['error']:raise AssertionError('Actual upgrade button failed: '+state['error'])
   assert state['status'] and not state['status']['available'] and not state['status']['pending'] and state['refreshes']==1,state
   assert json.loads((setup/'service-upgrade.json').read_text())['complete']
+  authorized_done=time.monotonic()-first
   assert before==project(TARGET),'fleet configuration/history changed'
   assert runtime_before==runtime(TARGET),'engine or live ship restarted'
   assert original_access==access_hashes(),'desktop access changed'
@@ -260,6 +287,13 @@ def main():
  wait(lambda:collector(TARGET,'hello'))
  assert before==project(TARGET) and runtime_before==runtime(TARGET)
  report['manager_restart_preserved_runtime']=True
+ time.sleep(1.1);end_probe.set();watcher.join(5)
+ assert not watcher.is_alive()
+ interval=[v for v in observations if approved_at<=v[0]<=authorized_done]
+ failed=[z for x,y,z in observations if z!="ok"]
+ report['http_continuity']={'samples':len(observations),'during_approved_update':len(interval),'failures':failed,'max_ms':round(max(x[1] for x in observations)*1000,3),'window_seconds':round(time.monotonic()-first,3),'endpoint':'disposable ~zod /~/host','status':200,'max_spacing_ms':round(max(b[0]-a[0] for a,b in zip(observations,observations[1:]))*1000,3)}
+ assert not failed and len(interval)>1 and len(observations)>10
+
  if scenario.get('app_workflow'):assert app_projection(original_apps)==original_apps,'manager restart changed original app history'
  if large_preview_test:
   large_upgraded=json.loads(storage(TARGET,'preview-pier','--source',import_source,'--storage-root','default').stdout)

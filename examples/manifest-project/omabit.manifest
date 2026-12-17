@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "project": "example",
+  "description": "Local fake-ship development network",
+  "budgets": {
+    "memory_gib": 32,
+    "cpu_cores": 6,
+    "disk_gib": 40
+  },
+  "defaults": {
+    "loom": 31,
+    "native_control": true
+  },
+  "workflow": {
+    "parallel": 2
+  },
+  "ships": [
+    {
+      "id": "zod",
+      "ship": "~zod",
+      "http_port": 8080,
+      "settings": {},
+      "login_code": "lidlut-tabwed-pillex-ridrup"
+    },
+    {
+      "id": "nec",
+      "ship": "~nec",
+      "http_port": 8081,
+      "settings": {},
+      "login_code": "ropnys-batwyd-nossyt-mapwet"
+    },
+    {
+      "id": "binzod",
+      "ship": "~binzod",
+      "sponsor": "~zod",
+      "http_port": 8082,
+      "settings": {},
+      "login_code": "podrym-dilhul-bontus-dabfyr"
+    },
+    {
+      "id": "binnec",
+      "ship": "~binnec",
+      "sponsor": "~nec",
+      "http_port": 8083,
+      "settings": {},
+      "login_code": "palfen-finrem-watryx-foslyd"
+    },
+    {
+      "id": "donryg-ribwyt",
+      "ship": "~donryg-ribwyt",
+      "sponsor": "~binzod",
+      "http_port": 8084,
+      "settings": {},
+      "login_code": "lavtem-siclup-misnus-lomseb"
+    },
+    {
+      "id": "ribser-poltyc",
+      "ship": "~ribser-poltyc",
+      "sponsor": "~binnec",
+      "http_port": 8085,
+      "settings": {},
+      "login_code": "mipmyr-livnep-raltes-dathep"
+    },
+    {
+      "id": "doznec-donryg-ribwyt",
+      "ship": "~doznec-donryg-ribwyt",
+      "sponsor": "~donryg-ribwyt",
+      "http_port": 8086,
+      "settings": {},
+      "login_code": "rivlun-nampex-lagpet-lodped"
+    },
+    {
+      "id": "doznec-ribser-poltyc",
+      "ship": "~doznec-ribser-poltyc",
+      "sponsor": "~ribser-poltyc",
+      "http_port": 8087,
+      "settings": {},
+      "login_code": "tolped-sondec-mocmer-barnyl"
+    }
+  ]
+}

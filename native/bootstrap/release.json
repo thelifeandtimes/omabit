@@ -1,28 +1,28 @@
 {
-  "version": "0.6.0",
-  "source_commit": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+  "version": "0.6.1",
+  "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
   "platform": "linux/amd64",
   "binaries": {
     "omabit": {
       "name": "omabit-linux-amd64",
-      "bytes": 26887155,
-      "sha256": "de8a4514c19a792a1795fbf63bea1de58a54247b356f28687860a9af44c592e0"
+      "bytes": 27290454,
+      "sha256": "9a1ecf7d4e173f5a8f538f938c3e0b518f81c7789bd2de9637a8e7de5432a0f5"
     },
     "urbit-collector": {
       "name": "urbit-collector-linux-amd64",
-      "bytes": 13257861,
-      "sha256": "6cd9f67369b308a24174e4f1a92ff02d3239944b06fcb1607bafd56421d46838"
+      "bytes": 13270733,
+      "sha256": "ab361142e209db8b5ece65a89a0a04a3a0360ba9737e865bf5cab18b32339c35"
     },
     "urbit-runner": {
       "name": "urbit-runner-linux-amd64",
-      "bytes": 30295412,
-      "sha256": "534957b0a1d890f0e729903a3f79a08026e492d8fecf9aec287f94d29c622937"
+      "bytes": 30926501,
+      "sha256": "a5a134ebce89d6ba3dd00fec61f524589b521b9a1faf726f84a4c00d6a02aea7"
     }
   },
   "bundle": {
-    "name": "omabit-0.6.0-linux-amd64.tar.gz",
-    "bytes": 37030976,
-    "sha256": "4c3413910002c6130d7c01ffde62266b479a893d08e48f4ececae0939370c2a6"
+    "name": "omabit-0.6.1-linux-amd64.tar.gz",
+    "bytes": 37535929,
+    "sha256": "e1a02aa4ea291af441b93ec5d1c70abfd65b7dc903ce851f8bdec8ae4ec53401"
   },
-  "backend_source_sha256": "b48109f66bde93202c124b06de1571492dee5be4cf6873580a32fd120f4cd2a5"
+  "backend_source_sha256": "5c76c4bfdc6b383c5441459b3a62bba6147d156d36bed6ceba1481634666f0a5"
 }

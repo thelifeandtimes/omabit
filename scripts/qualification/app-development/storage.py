@@ -54,6 +54,17 @@ def measure(path):
     result = subprocess.run(['/usr/bin/du', '-s', '-B1', '--', str(path)],
                             capture_output=True, text=True, check=False,
                             env={**os.environ, 'LC_ALL': 'C'}, timeout=60)
+    # Source tests may remove their own temporary socket/copy directory between
+    # roots() and du. Only a confirmed absent temporary root can count as zero;
+    # permission errors, dangling links and missing persistent roots still fail.
+    missing_root = "du: cannot access '" + str(path) + "': No such file or directory"
+    if (result.returncode and result.stderr.strip() == missing_root
+            and path.parent == Path('/tmp') and path.name.startswith('omabit-')):
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            return {'path': str(path), 'allocated_bytes': 0, 'unmeasured_reserve': 0,
+                    'removed_during_measurement': True}
     if not result.stdout:
         raise RuntimeError('storage measurement unavailable: ' + str(path))
     row = {'path': str(path), 'allocated_bytes': int(result.stdout.split()[0]),
@@ -97,9 +108,11 @@ def admit(additional_bytes, measurements=None, *, budget_bytes=None):
     # A larger budget is an explicit, separately authorized qualification input;
     # ordinary development retains the original 40 GiB limit.
     budget = BUDGET if budget_bytes is None else budget_bytes
-    if budget not in (40 * GIB, 48 * GIB):
+    # 80 GiB is available only as an explicit input for the manifest-project
+    # RC goal authorized on 2026-12-08; the ordinary default remains 40 GiB.
+    if budget not in (40 * GIB, 48 * GIB, 80 * GIB):
         raise ValueError('unsupported experiment storage budget')
-    if not 0 <= additional_bytes <= 4 * GIB:
+    if not 0 <= additional_bytes <= (16 if budget == 80 * GIB else 4) * GIB:
         raise ValueError('invalid additional scratch allowance')
     rows = measurements if measurements is not None else [measure(p) for p in roots()]
     used = sum(row['allocated_bytes'] + row['unmeasured_reserve'] for row in rows)

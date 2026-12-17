@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import QtQuick.Controls as Controls
 import qs.Commons
 import "AppPolicy.js" as Policy
+import "Display.js" as Display
 
 FocusScope {
   id:root
@@ -121,8 +122,8 @@ FocusScope {
             }
             contentItem:Column {
               spacing:Style.space(6)
-              Label { width:parent.width;text:node.modelData.title+(node.modelData.installed ? " ✓" : "");font.bold:node.current;wrapMode:Text.NoWrap;elide:Text.ElideRight }
-              Label { width:parent.width;visible:node.modelData.scope==="ship";text:node.modelData.subtitle;caption:true;secondary:true;wrapMode:Text.NoWrap;elide:Text.ElideRight }
+              Label { width:parent.width;text:Display.summary(node.modelData.title)+(node.modelData.installed ? " ✓" : "");font.bold:node.current;wrapMode:Text.NoWrap;elide:Text.ElideRight }
+              Label { width:parent.width;visible:node.modelData.scope==="ship";text:Display.summary(node.modelData.subtitle);caption:true;secondary:true;wrapMode:Text.NoWrap;elide:Text.ElideRight }
               Row {
                 spacing:Style.space(5)
                 Rectangle { anchors.verticalCenter:parent.verticalCenter;width:5;height:5;radius:3;color:!node.modelData.ready ? Design.warning : node.modelData.decision.value==="allow" ? Design.accent : Design.muted }

@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"golang.org/x/sys/unix"
 	"io"
 	"os"
 	"path"
@@ -230,6 +231,16 @@ func Measure(ctx context.Context, root *os.Root) (Summary, error) {
 // for the caller's quarantine/recovery workflow. Permissions are normalized to
 // owner-only. The caller journals intent before creating the destination root.
 func Copy(ctx context.Context, source, destination *os.Root, progress func(int, int64) error, verifying ...func() error) (Summary, error) {
+	return CopyWithMethod(ctx, source, destination, "copy", progress, verifying...)
+}
+
+// CopyWithMethod retains the original content/stability verification while
+// allowing explicit copy-on-write selection. Auto falls back only when cloning
+// is unsupported; mandatory reflink reports that limitation without a full copy.
+func CopyWithMethod(ctx context.Context, source, destination *os.Root, method string, progress func(int, int64) error, verifying ...func() error) (Summary, error) {
+	if method != "auto" && method != "copy" && method != "reflink" {
+		return Summary{}, errors.New("unknown pier copy method")
+	}
 	if progress == nil {
 		return Summary{}, errors.New("copy requires durable progress callback")
 	}
@@ -274,7 +285,32 @@ func Copy(ctx context.Context, source, destination *os.Root, progress func(int, 
 			lastReport = time.Now()
 			return progress(files, copied+written)
 		}}
-		entries[i].Hash, err = transfer(ctx, source, e, writer)
+		cloned := false
+		if method != "copy" {
+			input, openErr := source.OpenFile(e.Name, os.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK, 0)
+			if openErr != nil {
+				f.Close()
+				return Summary{}, openErr
+			}
+			actual, statErr := input.Stat()
+			if statErr != nil || !stable(e.info, actual) {
+				input.Close()
+				f.Close()
+				return Summary{}, errors.New("clone source changed")
+			}
+			cloneErr := unix.IoctlFileClone(int(f.Fd()), int(input.Fd()))
+			input.Close()
+			cloned = cloneErr == nil
+			if cloneErr != nil && (method == "reflink" || !errors.Is(cloneErr, unix.EOPNOTSUPP) && !errors.Is(cloneErr, unix.EXDEV) && !errors.Is(cloneErr, unix.ENOTTY) && !errors.Is(cloneErr, unix.EINVAL)) {
+				f.Close()
+				return Summary{}, cloneErr
+			}
+		}
+		if cloned {
+			entries[i].Hash, err = transfer(ctx, source, e, nil)
+		} else {
+			entries[i].Hash, err = transfer(ctx, source, e, writer)
+		}
 		if err == nil {
 			err = f.Sync()
 		}

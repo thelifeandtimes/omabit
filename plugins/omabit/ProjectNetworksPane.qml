@@ -40,8 +40,8 @@ Column {
 
   ProjectNetworks { id: reader; service: root.service; connection: root.selectedRunner; active: root.active && root.visible }
 
-  Label { text: "Project networks"; font.pixelSize: Style.space(19); font.bold: true }
-  Label { width: parent.width; secondary: true; text: "Development ships that share a private project network." }
+  Label { width:parent.width;text:"Legacy project networks";font.pixelSize:Style.space(19);font.bold:true }
+  Label { width:parent.width;secondary:true;text:"Manage reservations for development ships. For manifest fleets, open Projects in the sidebar." }
   Label { width: parent.width; visible: !!root.service && !!root.service.profileName && root.service.profileName !== "default"; text: root.service ? "Profile: " + (root.service.profileName || "default") : ""; caption: true; secondary: true }
   SelectField { id: runner; objectName: "projects-runner"; width: parent.width; model: root.runners; textRole: "name"; enabled: root.active }
   Label {
@@ -60,11 +60,11 @@ Column {
   ProjectCreationStatus { width: parent.width; service: root.service }
   Connections {target:root.service?root.service.projectCreation:null;function onFinished(){if(reader.canList&&!reader.busy)reader.refresh()}}
   ActionButton { objectName: "projects-refresh"; text: reader.busy ? "Reading…" : "Refresh projects"; enabled: reader.canList && !reader.busy; onClicked: reader.refresh() }
-  Label { objectName: "projects-error"; width: parent.width; text: reader.error; color: Design.danger; visible: text !== "" }
+  Readout { objectName: "projects-error"; width: parent.width; value: reader.error; color: Design.danger; visible: text !== "" }
   Label { width: parent.width; visible: reader.readAt !== "" && reader.projects.length === 0; text: "No saved projects on this runner."; secondary: true }
   Label { objectName: "projects-history-boundary"; width: parent.width; visible: reader.readAt !== ""; text: "Saved reservations and operation history. Live ship health has not been checked."; secondary: true }
-  SelectField { id: project; objectName: "projects-selection"; width: parent.width; model: reader.projects.map(function(p){return {label:p.label+(reader.projects.filter(function(other){return other.label.toLowerCase()===p.label.toLowerCase()}).length>1?" · "+p.id.slice(-8):"")}}); textRole: "label"; visible: reader.projects.length > 0; enabled: !reader.busy }
-  Label { width: parent.width; visible: !!root.selectedProject; text: root.selectedProject ? root.selectedProject.members.concat(root.selectedProject.additional_members||[]).map(function(m) { return m.ship + " · " + m.instance_id + " · HTTP " + m.http_port }).join("\n") : ""; secondary: true }
+  SelectField {id:project;objectName:"projects-selection";width:parent.width;model:Model.projectChoices(reader.projects);textRole:"label";hintRole:"hint";visible:reader.projects.length>0;enabled:!reader.busy}
+  Readout { width: parent.width; visible: !!root.selectedProject; value: root.selectedProject ? root.selectedProject.members.concat(root.selectedProject.additional_members||[]).map(function(m) { return m.ship + " · " + m.instance_id + " · HTTP " + m.http_port }).join("\n") : ""; secondary: true }
   Flow {
     width:parent.width;spacing:Style.space(8)
     Repeater {model:root.selectedProject?root.selectedProject.members.concat(root.selectedProject.additional_members||[]):[];ActionButton {required property var modelData;text:"Open "+modelData.ship;enabled:!!root.selectedRunner&&!!root.service&&root.service.observing;onClicked:{var url=Model.shipURL(root.selectedRunner,{endpoint:"http://127.0.0.1:"+modelData.http_port},root.service.registrations,root.service.runnerPreferences);if(url)Qt.openUrlExternally(url)}}}
@@ -79,14 +79,14 @@ Column {
       enabled:!!root.service&&!!root.service.projectCreation&&!root.service.busy&&!!root.selectedRunner&&Model.writable(root.selectedRunner,root.service.now)
       onClicked:root.service.projectCreation.start(root.selectedRunner,reader.detail.project.label,reader.detail.project.members,true,root.creationReceipt.request_id)
     }
-    Label { objectName: "projects-history-title"; text: reader.detail ? "Saved history · " + reader.detail.project.label : ""; font.bold: true }
+    Readout { objectName:"projects-history-title";width:parent.width;value:reader.detail ? "Saved history · "+reader.detail.project.label : "";font.bold:true }
     Label { width: parent.width; caption: true; secondary: true; text: reader.detail ? "Read " + root.timestamp(reader.detail.read_at) : "" }
     Repeater {
       model: reader.detail ? reader.detail.operations : []
       delegate: Column {
         required property var modelData
         width: root.width; spacing: Style.space(3)
-        Label { width: parent.width; text: root.actionTitle(modelData.kind) + (modelData.instance_id ? " · " + modelData.instance_id : ""); font.bold: true }
+        Readout { width: parent.width; value: root.actionTitle(modelData.kind) + (modelData.instance_id ? " · " + modelData.instance_id : ""); font.bold: true }
         Label { width: parent.width; text: "Saved: " + root.savedState(modelData.status) + " · " + root.timestamp(modelData.finished_at || modelData.created_at); secondary: true }
       }
     }

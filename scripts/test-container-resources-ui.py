@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('storage',ROOT/'scripts/qualification/app-development/storage.py');storage=importlib.util.module_from_spec(spec);spec.loader.exec_module(storage)
 p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',type=Path,required=True);p.add_argument('--storage-budget-gib',type=int,choices=(40,48),default=40);args=p.parse_args();storage.admit(8*1024**2,budget_bytes=args.storage_budget_gib*1024**3);out=args.output.resolve();out.mkdir(mode=0o700)
 plugin=out/'Plugin';plugin.mkdir()
-for name in ('ShipPortsPane.qml','RuntimeSelectionPane.qml','RuntimeProfileChoice.qml','CheckField.qml','ContainerResourceFields.qml','RuntimeSettingsFields.qml','SelectField.qml','Label.qml','Design.qml','ActionButton.qml','Field.qml','Hint.qml','Model.js'):
+for name in ('ShipPortsPane.qml','RuntimeSelectionPane.qml','RuntimeProfileChoice.qml','CheckField.qml','ContainerResourceFields.qml','RuntimeSettingsFields.qml','SelectField.qml','Label.qml','Readout.qml','Display.js','Design.qml','ActionButton.qml','Field.qml','Hint.qml','Model.js'):
  shutil.copy2(ROOT/'plugins/omabit'/name,plugin/name)
 (plugin/'qmldir').write_text('singleton Design 1.0 Design.qml\n')
 commons=out/'qs/Commons';commons.mkdir(parents=True)
@@ -30,7 +30,9 @@ Window {
  }
  QtObject {
   id:svc;property var submitted:null;property string lastError:""
-  function canConfigure(target){return !!target}
+  property bool busy:false;property string currentAction:"";property bool writable:true;property string selected:""
+  function canConfigure(target){return !!target && writable}
+  function selectRuntime(c,i,profile){selected=profile;return true}
   function configure(target,port,loom,memory,cpus){submitted={target:target,port:port,loom:loom,memory:memory,cpus:cpus};return true}
  }
  function find(item,name){if(item.objectName===name)return item;var children=item.children||[];for(var i=0;i<children.length;i++){var v=find(children[i],name);if(v)return v}return null}
@@ -42,7 +44,37 @@ Window {
   else if(phase===2&&w.captured){w.captured=false;w.width=420;phase=3}
   else if(phase===3){w.contentItem.grabToImage(function(image){w.captured=image.saveToFile(Qt.resolvedUrl("resources-narrow.png").toString().slice(7))});phase=4}
   else if(phase===4&&w.captured){save.clicked();w.check(svc.submitted.memory===16&&svc.submitted.cpus===8,"save lost limits");w.ship=Object.assign({},w.ship,{desired_state:"running",observed_state:"running"});edit.clicked();w.check(!ram.enabled&&!cpu.enabled,"running ship resources editable");phase=5}
-  else if(phase===5){w.connection=Object.assign({},w.connection,{features:["runtime-settings"]});w.ship=Object.assign({},w.ship,{desired_state:"stopped",observed_state:"stopped"});edit.clicked();w.check(!ram.enabled&&!cpu.enabled,"old runner resources editable");console.log("PASS: real resource pane renders wide/narrow, submits limits and blocks running/old runners");Qt.quit()}
+  else if(phase===5){w.connection=Object.assign({},w.connection,{features:["runtime-settings"]});w.ship=Object.assign({},w.ship,{desired_state:"stopped",observed_state:"stopped"});edit.clicked();w.check(!ram.enabled&&!cpu.enabled,"old runner resources editable");phase=6}
+  else if(phase===6){w.connection=Object.assign({},w.connection,{features:["runtime-settings","container-resources-v1","container-resources-v2"]});w.ship=Object.assign({},w.ship,{config:{http_port:18080,ames_port:34343,loom:34,memory_gib:4}});edit.clicked();w.check(ram.model.length===64,"extended runner missing 64 GiB choices");w.check(w.find(pane,"loom-memory-warning").visible,"loom warning missing");ram.currentIndex=31;ram.activated(31);save.clicked();w.check(svc.submitted.memory===32,"extended limit lost");phase=7}
+  else if(phase===7){w.ship=Object.assign({},w.ship,{recovery_required:true,maintenance:{kind:"pack"}});phase=8}
+  else if(phase===8){
+    w.check(w.find(pane,"maintenance-recovery-guidance").visible,"recovery guidance missing")
+    w.check(!w.find(pane,"choose-runtime-build").visible,"old runner offered a runtime change")
+    w.connection=Object.assign({},w.connection,{features:["runtime-profiles-v1","runtime-transition-v1"]})
+    w.ship=Object.assign({},w.ship,{recovery_required:false,maintenance:null})
+    phase=9
+  } else if(phase===9){
+    var choose=w.find(pane,"choose-runtime-build"),profiles=w.find(pane,"runtime-profile-choice")
+    var consent=w.find(pane,"runtime-change-consent"),submit=w.find(pane,"submit-runtime-change")
+    w.check(choose.visible&&choose.enabled,"build chooser unavailable")
+    choose.clicked();profiles.activated(1)
+    w.check(!save.visible&&consent.visible&&!submit.enabled,"runtime change shared ordinary save or skipped consent")
+    consent.checked=true
+    svc.writable=false
+    w.check(!submit.enabled&&!consent.checked,"lost permission kept prior consent")
+    svc.writable=true;consent.checked=true
+    w.ship=Object.assign({},w.ship,{id:"nec"})
+    w.check(!submit.visible&&!consent.checked&&!svc.selected,"another ship inherited consent")
+    choose.clicked();profiles.activated(1);consent.checked=true
+    w.ship=Object.assign({},w.ship,{config_revision:4})
+    w.check(!consent.checked&&!submit.enabled&&!svc.selected,"a new revision inherited consent")
+    profiles.activated(1);consent.checked=true
+    w.check(submit.enabled,"explicit build review refused")
+    submit.clicked()
+    w.check(svc.selected==="vere-4.6-jsonfix-0774857c"&&!consent.checked&&!submit.visible,"build selection lost the exact ID or retained consent")
+    console.log("PASS: real resource pane renders wide/narrow, submits limits, blocks running/old runners, supports 64 GiB and clears consent on permission, ship and revision changes")
+    Qt.quit()
+  }
  }catch(e){console.error("FAIL: "+e.message);Qt.exit(1)}}}
  Timer {interval:6000;running:true;onTriggered:Qt.exit(2)}
 }''')

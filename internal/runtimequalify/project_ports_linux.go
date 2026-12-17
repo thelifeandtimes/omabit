@@ -90,7 +90,7 @@ func (q *qualifier) checkProjectPorts(ctx context.Context) error {
 		return err
 	}
 	if info.PortDriver == nil || info.PortDriver.Driver != "builtin" {
-		return errors.New("incremental project members require the rootless builtin port driver")
+		return errors.New("incremental project members require the rootless builtin port driver; slirp4netns cannot deliver their direct bridge-IP HTTP forwards")
 	}
 	return nil
 }

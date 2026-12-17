@@ -1,0 +1,256 @@
+{
+  "format": 1,
+  "date": "2026-12-08",
+  "scope": "retired disposable manifest integration attempts",
+  "attempts": [
+    {
+      "id": "01",
+      "outcome": "superseded",
+      "finding": "The full host path exceeded the AF_UNIX address bound; pier-relative connections are used and documented.",
+      "cleanup": {
+        "date": "2026-12-08T23:00:05.590200+00:00",
+        "classification": "superseded disposable manifest runtime failure; compact report, serial log and input hashes retained",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-01/root.qcow2",
+            "sha256": "9d83b438b36a8941122284ebf617433c270ec688e28dc6a58c3b8f5c320c2cec",
+            "allocated_bytes": 2177830912
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-01/payload.ext4",
+            "sha256": "44109c1ef0e020c6339dda387c0a46a3a48e97619749d8f690fded95d150e3e2",
+            "allocated_bytes": 204845056
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-01/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-01/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "generated_directory": "/tmp/omabit-manifest-vm-01/boot",
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-01/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-01/serial.log",
+      "result": "/tmp/omabit-manifest-vm-01/result.json"
+    },
+    {
+      "id": "02",
+      "outcome": "superseded",
+      "finding": "Lens returns pills as HTTP attachments; removed the inappropriate 1 MiB response bound and stream into a private output.",
+      "cleanup": {
+        "date": "2026-12-08T23:00:07.349878+00:00",
+        "classification": "superseded disposable manifest runtime failure; compact report, serial log and input hashes retained",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-02/root.qcow2",
+            "sha256": "a04990338f4d2699a91173a62b425d5d6cc217c9d79692dac6078fa35558ab09",
+            "allocated_bytes": 2671906816
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-02/payload.ext4",
+            "sha256": "399f087fb33edf7341edb5386c0a80b9e0f6cdc4e4e7f9210c90fa29600cb36d",
+            "allocated_bytes": 204865536
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-02/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-02/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "generated_directory": "/tmp/omabit-manifest-vm-02/boot",
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-02/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-02/serial.log",
+      "result": "/tmp/omabit-manifest-vm-02/result.json"
+    },
+    {
+      "id": "03",
+      "outcome": "superseded",
+      "finding": "Storage measurement raced a removed temporary test root; narrowly treat a confirmed disappeared tmp root as zero.",
+      "cleanup": {
+        "date": "2026-12-08T23:11:41.084898+00:00",
+        "classification": "superseded stopped disposable manifest lab; compact host/result/serial evidence retained",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-03/root.qcow2",
+            "sha256": "fd2aaa95da732eba3fa82059ecd58610f01e65a14f7fd338a7a4705bb6fab599",
+            "allocated_bytes": 535957504
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-03/payload.ext4",
+            "sha256": "7b81e47bdb8cd9e69bc4bd4f56adb8437c875f899dd484e25cc729211e20c956",
+            "allocated_bytes": 204865536
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-03/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-03/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-03/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-03/serial.log",
+      "result": null
+    },
+    {
+      "id": "04",
+      "outcome": "superseded",
+      "finding": "Container curl inherited group-write umask; reserve the operation output exclusively with mode0600.",
+      "cleanup": {
+        "date": "2026-12-08T23:11:41.821541+00:00",
+        "classification": "superseded stopped disposable manifest lab; compact host/result/serial evidence retained",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-04/root.qcow2",
+            "sha256": "0e30b17ed200416b3585bfb957265b8caf0a3dd7350bd3048cf1dc83794d7382",
+            "allocated_bytes": 2660765696
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-04/payload.ext4",
+            "sha256": "1d58156f9aa600e483a72682dadcc28a83de8fec19bd3c05e008812493869231",
+            "allocated_bytes": 204865536
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-04/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-04/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-04/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-04/serial.log",
+      "result": "/tmp/omabit-manifest-vm-04/result.json"
+    },
+    {
+      "id": "05",
+      "outcome": "superseded",
+      "finding": "VM wrapper OOM during checkpoint restore. Later identified RAM-backed /tmp virtual-disk storage as the cause.",
+      "cleanup": {
+        "date": "2026-12-08T23:17:16.509966+00:00",
+        "classification": "disposable VM scope OOM during checkpoint restore; host journal confirms 10 GiB peak; no completed guest result",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-05/root.qcow2",
+            "sha256": "2f0a16e7d1f99a0e36e56b4b675b5889d1beafd5180d2762edc9e8698cf7cff3",
+            "allocated_bytes": 4134027264
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-05/payload.ext4",
+            "sha256": "ba8b9e8bac9ff70121f3d05e5e210efbc1a4659d281e2cd3edcfb49794133764",
+            "allocated_bytes": 204865536
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-05/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-05/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-05/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-05/serial.log",
+      "result": null
+    },
+    {
+      "id": "06",
+      "outcome": "superseded",
+      "finding": "Direct I/O alone did not fix RAM-backed /tmp disk charge.",
+      "cleanup": {
+        "date": "2026-12-08T23:23:06.707811+00:00",
+        "classification": "disposable VM scope OOM during checkpoint restore despite direct I/O; no complete guest result",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-06/root.qcow2",
+            "sha256": "0dc198113da94a70a5780664cc236cb243938814cc057e901c8a82df93ac86c7",
+            "allocated_bytes": 4145119232
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-06/payload.ext4",
+            "sha256": "298ce0074bd98df55bd24612d89d444f46b3425e38eacf08603ad3aaee08cf95",
+            "allocated_bytes": 204873728
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-06/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-06/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-06/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-06/serial.log",
+      "result": "/tmp/omabit-manifest-vm-06/result.json"
+    },
+    {
+      "id": "07",
+      "outcome": "superseded",
+      "finding": "Stopped after identifying tmpfs disk charge; subsequent VM disks use repository Btrfs build scratch.",
+      "cleanup": {
+        "date": "2026-12-08T23:29:42.138269+00:00",
+        "classification": "stopped disposable lab after identifying RAM-backed /tmp disk charge; move subsequent labs to Btrfs",
+        "files": [
+          {
+            "path": "/tmp/omabit-manifest-vm-07/root.qcow2",
+            "sha256": "5b25c907c14d601bcfb7991d47d08f288628a49bfcefe6b30ca824b270e91090",
+            "allocated_bytes": 4260806656
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-07/payload.ext4",
+            "sha256": "4fa2528d782de72b0f9b4f34ad909d277152a4a77c18dd0222c5c319376533b3",
+            "allocated_bytes": 204894208
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-07/initramfs.cpio",
+            "sha256": "04c117a7edfd613a3088298887213049f5b0a6314f601989642ce69c93285eda",
+            "allocated_bytes": 9101312
+          },
+          {
+            "path": "/tmp/omabit-manifest-vm-07/init",
+            "sha256": "63a86300f9ba7ca08bf7df1fe28eb8b1b070d93ab67e868c7a51194e6bce1ec7",
+            "allocated_bytes": 4096000
+          }
+        ],
+        "pristine_base_preserved": true
+      },
+      "host_receipt": "/tmp/omabit-manifest-vm-07/host.json",
+      "serial_log": "/tmp/omabit-manifest-vm-07/serial.log",
+      "result": "/tmp/omabit-manifest-vm-07/result.json"
+    }
+  ],
+  "reclaimed_allocated_bytes": 22112870400,
+  "retained": "compact serial logs, host inputs, completed guest reports when available, cleanup hashes; no pristine inputs or existing runner data removed"
+}

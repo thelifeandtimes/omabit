@@ -85,6 +85,9 @@ func (i *installer) repairEngineGuardWithOptions(ctx context.Context, options Ve
 		}
 	}
 	lockPath := "/etc/urbit-runner/.setup.lock"
+	if i.enginePortDriver != "" && owner == nil {
+		return result, errors.New("engine network selection requires a registered owner-user installation")
+	}
 	if _, e = i.readInstalled(ctx, lockPath, 0); e != nil && !errors.Is(e, os.ErrNotExist) {
 		return result, e
 	}
@@ -186,6 +189,25 @@ func (i *installer) updateEngineGuard(ctx context.Context, files map[string][]by
 			target = bytes.ReplaceAll(target, []byte("Environment=DOCKERD=/usr/bin/dockerd"), []byte("Environment=DOCKERD="+dockerd))
 		}
 		old, e := i.readInstalled(ctx, path, maxOutput)
+		if name == rootless.UnitName {
+			// A source-preserving driver is an explicit owner choice. Recognize
+			// only exact generated variants, and retain that choice through
+			// ordinary guard repairs and management upgrades. Never infer it
+			// from a substring in an otherwise administrator-edited unit.
+			var selectedSlirp bool
+			for _, template := range append([][]byte(nil), known...) {
+				variant := enginePortDriverUnit(template, "slirp4netns")
+				known = append(known, variant)
+				selectedSlirp = selectedSlirp || bytes.Equal(old, variant)
+			}
+			driver := i.enginePortDriver
+			if driver == "" && selectedSlirp {
+				driver = "slirp4netns"
+			}
+			if driver != "" {
+				target = enginePortDriverUnit(target, driver)
+			}
+		}
 		if e != nil {
 			if !allowMissing || !errors.Is(e, os.ErrNotExist) {
 				return false, e

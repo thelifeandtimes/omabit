@@ -3,6 +3,7 @@ import QtQuick.Controls as Controls
 import QtQuick.Layouts
 import qs.Commons
 import "Model.js" as Model
+import "Display.js" as Display
 
 Column {
   id: root
@@ -18,6 +19,7 @@ Column {
   readonly property string selectionKey: Model.inspectionKey(connection,instance)
   readonly property var inspection: service ? service.inspections[Model.inspectionKey(connection,instance)] || null : null
   readonly property bool inspecting: Model.inspectionPending(inspection)
+  readonly property string lifecycle: service ? service.lifecycleKind(connection,instance) : ""
   onSelectionKeyChanged: clearReview()
   onVisibleChanged: if (!visible) clearReview()
   onSectionChanged: reviewGeneration++
@@ -25,7 +27,7 @@ Column {
   Label { width: parent.width; visible: root.instance && root.instance.mode === "comet" && !Model.hasFeature(root.connection,"comet-prune-prefix"); text: "This runner supports comet history previews only. Update the runner for confirmed history removal."; color: Design.warning }
   function clearReview() { reviewGeneration++; retentionTarget = null; consent.checked = false; if (service) service.clearEpochPreview() }
   function runMaintenance(kind) {
-    if (!service || !service.observing || service.busy || ["pack","meld","roll"].indexOf(kind)<0 || !Model.canOperate(connection,instance,kind,service.now)) return false
+    if (!service || !service.observing || service.busy || lifecycle || ["pack","meld","roll"].indexOf(kind)<0 || !Model.canOperate(connection,instance,kind,service.now)) return false
     var target=Model.maintenanceTarget(connection,instance,kind,service.now)
     if (!service.maintain(target)) return false
     clearReview()
@@ -70,26 +72,32 @@ Column {
     function onInspectionsChanged() { root.queueInspectionReview() }
   }
   RowLayout {
-    ActionButton { text: "Manual maintenance"; primary: root.section === "manual"; onClicked: root.section = "manual" }
-    ActionButton { text: "Routine maintenance"; primary: root.section === "routine"; onClicked: { root.clearReview(); root.section = "routine"; Qt.callLater(function(){root.revealRequested(routinePolicy)}) } }
+    ActionButton { text: "Manual"; compact:true; primary: root.section === "manual"; onClicked: root.section = "manual" }
+    ActionButton { text: "Routine"; compact:true; primary: root.section === "routine"; onClicked: { root.clearReview(); root.section = "routine"; Qt.callLater(function(){root.revealRequested(routinePolicy)}) } }
+  }
+  Readout { objectName: "maintenance-wait-status"; width: parent.width; visible: !!(root.instance && root.instance.maintenance && root.instance.maintenance.wait); value: Model.maintenanceWaitText(root.instance && root.instance.maintenance ? root.instance.maintenance.wait : null,root.service ? root.service.now : Date.now()); secondary: true }
+  Readout {
+    width:parent.width;visible:!!root.lifecycle && !!root.instance && !root.instance.active_operation_id && !root.service.busy
+    value:"Waiting for the runner to confirm "+Model.operationTitle(root.lifecycle)+". Check Ship activity for progress."
+    secondary:true;caption:true
   }
   RoutinePane { id: routinePolicy; width: parent.width; visible: root.section === "routine"; service: root.service; connection: root.connection; instance: root.instance }
   Column {
     width: parent.width; spacing: Style.space(14); visible: root.section === "manual"
-    Label { width: parent.width; text: "Maintenance runs on a clean stopped pier. The ship stays stopped afterward."; secondary: true }
+    Label { width: parent.width; text: "Stop the ship before maintenance. It stays stopped afterward."; secondary: true }
     Repeater {
-      model: [{kind:"pack",title:"Pack",description:"Compact the event database."}, {kind:"meld",title:"Meld",description:"Compact loom storage and pack events."}, {kind:"roll",title:"Roll epoch",description:"Create a new snapshot-bearing epoch."}]
+      model: [{kind:"pack",title:"Pack",description:"Compact the event database."}, {kind:"meld",title:"Meld",description:"Compact loom storage and pack events."}, {kind:"roll",title:"Roll epoch",description:"Start a new log segment with a snapshot."}]
       Card {
         id: action
         required property var modelData
-        width: root.width; implicitHeight: Style.space(76)
+        width: root.width; implicitHeight: Math.max(Style.space(66),buttons.implicitHeight+Style.space(24))
         RowLayout {
-          anchors.fill: parent; anchors.margins: Style.space(14)
-          Column { Layout.fillWidth: true; spacing: Style.space(6)
+          id:buttons; anchors.fill: parent; anchors.margins: Style.space(12)
+          Column { Layout.fillWidth: true; Layout.minimumWidth:0; spacing: Style.space(6)
             CardTitle { text: action.modelData.title }
-            Label { text: action.modelData.description; secondary: true; caption: true }
+            Label { width:parent.width; text: action.modelData.description; secondary: true; caption: true }
           }
-          ActionButton { objectName: "run-"+action.modelData.kind; readonly property string pending: root.service ? root.service.lifecycleKind(root.connection,root.instance) : ""; text: pending===action.modelData.kind ? "Running "+pending+"…" : "Run "+action.modelData.kind; enabled: !pending && root.service && root.service.observing && !root.service.busy && Model.canOperate(root.connection,root.instance,action.modelData.kind,root.service.now); onClicked: root.runMaintenance(action.modelData.kind) }
+          ActionButton { objectName: "run-"+action.modelData.kind; text: root.lifecycle===action.modelData.kind ? "Running "+root.lifecycle+"…" : "Run "+action.modelData.kind; enabled: !root.lifecycle && root.service && root.service.observing && !root.service.busy && Model.canOperate(root.connection,root.instance,action.modelData.kind,root.service.now); onClicked: root.runMaintenance(action.modelData.kind) }
         }
       }
     }
@@ -100,15 +108,19 @@ Column {
         id: retain
         anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top; anchors.margins: Style.space(14); spacing: Style.space(10)
         CardTitle { text: "Epoch history & retention" }
-        Label { width: parent.width; text: "An epoch is a segment of the ship's event log. Rolling starts a new segment with a snapshot. History removal selects the oldest consecutive epochs; the newest two always stay protected."; secondary: true }
-        Label { width: parent.width; text: "Inspect reads the stopped pier and opens its inventory below. It does not delete history or start the ship."; secondary: true; caption: true }
+        Label { width: parent.width; text: "Review the oldest log segments for removal. The newest two epochs stay protected."; secondary: true }
+        Label { width: parent.width; text: "Inspection is read-only. It leaves the ship stopped."; secondary: true; caption: true }
         Label { width: parent.width; visible: root.instance && root.instance.observed_state === "running"; text: "Stop the ship to inspect its history."; color: Design.warning }
         Flow {
           width: parent.width; spacing: Style.space(8)
-          ActionButton { objectName: "inspect-epochs"; text: root.inspecting ? "Inspecting…" : "Inspect epochs"; enabled: root.service && root.service.observing && !root.service.busy && !root.inspecting && Model.canOperate(root.connection,root.instance,"inspect-epochs",root.service.now); onClicked: { root.clearReview(); root.service.operate(root.connection,root.instance,"inspect-epochs") } }
+          ActionButton {
+            objectName:"inspect-epochs";text:root.inspecting ? "Inspecting…" : "Inspect epochs"
+            enabled:!root.lifecycle && root.service && root.service.observing && !root.service.busy && !root.inspecting && Model.canOperate(root.connection,root.instance,"inspect-epochs",root.service.now)
+            onClicked:if(enabled){root.clearReview();root.service.operate(root.connection,root.instance,"inspect-epochs")}
+          }
           ActionButton { text: "Review retention…"; enabled: root.service && root.service.observing && !root.service.busy && Model.canReviewEpochs(root.connection,root.instance,root.service.now); onClicked: root.reviewRetention(root.connection,root.instance) }
         }
-        Label { objectName: "inspection-feedback"; width: parent.width; visible: !!root.inspection; text: root.inspection ? root.inspection.message : ""; color: root.inspection && root.inspection.status === "ready" ? Design.success : Design.accent }
+        Readout { objectName: "inspection-feedback"; width: parent.width; visible: !!root.inspection; value: root.inspection ? root.inspection.message : ""; color: root.inspection && root.inspection.status === "ready" ? Design.success : Design.accent }
       }
     }
   }
@@ -121,15 +133,19 @@ Column {
     Repeater {
       model: root.retentionTarget ? root.retentionTarget.inventory.entries : []
       RowLayout {
+        required property int index
         required property var modelData
         width: root.width
         Column {
           Layout.fillWidth: true; Layout.minimumWidth: 0; spacing: Style.space(4)
-          Label { width: parent.width; text: "Epoch " + parent.parent.modelData.name; font.bold: true; elide: Text.ElideMiddle; wrapMode: Text.NoWrap }
-          Label { width: parent.width; text: Model.epochBoundary(parent.parent.modelData.name); caption: true; secondary: true }
+          Readout {
+            width:parent.width;font.bold:true
+            text:root.retentionTarget ? Model.epochLabel(index,root.retentionTarget.inventory.entries.length) : ""
+            hint:Model.epochHint(root.instance,modelData.name,root.service.now)
+          }
           Label { width: parent.width; text: Model.epochDate(root.instance,parent.parent.modelData.name,root.service.now); caption: true; secondary: true }
         }
-        Label { text: Model.bytesText(modelData.logical_bytes); caption: true; secondary: true }
+        Label { text: Display.bytes(modelData.logical_bytes); caption: true; secondary: true }
         ActionButton { property var epoch: parent.modelData; objectName: "cutoff-" + epoch.name; text: epoch.protected ? "Protected" : root.retentionTarget && root.retentionTarget.cutoff && !Model.epochLess(root.retentionTarget.cutoff,epoch.name) ? "Selected" : "Remove through here"; compact: true; primary: root.retentionTarget && root.retentionTarget.cutoff && !Model.epochLess(root.retentionTarget.cutoff,epoch.name); enabled: !epoch.protected && root.service.canReviewTarget(root.retentionTarget); onClicked: root.selectCutoff(epoch.name) }
       }
     }

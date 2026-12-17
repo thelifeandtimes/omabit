@@ -13,3 +13,36 @@ for(const mutate of [v=>v.runner_id='other',v=>v.schema_version=2,v=>v.runtime_o
 const offline=m.merge([c],{name:'local',runner_id:'runner',mode:c.mode,status:'unavailable',checked_at:stamp})[0];assert.equal(m.projectMembers(offline).length,2);assert.equal(m.shipStatus(offline,ship,now,true).label,'Unknown');
 const other=m.merge([c],{name:'local',runner_id:'runner',mode:c.mode,status:'identity_mismatch',checked_at:stamp})[0];assert.equal(m.projectMembers(other).length,0);
 console.log('PASS project fleet: pinned reservation navigation, no invented live health/auth, ordinary operations excluded, offline retention and port reservations');
+
+const workspace=vm.createContext({Date,Math,Number,JSON,isFinite});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../plugins/omabit/Workspace.js'),'utf8'),workspace);
+const runner={...c,features:['project-workspaces-v1']};
+assert.equal(workspace.supported(runner),true);
+assert.equal(workspace.supported({...runner,access_role:'observer'}),false);
+const root=workspace.runnerKey(runner);
+assert.notEqual(root,workspace.runnerKey({...runner,name:'other'}));
+assert.notEqual(root,workspace.runnerKey({...runner,runner_id:'replacement'}));
+const folder={format:1,runner_id:'runner',manifest:{project:'demo'},id:'a'.repeat(32),revision:2,
+    members:[{config:{id:'zod',ship:'~zod',login_code:'private',runtime:{profile:'official'}},state:'running'}],pills:{},checkpoints:[]};
+const list=workspace.inventory([folder,{deleted:true}],'runner');
+assert.equal(list.length,1);
+assert.deepEqual(copy(list[0].ships),[{id:'zod',ship:'~zod',mode:'fake'}]);
+assert.notEqual(workspace.folderKey(root,'legacy',folder.id),workspace.folderKey(root,'workspace',folder.id));
+assert.throws(()=>workspace.inventory([folder,folder],'runner'));
+assert.throws(()=>workspace.inventory([folder],'replacement'));
+assert.throws(()=>workspace.inventory([{...folder,members:[...folder.members,...folder.members]}],'runner'));
+const observation={state:folder,observed_at:stamp,usage:{},alerts:[]};
+const selected={runner:'runner',project:'demo',id:folder.id,revision:2};
+assert.equal(workspace.observation(observation,selected).name,'demo');
+assert(!JSON.stringify(workspace.helpContext(runner,observation)).includes('private'));
+assert.equal(workspace.helpContext(runner,observation).project_id,folder.id);
+for (const change of [{runner:'other'},{project:'other'},{id:'d'.repeat(32)},{revision:3}])
+    assert.throws(()=>workspace.observation(observation,{...selected,...change}));
+for (const delta of [-60001,5100])
+    assert.throws(()=>workspace.observation({...observation,observed_at:new Date(now+delta).toISOString()},selected));
+for (const change of [{pills:{bad:{}}},{checkpoints:[{name:'bad'}]},{deleted:true}])
+    assert.throws(()=>workspace.observation({...observation,state:{...folder,...change}},selected));
+for(const [member,tone] of [[{state:'running'},'good'],[{state:'stopped'},'muted'],[{state:'absent'},'muted'],
+    [{state:'exited',exit_code:137},'bad'],[{state:'running',oom_killed:true},'bad'],[{state:'unknown'},'warn'],
+    [{state:'running',error:'unverified'},'warn'],[null,'muted']]) assert.equal(workspace.status(member).tone,tone);
+console.log('PASS manifest fleet: runner and project isolation, compact inventory, stale or invalid samples, runtime status');

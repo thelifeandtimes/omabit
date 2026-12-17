@@ -25,10 +25,14 @@ Column {
     resume.checked = c.resume
   }
   Label { text: "Routine maintenance"; font.pixelSize: Style.space(21); font.bold: true }
-  Label { width: parent.width; text: "Runs on the runner, even when this desktop is closed. Times are UTC. Missed windows are skipped; interrupted jobs are not continued automatically."; secondary: true }
+  Label { width: parent.width; text: "The runner follows this UTC schedule even when the desktop is closed. It skips missed windows and leaves interrupted jobs for review."; secondary: true }
   RoutineCard { width: parent.width; service: root.service; connection: root.connection; instance: root.instance; onEditRequested: root.edit() }
-  Label { width: parent.width; visible: root.policy && root.instance && root.policy.instance_revision !== root.instance.config_revision; text: "Configuration changed. Save a reviewed policy to bind the new revision."; color: Design.warning }
-  Label { width: parent.width; visible: root.instance && !!root.instance.routine; text: root.instance && root.instance.routine ? "Last routine stage: " + root.instance.routine.stage + "\nScheduled UTC slot: " + root.instance.routine.slot : ""; secondary: true; caption: true }
+  Readout {
+    readonly property var last:root.instance && root.instance.routine
+    width:parent.width;visible:!!last;secondary:true;caption:true
+    value:last ? "Last stage · "+String(last.stage).replace(/[-_]/g," ")+"\nScheduled UTC · "+String(last.slot).replace(/T(\d\d:\d\d)(?::\d\d(?:\.\d+)?)?Z$/, " $1") : ""
+    hint:last ? last.slot || "" : ""
+  }
   Connections {
     target: root.service
     function onRoutineOutcomeChanged() {
@@ -36,7 +40,7 @@ Column {
       if (o && root.target && o.target.runner === root.target.runner && o.target.instance === root.target.instance && o.status === "saved") root.target=null
     }
   }
-  Label { width: parent.width; visible: root.connection && !Model.hasFeature(root.connection,"maintenance-schedules"); text: "Requires the updated runner's maintenance-schedules capability."; color: Design.warning; caption: true }
+  Label { width: parent.width; visible: root.connection && !Model.hasFeature(root.connection,"maintenance-schedules"); text: "Update the runner to schedule maintenance."; color: Design.warning; caption: true }
   Card {
     width: parent.width; visible: !!root.target; implicitHeight: form.implicitHeight + Style.space(28)
     Column {
