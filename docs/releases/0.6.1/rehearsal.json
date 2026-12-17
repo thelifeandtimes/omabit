@@ -1,0 +1,63 @@
+{
+  "version": "0.6.1",
+  "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+  "previous_version": "0.6.0",
+  "previous_source_commit": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+  "sources": {
+    "0.6.0": "fcf269ca8aa20aa9e43a70d7e282a91f12659cf9",
+    "0.6.1": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff"
+  },
+  "passed": true,
+  "non_destructive": true,
+  "runner_schema_before": 67,
+  "runner_schema_after": 69,
+  "platform": "linux/amd64",
+  "previous_release": "published stable",
+  "previous_manager_sha256": "534957b0a1d890f0e729903a3f79a08026e492d8fecf9aec287f94d29c622937",
+  "manager_sha256": "a5a134ebce89d6ba3dd00fec61f524589b521b9a1faf726f84a4c00d6a02aea7",
+  "fixture": {
+    "ships_by_intent": {
+      "stopped": 2,
+      "running": 1
+    },
+    "existing_operations": 6,
+    "application_tables": 19
+  },
+  "service_result": {
+    "guest_report_sha256": "8038c42fd70c52ffb5799262c951faf6ac559a19d8281474d60a320fb5767c6d",
+    "host_receipt_sha256": "5840206bb9dbf79830009669362dc637f6e46b8965c7ad172a5bb09380314828",
+    "pristine_base_sha256": "e778801a4d1366004bbb0700b3920c2bc9cf4d1b0c07137357adfbabb1b7ec32",
+    "screenshot_sha256": {
+      "offer": "f335a75dd5f4c50716e47e43cf712f0e818640ef188b1f0a47a0a674353013c1",
+      "retry": "0df00122d1030800e35811f9ca83d02065c6fe8e80ee4f312ce29a195c989b53",
+      "complete": "3bae112c65ad7cc73a8c27a7dbd43aea22acdfba6bdfd6bca83af621af59dab0"
+    },
+    "guest_sha256": "fa0f6d2e1e6590e87e3f2a23974483de274b60f0c4236dfb98a04ad75dcaf6b6",
+    "launcher": "scripts/qualification/runtime-profiles/run.py --case upgrade --app-workflow"
+  },
+  "http_continuity": {
+    "samples": 178,
+    "during_approved_update": 29,
+    "failures": [],
+    "max_ms": 381.872,
+    "window_seconds": 47.115,
+    "endpoint": "disposable ~zod /~/host",
+    "status": 200,
+    "max_spacing_ms": 582.037
+  },
+  "checks": [
+    "Installed the starting runner with its own binary, enrolled it over SSH and verified the reconstructed desktop setup receipt.",
+    "Loaded both sealed desktop bundles. The service controls offered the exact target, preserved state on denial, retried after authorization and suppressed repeated updates.",
+    "Compared runner identity, enrollment access, ship settings, revisions, pier references, intent and original operation history across the update and manager restart.",
+    "Verified the engine invocation, running container identity, PID and start time. Preserved a selected reviewed runtime and its archive.",
+    "Checked application operations before and after the upgrade and preserved the original application table projections.",
+    "Verified a sparse large preview and a small stopped-fake import with synthetic macOS metadata. The unrelated running fake remained up. A final explicit Stop succeeded."
+  ],
+  "older_writer_check": "The original schema 67 writer refused schema 69 without changing its contents.",
+  "isolation": "Fresh owner-user VM with no network interface or access to existing piers, engines or enrolled hosts. The HTTP samples cover the disposable VM only.",
+  "limits": [
+    "Authorization uses an exact-program fixture. No remote service update, human credential entry, active recording-worker migration or power-loss test.",
+    "The 100 GB preview file is sparse. This tests preview bounds, not a full large-pier copy or peak RAM under pack or meld.",
+    "HTTP observations sample one disposable fake and cannot rule out outages between requests."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "version": "0.6.1",
+  "source_commit": "a26ccebeea4bc2c068bfe42a0dcbd721d2ccd4ff",
+  "verified_at": "2026-12-17T00:59:50+00:00",
+  "verified_downloads": 10,
+  "assets": {
+    "SHA256SUMS": {
+      "bytes": 825,
+      "sha256": "6d97f78c28976d9637ffd9dcf2ce9beed016205440e586c8ae91afbbf281851f"
+    },
+    "omabit-0.6.1-linux-amd64.tar.gz": {
+      "bytes": 37535929,
+      "sha256": "e1a02aa4ea291af441b93ec5d1c70abfd65b7dc903ce851f8bdec8ae4ec53401"
+    },
+    "omabit-linux-amd64": {
+      "bytes": 27290454,
+      "sha256": "9a1ecf7d4e173f5a8f538f938c3e0b518f81c7789bd2de9637a8e7de5432a0f5"
+    },
+    "omabit-recommended-apps-0.6.1.pill": {
+      "bytes": 59351751,
+      "sha256": "85635c0b17a138a6473580ca362475faadf281e09cc9fa3746cfc698cc054f62"
+    },
+    "omabit-skills-0.6.1.tar.gz": {
+      "bytes": 83057,
+      "sha256": "2cc703c5a5c0881642008eee95440723590d6d1da4af161ecb5d34d4d2647376"
+    },
+    "qualification.json": {
+      "bytes": 7515,
+      "sha256": "257533151ad4acc10407cd876f7e5476aa536116953cb62893a10a3c318150ca"
+    },
+    "release.json": {
+      "bytes": 4312,
+      "sha256": "bebf513474517f3926f8f845e7c33ea91a071f1fe2500721e714d7ee11ed437f"
+    },
+    "urbit-collector-linux-amd64": {
+      "bytes": 13270733,
+      "sha256": "ab361142e209db8b5ece65a89a0a04a3a0360ba9737e865bf5cab18b32339c35"
+    },
+    "urbit-runner-linux-amd64": {
+      "bytes": 30926501,
+      "sha256": "a5a134ebce89d6ba3dd00fec61f524589b521b9a1faf726f84a4c00d6a02aea7"
+    },
+    "vere-4.6-jsonfix-0774857c.tar.gz": {
+      "bytes": 54750277,
+      "sha256": "c8a412c42d53fa0c9a8c97aa55a580ddf2864bbdf32f80074dfb6bdfd837f510"
+    }
+  },
+  "passed": true,
+  "scope": "Each draft asset was downloaded from GitHub and checked against the frozen local bytes, reported size and SHA-256 before distribution pins changed. Public verification follows publication."
+}
