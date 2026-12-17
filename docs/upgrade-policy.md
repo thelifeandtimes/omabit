@@ -1,5 +1,23 @@
 # Stable-release upgrade requirement
 
+## 0.6.1 local owner-user upgrades
+
+The direct stable support window is **0.6.0 (schema 67) → 0.6.1 (schema 69)**
+on Linux/amd64. The local 0.6.1-rc.5 trial also uses schema 69. Earlier stable
+releases follow the documented steps through 0.6.0. Use matching desktop,
+CLI, collector and runner artifacts. Update the desktop first, then explicitly
+authorize the management service update. This keeps the engine running and
+leaves ship runtime pins and the network driver alone.
+
+Preserve the management database, installed runtime profiles, any `workspaces/`
+tree and separate pier backups. The workspace tree includes its own piers and
+checkpoint data. Keep compatible binaries after migration. Selecting an older
+desktop cannot reverse it. Retry an interrupted update with the same verified
+target. Never lower the schema, erase state or re-enroll to complete an update.
+See the [release notes](releases/0.6.1/notes.md) and
+[qualification record](releases/0.6.1/qualification.json) for scope and limits.
+The candidate sections below describe earlier stages of this work.
+
 ## Desktop project navigation and followed skills
 
 This desktop change keeps runner schema 69 and its existing compatibility

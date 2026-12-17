@@ -1,6 +1,6 @@
 # Recovering interrupted offline maintenance
 
-This experimental 0.6.1-rc.2 candidate adds a supported owner review for failed
+Omabit 0.6.1 provides an explicit owner review for failed
 `pack`/`meld`, including scheduled routines. It preserves the pier and original
 failure receipts. It does not certify checkpoint integrity, claim maintenance
 succeeded, restart a ship, retry the utility, or restore a backup.
@@ -29,12 +29,11 @@ loom alone never changes RAM, and no automatic enlargement or swap is introduced
 
 ## Owner review and acknowledgement
 
-Use matching candidate runner/collector binaries. The runner must first have
-opened/upgraded the managed database to schema68 through the normal management
-upgrade procedure. Existing schema67 rows, identities and receipts are preserved.
-An older schema67 manager must refuse the new database; do not force a downgrade.
-This helper does not upgrade a database itself. Preserve a pre-upgrade database
-backup through the normal upgrade workflow. No production installation is implied.
+Use matching 0.6.1 runner and collector binaries. First complete the normal
+management upgrade to schema 69. It preserves schema 67 rows, identities and
+receipts. Older managers refuse the newer schema. The recovery helper cannot
+upgrade the database. Keep a pre-upgrade backup as described in the
+[upgrade policy](upgrade-policy.md).
 
 1. Read the failed operation and runtime logs. Record the runner ID, stable
    instance ID, configuration revision, and original failed pack/meld operation
@@ -110,7 +109,7 @@ is a change detector, not a cryptographic audit of a 49 GB pier or a Vere replay
 For implementation choices and the cross-operation audit, see
 [the design and audit](maintenance-recovery-design.md).
 
-## Long pack and meld operations (0.6.1-rc.3)
+## Long pack and meld operations
 
 The former ten-minute Docker wait could expire while Vere was still working.
 Manual and scheduled standalone pack/meld now use the same bounded activity-aware
