@@ -10,6 +10,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/client"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/deskwork"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 type DeskInspection struct {
@@ -135,6 +136,9 @@ func selectDeskRuntime(ctx context.Context, c *client.Client, identity client.Id
 	if selection.Target.InstanceID == "" {
 		return selection, errors.New("ship or project generation is unresolved")
 	}
+	if workspace.IsDeskTarget(selection.Target) {
+		return selectWorkspaceDesk(ctx, c, identity, selection)
+	}
 	snapshot, err := c.Snapshot(ctx)
 	if err != nil {
 		return selection, err
@@ -154,6 +158,26 @@ func selectDeskRuntime(ctx context.Context, c *client.Client, identity client.Id
 		}
 	}
 	if count != 1 || selection.Validate() != nil {
+		return selection, errors.New("current desk runtime selection unavailable")
+	}
+	return selection, nil
+}
+
+// Manifest members are absent from the ordinary ship snapshot by design.
+func selectWorkspaceDesk(ctx context.Context, c *client.Client, identity client.Identity, selection protocol.DeskSelection) (protocol.DeskSelection, error) {
+	states, err := c.Workspaces(ctx)
+	if err != nil {
+		return selection, err
+	}
+	selected, err := workspace.SelectDesk(states, selection.Target)
+	if err != nil {
+		return selection, err
+	}
+	if selected.State.RunnerID != identity.RunnerID {
+		return selection, client.ErrIdentityMismatch
+	}
+	selection.ConfigRevision, selection.RuntimeID = selected.State.Revision, selected.Member.ContainerID
+	if selection.Validate() != nil {
 		return selection, errors.New("current desk runtime selection unavailable")
 	}
 	return selection, nil

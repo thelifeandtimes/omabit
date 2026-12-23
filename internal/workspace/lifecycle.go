@@ -30,7 +30,7 @@ type dockerContainer struct {
 	State struct {
 		Running, Paused, Restarting, Dead, OOMKilled bool
 		ExitCode                                     int
-		Status, Error                                string
+		Status, Error, StartedAt                     string
 	}
 	HostConfig struct {
 		NetworkMode string

@@ -75,6 +75,7 @@ type Server struct {
 	projectAllocations        map[string]projectAllocationSample
 	projectAllocationActive   bool
 	workspaces                *workspace.Manager
+	workspaceBusy             map[string]int // guarded by mu
 }
 
 func New(dir string) (*Server, error) { return newServer(dir, realBackend{}, 10*time.Second) }
@@ -194,12 +195,8 @@ func newServerConfigured(dir string, b backend, interval time.Duration, comets b
 			s.close()
 			return nil, err
 		}
-		r.workspaces.OperationGate = func() (func(), error) {
-			if err := r.beginUpdateBulk(); err != nil {
-				return nil, err
-			}
-			return r.endUpdateBulk, nil
-		}
+		r.workspaces.OperationGate = r.beginWorkspaceOperation
+		s.workspaceStates = r.workspaces.List
 	}
 	if configure != nil {
 		if err := configure(r); err != nil {
@@ -416,6 +413,9 @@ func (r *Server) ServeHTTP(w http.ResponseWriter, req *http.Request) {
 		features = append(features, r.projectAllocationFeatures()...)
 		if r.workspaces != nil {
 			features = append(features, workspace.Feature)
+			if _, ok := r.b.(workspaceDeskBackend); ok {
+				features = append(features, workspace.DeskFeature)
+			}
 		}
 		features = append(features, protocol.RunnerBuildIdentityFeature, protocol.ProjectStopRecoveryFeature, protocol.CreationReplayFeature, protocol.ProjectInventoryFeature, protocol.ProjectStatusFeature, protocol.ProjectRecoveryCheckpointFeature, protocol.ProjectRecoverySourceFeature, protocol.ProjectRegistrationFeature, protocol.PrivateChainRegistrationFeature, protocol.PrivateChainInventoryFeature)
 		features = append(features, r.projectActionFeatures()...)

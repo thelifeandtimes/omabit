@@ -24,6 +24,7 @@ func TestAppPreflightSelectedRunnerReadOnlyAndTypedFailures(t *testing.T) {
 	for _, tc := range []struct {
 		name, status, omit, workflow, role, scope string
 		target, wrongID, unresolved, knownBuild   bool
+		manifest                                  bool
 	}{
 		{name: "before-project", status: "environment-compatible"},
 		{name: "missing-policy-api", status: "missing-runner-api", omit: protocol.AppPolicyFeature},
@@ -44,6 +45,8 @@ func TestAppPreflightSelectedRunnerReadOnlyAndTypedFailures(t *testing.T) {
 		{name: "desk-block", status: "policy-denied", target: true, scope: "desk"},
 		{name: "allowed-generation", status: "saved-policy-compatible", target: true, knownBuild: true},
 		{name: "unresolved-generation", status: "target-unresolved", target: true, unresolved: true},
+		{name: "manifest-member", status: "saved-policy-compatible", target: true, manifest: true},
+		{name: "manifest-member-grubbery", status: "missing-workflow-adapter", workflow: "grubbery", target: true, manifest: true},
 		{name: "changed-identity", wrongID: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -62,6 +65,9 @@ func TestAppPreflightSelectedRunnerReadOnlyAndTypedFailures(t *testing.T) {
 			policy := apppolicy.Default()
 			policy.Global = apppolicy.Gates{Commit: apppolicy.Allow, CreateDesk: apppolicy.Allow, Publish: apppolicy.Block}
 			target := apppolicy.Target{InstanceID: "member-1", ProjectID: "project-1", Generation: 3, Creator: "actor-1"}
+			if tc.manifest {
+				target.Creator = "manifest-workspace"
+			}
 			g := apppolicy.Inherited()
 			g.Commit = apppolicy.Block
 			switch tc.scope {
@@ -160,7 +166,7 @@ func TestAppPreflightSelectedRunnerReadOnlyAndTypedFailures(t *testing.T) {
 				if out.Assurance != "capability-and-saved-policy-only" {
 					t.Fatal("assurance changed")
 				}
-				if req.Workflow == "grubbery" && (out.WorkflowAdapter != grubbery.HTTPContract || out.WorkflowScope != "source-and-restart" || !out.WorkflowAdapterAvailable) {
+				if req.Workflow == "grubbery" && (out.WorkflowAdapter != grubbery.HTTPContract || out.WorkflowScope != "source-and-restart" || out.WorkflowAdapterAvailable == tc.manifest) {
 					t.Fatal("bounded Grubbery contract lost")
 				}
 				if req.Workflow == "gall" && out.WorkflowScope != "selected-desk-effects" {

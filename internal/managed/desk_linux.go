@@ -13,6 +13,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/deskwork"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/runtimequalify"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 type deskRuntime interface {
@@ -42,8 +43,11 @@ func (r *Server) openDesk(ctx context.Context, selection protocol.DeskSelection)
 	if err := selection.Validate(); err != nil {
 		return nil, bad(err.Error())
 	}
-	if err := appPolicyTarget(r.s.db, selection.Target); err != nil {
+	if err := r.s.appPolicyTarget(r.s.db, selection.Target); err != nil {
 		return nil, err
+	}
+	if workspace.IsDeskTarget(selection.Target) {
+		return r.openWorkspaceDesk(ctx, selection)
 	}
 	b, ok := r.b.(deskBackend)
 	if !ok {

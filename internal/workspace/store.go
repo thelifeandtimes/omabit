@@ -25,7 +25,7 @@ import (
 type Manager struct {
 	Root, RunnerID string
 	Engine         func(context.Context) (Engine, error)
-	OperationGate  func() (func(), error)
+	OperationGate  func(project string) (func(), error)
 	mu             sync.Mutex
 	active         map[string]bool
 	pruning        bool
@@ -249,7 +249,7 @@ func (m *Manager) Submit(actor string, req Request) (State, error) {
 	handedOff := false
 	if m.OperationGate != nil {
 		var err error
-		release, err = m.OperationGate()
+		release, err = m.OperationGate(req.Project)
 		if err != nil {
 			return State{}, err
 		}

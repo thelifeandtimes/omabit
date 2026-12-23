@@ -156,7 +156,7 @@ func (s *store) putShipRoutes(actor string, u shiproute.Update) (shiproute.Recor
 		return out, err
 	}
 	defer tx.Rollback()
-	if err = appPolicyTarget(tx, u.Binding.Target); err != nil {
+	if err = s.appPolicyTarget(tx, u.Binding.Target); err != nil {
 		return out, err
 	}
 	old, err := loadShipRoutes(tx, u.Binding.Key())

@@ -25,6 +25,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/routines"
 	candidate "git.thechristophgroup.org/thelifeandtimes/omabit/internal/runtimecandidate"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/runtimequalify"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 	_ "modernc.org/sqlite"
 )
 
@@ -45,6 +46,7 @@ type store struct {
 	bootID          string
 	validateStorage func(string) error
 	portAvailable   func(string, uint16) bool
+	workspaceStates func() ([]workspace.State, error)
 	directory       string
 	db              *sql.DB
 	runnerID        string
