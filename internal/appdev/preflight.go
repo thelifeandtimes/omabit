@@ -11,6 +11,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/apppolicy"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/grubbery"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 type PreflightRequest struct {
@@ -171,6 +172,12 @@ func Assess(req PreflightRequest, h protocol.Hello, policy *protocol.AppPolicySt
 			p.Status = "target-unresolved"
 		}
 		p.NextSteps = append(p.NextSteps, "Resolve the selected ship's current generation before reviewing app effects.")
+		return p, nil
+	}
+	if req.Workflow == "grubbery" && workspace.IsDeskTarget(target) {
+		p.WorkflowAdapterAvailable, p.EnvironmentCompatible = false, false
+		p.Status = "missing-workflow-adapter"
+		p.NextSteps = append(p.NextSteps, "Managed Grubbery source and restart recovery does not support manifest project members; their Gall desks are supported.")
 		return p, nil
 	}
 	check := &PolicyCheck{Revision: policy.Policy.Revision, ReadAt: policy.ReadAt, Target: target, Effective: policy.Policy.Effective(target), Blocked: []PolicyBlock{}}

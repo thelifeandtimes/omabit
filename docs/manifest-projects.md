@@ -56,6 +56,29 @@ retaining the old copy until explicit disposal. It does not run two branches of
 a checkpoint at once. HTTP is published on runner loopback; native `conn.sock`
 remains inside each member's pier. Remote access uses the owner's SSH transport.
 
+## Desk development on members
+
+A runner advertising `project-workspace-desks-v1` accepts manifest members in the
+same policy, preflight and desk operations as other managed ships. A member's
+instance ID is `ws-<first 12 characters of project ID>-<member ID>`, because two
+projects may both define a member called `zod`. Read the exact value from
+`urbit-collector app-policy`, where the label is `PROJECT / MEMBER`.
+
+Listing a member grants nothing. Its permissions inherit the runner's settings,
+which default to Block, until the user changes them in Setup. A grant binds the
+full project ID, fleet generation and member. Stop/start keeps it; disposing or
+restoring a checkpoint selects a new generation and starts without it.
+
+Live desk work requires a running member and an idle project. It checks the saved
+project revision, exact container, launch time, mounts, network, HTTP ports and
+answering ship. Project operations and desk effects on one project do not overlap.
+The runtime image needs `/usr/bin/curl` and `/bin/sh`, as the pill builder does.
+
+Gall desk operations are supported. Managed Grubbery source and restart recovery
+is not: it depends on evidence from a release-pinned runtime, while manifest
+runtimes are the developer's choice. Preflight reports `missing-workflow-adapter`
+for a selected manifest member, and the runner refuses before any effect.
+
 ## Checkpoints, pills and cleanup
 
 A checkpoint requires the whole fleet stopped. It records source hashes,

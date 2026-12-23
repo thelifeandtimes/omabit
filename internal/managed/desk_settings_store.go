@@ -122,7 +122,7 @@ func (s *store) deskSetting(target apppolicy.Target) (deskwork.Setting, error) {
 		return out, err
 	}
 	defer tx.Rollback()
-	if err = appPolicyTarget(tx, target); err != nil {
+	if err = s.appPolicyTarget(tx, target); err != nil {
 		return out, err
 	}
 	saved, err := loadDeskSetting(tx, deskSettingsKey(target))
@@ -141,7 +141,7 @@ func (s *store) putDeskSetting(actor string, update deskwork.SettingUpdate) (des
 		return out, err
 	}
 	defer tx.Rollback()
-	if err = appPolicyTarget(tx, update.Target); err != nil {
+	if err = s.appPolicyTarget(tx, update.Target); err != nil {
 		return out, err
 	}
 	key := deskSettingsKey(update.Target)

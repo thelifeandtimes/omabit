@@ -52,6 +52,22 @@ manifests require the blobs on the destination runner or corresponding source
 files/URLs restored before staging. The runner-wide collection deduplicates
 personal binaries/pills; each project gives pills names and provenance.
 
+## Desk work on a member
+
+Requires `project-workspace-desks-v1`. Read `urbit-collector app-policy` for the
+selected runner and find the label `PROJECT / MEMBER`. Pass that target's
+`instance_id` (form `ws-<project ID prefix>-<member>`) as `--instance` to
+`app-preflight`, `desk-list`, `desk-plan-create` and the other desk commands. The
+manifest's bare member ID is not an instance ID and may repeat across projects.
+
+Start the member and wait for the project operation to finish before live desk
+reads or effects. Grants stay with one project generation: stop/start keeps them,
+while dispose or checkpoint restore needs new grants from the user in Setup.
+Replan after any project operation, because it changes the revision. Gall desks are
+supported; managed Grubbery source/restart recovery refuses manifest members.
+Without the feature, `target-unresolved` means the runner is too old for this
+workflow. Do not substitute raw Dojo, Eyre or `conn.sock` commands.
+
 ## Resources and concurrency
 
 `budgets: {"memory_gib":32,"cpu_cores":6,"disk_gib":40}` is advisory: exceeding

@@ -9,6 +9,7 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/deskwork"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/grubbery"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 type grubberyRuntime interface {
@@ -81,6 +82,11 @@ func (r *Server) grubberyGuard(ctx context.Context, b grubbery.Binding, actor, r
 func (r *Server) grubberyGuardSelection(ctx context.Context, b grubbery.Binding, selection protocol.DeskSelection, actor, role string, write bool) (grubberyRuntime, uint64, error) {
 	if selection.Validate() != nil || selection.Target != b.Target || selection.ConfigRevision != b.ConfigRevision {
 		return nil, 0, grubbery.ErrConflict
+	}
+	// Restart recovery requires the release-pinned process evidence that a
+	// developer-selected manifest runtime does not have. Refuse before effects.
+	if workspace.IsDeskTarget(b.Target) {
+		return nil, 0, grubbery.ErrAdmission
 	}
 	if b.Validate() != nil || actor != b.Actor || role != "operator" || b.RunnerID != r.s.runnerID || b.Mode != r.s.mode || r.closing || r.failed.Load() || r.updateFence.Held || !r.routineAuthorized(actor) || ctx.Err() != nil {
 		return nil, 0, grubbery.ErrAdmission

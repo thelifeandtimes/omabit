@@ -15,10 +15,11 @@ import (
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/apppolicy"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/deskwork"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 func TestDeskPlanningPinsRuntimeAndSubmissionKeepsRequest(t *testing.T) {
-	for _, scenario := range []string{"ok", "project", "old-runner", "policy-changed", "runtime-changed", "wrong-reply-runner", "changed-intent", "existing"} {
+	for _, scenario := range []string{"ok", "project", "workspace", "workspace-busy", "old-runner", "policy-changed", "runtime-changed", "wrong-reply-runner", "changed-intent", "existing"} {
 		t.Run(scenario, func(t *testing.T) {
 			r := registry(t)
 			socket := filepath.Join(t.TempDir(), "runner.sock")
@@ -34,6 +35,18 @@ func TestDeskPlanningPinsRuntimeAndSubmissionKeepsRequest(t *testing.T) {
 				target.ProjectID = "network"
 				target.Generation = 2
 				target.Creator = "resume-2"
+			}
+			// Manifest members use workspace state; the ship snapshot omits them.
+			manifest := strings.HasPrefix(scenario, "workspace")
+			state := workspace.State{RunnerID: "runner-fixture", ID: strings.Repeat("1", 32), Revision: 3, Generation: 1, WorkingDirectory: "/working/g1", Operation: &workspace.Operation{Status: "succeeded"}}
+			if manifest {
+				member := workspace.Member{ContainerName: "member", ContainerID: strings.Repeat("a", 64), Initialized: true, State: "running"}
+				member.Config.ID = "publisher"
+				state.Members = []workspace.Member{member}
+				target = workspace.DeskTarget(state, member)
+			}
+			if scenario == "workspace-busy" {
+				state.Operation.Status = "running"
 			}
 			var mu sync.Mutex
 			var submitted []deskwork.Intent
@@ -61,7 +74,12 @@ func TestDeskPlanningPinsRuntimeAndSubmissionKeepsRequest(t *testing.T) {
 						return
 					}
 					encode(protocol.AppPolicyStatus{Version: 1, RunnerID: "runner-fixture", Mode: "simulation", ReadAt: time.Now().UTC(), Policy: apppolicy.Default(), Targets: []protocol.AppPolicyTarget{{Target: target, Ship: "~zod", Label: "publisher", Ready: true}}})
+				case workspace.APIPath:
+					encode([]workspace.State{state})
 				case "/v1/snapshot":
+					if manifest {
+						t.Error("manifest member looked up in the ship snapshot")
+					}
 					encode(protocol.Snapshot{RunnerID: "runner-fixture", Mode: "simulation", Instances: []protocol.Instance{{ID: "publisher", ProjectID: target.ProjectID, ConfigRevision: 3, ObservedState: "running", Resources: &protocol.ResourceMetrics{ContainerID: strings.Repeat("a", 64)}}}})
 				case protocol.DeskObservationPath:
 					var selection protocol.DeskSelection
@@ -111,8 +129,8 @@ func TestDeskPlanningPinsRuntimeAndSubmissionKeepsRequest(t *testing.T) {
 			if _, err = r.Enroll(context.Background(), "fixture", socket); err != nil {
 				t.Fatal(err)
 			}
-			plan, err := r.PlanDeskCreation(context.Background(), "fixture", "runner-fixture", "publisher", "example")
-			if scenario != "ok" && scenario != "project" && scenario != "changed-intent" {
+			plan, err := r.PlanDeskCreation(context.Background(), "fixture", "runner-fixture", target.InstanceID, "example")
+			if scenario != "ok" && scenario != "project" && scenario != "workspace" && scenario != "changed-intent" {
 				if err == nil {
 					t.Fatal("unsafe plan accepted")
 				}

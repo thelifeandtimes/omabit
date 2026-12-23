@@ -23,6 +23,10 @@ creator/generation and report the exact effective scope. A nonzero exit with a
 normal structured result identifies incompatibility; transport/identity failures
 remain errors. Policy authoring stays in Setup, with narrow ship/desk grants.
 
+Members of `omabit.manifest` projects are selectable on runners advertising
+`project-workspace-desks-v1`; see [desk development on members](manifest-projects.md#desk-development-on-members).
+Selecting one with `--workflow grubbery` reports `missing-workflow-adapter`.
+
 All results state `capability-and-saved-policy-only`. They grant no action
 authority: source, runtime, publication, compile and served-byte evidence still
 belong to effect-specific review. Commit on a published desk additionally needs

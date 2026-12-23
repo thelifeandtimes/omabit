@@ -93,15 +93,15 @@ func (s *store) appPolicyStatus() (protocol.AppPolicyStatus, error) {
 	if err != nil {
 		return out, err
 	}
-	out.Targets, err = appPolicyTargets(tx)
+	out.Targets, err = s.appPolicyTargets(tx)
 	if err != nil {
 		return out, err
 	}
 	out.ReadAt = time.Now().UTC()
 	return out, tx.Commit()
 }
-func appPolicyTarget(q querier, t apppolicy.Target) error {
-	all, err := appPolicyTargets(q)
+func (s *store) appPolicyTarget(q querier, t apppolicy.Target) error {
+	all, err := s.appPolicyTargets(q)
 	if err != nil {
 		return err
 	}
@@ -130,7 +130,7 @@ func (s *store) putAppPolicy(actor string, u apppolicy.Update) (apppolicy.Policy
 		return p, conflict("app_policy_revision_conflict", "application policy changed; refresh before saving")
 	}
 	if u.Target.InstanceID != "" {
-		if err = appPolicyTarget(tx, u.Target); err != nil {
+		if err = s.appPolicyTarget(tx, u.Target); err != nil {
 			return p, err
 		}
 	}
@@ -227,7 +227,7 @@ func (r *Server) withAppPolicyEffect(target apppolicy.Target, revision uint64, e
 	if r.closing || r.failed.Load() || r.updateFence.Held {
 		return conflict("runner_unavailable", "runner cannot perform application effects")
 	}
-	if err := appPolicyTarget(r.s.db, target); err != nil {
+	if err := r.s.appPolicyTarget(r.s.db, target); err != nil {
 		return err
 	}
 	p, err := loadAppPolicy(r.s.db)

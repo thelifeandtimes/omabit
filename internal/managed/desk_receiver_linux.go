@@ -105,7 +105,7 @@ func (r *Server) inspectDeskReceiver(ctx context.Context, q protocol.DeskReceive
 		return out, nil, bad("invalid receiver selection")
 	}
 	// Resolve project publisher identity from this runner, not a caller's name.
-	targets, err := appPolicyTargets(r.s.db)
+	targets, err := r.s.appPolicyTargets(r.s.db)
 	if err != nil {
 		return out, nil, err
 	}

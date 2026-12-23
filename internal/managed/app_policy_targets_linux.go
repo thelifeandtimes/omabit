@@ -8,10 +8,11 @@ import (
 
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/apppolicy"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 )
 
 // Reads saved identities only: no runtime, filesystem pier or HTTP inspection.
-func appPolicyTargets(q querier) ([]protocol.AppPolicyTarget, error) {
+func (s *store) appPolicyTargets(q querier) ([]protocol.AppPolicyTarget, error) {
 	out := []protocol.AppPolicyTarget{}
 	all, err := instances(q)
 	if err != nil {
@@ -77,5 +78,37 @@ func appPolicyTargets(q querier) ([]protocol.AppPolicyTarget, error) {
 			out = append(out, v)
 		}
 	}
-	return out, nil
+	return s.appendWorkspaceTargets(out), nil
+}
+
+// Manifest projects keep their own state files. If those are unreadable, their
+// members stay unresolved without blocking policy for the runner's other ships.
+func (s *store) appendWorkspaceTargets(out []protocol.AppPolicyTarget) []protocol.AppPolicyTarget {
+	if s.workspaceStates == nil {
+		return out
+	}
+	states, err := s.workspaceStates()
+	if err != nil {
+		return out
+	}
+	// Clients reject an inventory containing a repeated instance ID. An
+	// existing registration keeps its name in the event of a collision.
+	seen := map[string]bool{}
+	for _, v := range out {
+		seen[v.Target.InstanceID] = true
+	}
+	for _, w := range states {
+		if w.Deleted {
+			continue
+		}
+		for _, member := range w.Members {
+			target := workspace.DeskTarget(w, member)
+			if target.InstanceID == "" || target.Validate() != nil || seen[target.InstanceID] {
+				continue
+			}
+			seen[target.InstanceID] = true
+			out = append(out, protocol.AppPolicyTarget{Target: target, Label: w.Manifest.Project + " / " + member.Config.ID, Ship: member.Config.Ship, Ready: workspace.DeskReady(w, member)})
+		}
+	}
+	return out
 }

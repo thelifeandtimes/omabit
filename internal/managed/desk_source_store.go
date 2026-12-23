@@ -92,7 +92,7 @@ func (s *store) saveSourceBaseline(b deskwork.SourceBaseline) error {
 		return err
 	}
 	defer tx.Rollback()
-	if err = appPolicyTarget(tx, b.Binding.Target); err != nil {
+	if err = s.appPolicyTarget(tx, b.Binding.Target); err != nil {
 		return err
 	}
 	setting, err := loadDeskSetting(tx, deskSettingsKey(b.Binding.Target))

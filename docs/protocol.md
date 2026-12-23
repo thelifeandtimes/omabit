@@ -1232,3 +1232,12 @@ marks unfinished work interrupted without replaying effects. Explicit Stop,
 acknowledged reconciliation and owned-resource disposal are available for
 uncertain state; reconciliation does not repair Urbit data. See the
 [guide](manifest-projects.md) for settings, checkpoint publication and recovery.
+
+Optional feature `project-workspace-desks-v1` adds manifest members to the existing
+application-policy inventory and desk endpoints. It adds no route or schema change.
+Their target has `project_id` set to the workspace ID, its `generation`, `creator`
+set to `manifest-workspace` and `instance_id` `ws-<project ID prefix>-<member ID>`.
+In a desk selection, `config_revision` is the workspace revision and `runtime_id`
+the member's container ID, both read from `/v1/workspaces`. Members remain absent
+from `/v1/snapshot`. A stale value or active project operation is refused before
+dispatch.
