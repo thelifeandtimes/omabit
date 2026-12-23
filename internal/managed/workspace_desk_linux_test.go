@@ -197,6 +197,17 @@ func TestWorkspaceOperationAdmissionIsPerProjectAndReleased(t *testing.T) {
 	}
 }
 
+func TestWorkspaceDeskDoesNotEnableShipRoutes(t *testing.T) {
+	r, b := workspaceDeskServer(t)
+	s := workspaceDeskState(t, r.workspaces, "alpha", strings.Repeat("1", 32))
+	i := workspaceDeskIntent(s, 0, 0)
+	selection := protocol.ShipRouteSelection{Target: i.Target.Ship(), RuntimeID: i.RuntimeID, ConfigRevision: i.ConfigRevision}
+	out := deskHTTPRequest(t, r, http.MethodPost, protocol.ShipRoutesPath, selection)
+	if out.Code != http.StatusBadRequest || len(b.opened) != 0 {
+		t.Fatalf("unexpected workspace route admission: HTTP %d, opened %d", out.Code, len(b.opened))
+	}
+}
+
 func TestWorkspaceDeskFeatureRequiresAdapter(t *testing.T) {
 	r, _ := workspaceDeskServer(t)
 	out := deskHTTPRequest(t, r, http.MethodGet, "/hello", nil)

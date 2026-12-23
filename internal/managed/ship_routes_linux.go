@@ -6,6 +6,7 @@ import (
 	"context"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/protocol"
 	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/shiproute"
+	"git.thechristophgroup.org/thelifeandtimes/omabit/internal/workspace"
 	"net/http"
 	"time"
 )
@@ -27,6 +28,11 @@ func (r *Server) shipRouteIdentity(ctx context.Context, selection protocol.ShipR
 	var binding shiproute.Binding
 	if err := selection.Validate(); err != nil {
 		return binding, nil, bad(err.Error())
+	}
+	// Desk selection also serves URL discovery, edits and route-bound code reads.
+	// Manifest members support desks, not verification of the host listener.
+	if workspace.IsDeskTarget(selection.Target) {
+		return binding, nil, bad("ship routes are not supported for manifest project members")
 	}
 	runtime, err := r.openDesk(ctx, selection.ForDesk("base"))
 	if err != nil {
